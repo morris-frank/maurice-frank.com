@@ -141,6 +141,69 @@ a:hover {
   .site-main { padding: var(--space-2xl) 0 var(--space-lg); }
 }
 
+/* Three columns from 1100px: sidebar | list | detail, the detail a mirror of the sidebar (sticky, full
+   height, hairline on its inner edge). Below, list and detail are two views; the detail has a back control. */
+@media (min-width: 1100px) {
+  .site-wrapper {
+    max-width: 1680px;
+    padding-right: 0;
+    gap: clamp(28px, 2.6vw, 44px);
+  }
+  .site-main {
+    flex: 1 1 0;
+    max-width: none;
+  }
+  .detail {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    width: clamp(360px, 32vw, 560px);
+    height: 100vh;
+    padding: var(--space-2xl) var(--side-gutter) 0;
+    border-left: 1px solid var(--border-hairline);
+  }
+  .detail-back { display: none; }
+  .detail-info {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: 34vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .detail-transcript {
+    flex: 1 1 0;
+    min-height: 8rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: var(--space-lg);
+  }
+  body:has(.playback-bar:not([hidden])) .detail-transcript {
+    padding-bottom: 6rem;
+  }
+}
+
+@media (max-width: 1099px) {
+  .detail { display: none; }
+  .is-detail .detail {
+    display: block;
+    flex-grow: 1;
+    min-width: 0;
+    max-width: var(--content-max-width);
+    padding: var(--space-lg) 0 var(--space-3xl);
+  }
+  .is-detail .site-main { display: none; }
+}
+
+@media (min-width: 900px) and (max-width: 1099px) {
+  .is-detail .detail { padding-top: var(--space-2xl); }
+}
+
+@media (max-width: 899px) {
+  .is-detail .site-sidebar { display: none; }
+}
+
 .label,
 .status,
 .who {
@@ -152,116 +215,61 @@ a:hover {
   color: var(--text-muted);
 }
 
-.title {
-  font-size: 1.65rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
-  margin-bottom: var(--space-sm);
-  overflow-wrap: anywhere;
-}
-
 .status {
   padding: var(--space-lg) 0;
 }
 
-.status[hidden] {
-  display: none;
+[hidden] {
+  display: none !important;
 }
 
-/* Episodes: one compact row each, as root's research and software lists (no rules, box hover). */
-#episodes {
-  margin-top: calc(-1 * var(--space-sm));
-}
-
-.ep {
-  scroll-margin-top: var(--space-md);
-}
-
-.ep-row {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1rem 6.25rem 2rem minmax(0, 1fr) auto 1rem;
-  grid-template-areas: "sel date play main detail chev";
-  align-items: center;
-  column-gap: var(--space-md);
-  margin: 0 calc(-1 * var(--space-sm));
-  padding: 0.5rem var(--space-sm);
-  border-radius: 10px;
-  transition: var(--transition-fast);
-}
-
-.ep-row:hover {
-  background-color: var(--bg-subtle);
-}
-
-.ep-row:has(.ep-toggle:focus-visible) {
-  outline: 2px solid var(--text-primary);
-  outline-offset: 2px;
-}
-
-.ep-date {
-  grid-area: date;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-muted);
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
 }
 
-/* Selection checkbox: shows on hover or focus, and everywhere once anything is selected or on touch. */
-.ep-check {
-  grid-area: sel;
-  position: relative;
-  z-index: 1;
-  width: 15px;
-  height: 15px;
-  margin: 0;
-  accent-color: var(--text-primary);
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.15s ease;
+/* The list's head: a label, or the selection bar while anything is selected; both one height. */
+.list-head,
+.sel-bar {
+  min-height: 2.75rem;
+  margin-bottom: var(--space-xs);
 }
 
-.ep-row:hover .ep-check,
-.ep-check:focus-visible,
-.ep-check:checked,
-.has-selection .ep-check,
-.sel-bar .ep-check {
-  opacity: 1;
+.list-head {
+  display: flex;
+  align-items: center;
 }
 
-@media (hover: none) {
-  .ep-check { opacity: 1; }
-}
+.list-head:focus { outline: none; }
 
 .sel-bar {
   position: sticky;
-  top: 0;
+  top: var(--space-xs);
   z-index: 30;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-xs) var(--space-md);
-  min-height: 2.75rem;
-  margin: 0 calc(-1 * var(--space-sm)) var(--space-sm);
+  margin-left: calc(-1 * var(--space-sm));
+  margin-right: calc(-1 * var(--space-sm));
   padding: 0.35rem var(--space-sm);
-  border: 1px solid transparent;
+  border: 1px solid var(--border-medium);
   border-radius: 10px;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-
-.sel-bar[hidden],
-.sel-bar [hidden] {
-  display: none;
-}
-
-.sel-bar.is-active {
-  border-color: var(--border-medium);
   background: var(--bg-surface);
-  color: var(--text-primary);
   box-shadow: 0 2px 8px oklch(0 0 0 / 0.08);
+  font-size: 0.8rem;
+}
+
+.sel-all {
+  width: 15px;
+  height: 15px;
+  margin: 0 0 0 0.15rem;
+  accent-color: var(--text-primary);
+  cursor: pointer;
 }
 
 .sel-count {
@@ -323,29 +331,31 @@ a:hover {
   height: 14px;
 }
 
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.ep-noplay {
-  grid-area: play;
-  height: 2rem;
-}
-
-.ep-row .audio-player-play {
-  grid-area: play;
+/* Episodes: compact rows as root's lists (no rules, box hover); the link covers the row. */
+.ep {
   position: relative;
-  z-index: 1;
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) 2rem;
+  align-items: center;
+  column-gap: var(--space-sm);
+  margin: 0 calc(-1 * var(--space-sm));
+  padding: 0.5rem var(--space-sm);
+  border-radius: 10px;
+  transition: var(--transition-fast);
 }
 
-.ep-main {
-  grid-area: main;
-  min-width: 0;
+.ep:hover {
+  background-color: var(--bg-subtle);
+}
+
+.ep:has(.ep-link[aria-current]) {
+  background-color: var(--bg-hover);
+  box-shadow: inset 0 0 0 1px var(--border-medium);
+}
+
+.ep:has(.ep-link:focus-visible) {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
 }
 
 .ep h2 {
@@ -355,122 +365,205 @@ a:hover {
   line-height: 1.3;
 }
 
-/* The toggle covers the whole row; the play button sits above it. */
-.ep-toggle {
-  all: unset;
-  cursor: pointer;
+.ep-link {
+  text-decoration: none;
   overflow-wrap: anywhere;
 }
 
-.ep-toggle::after {
+.ep-link::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
 }
 
-.ep-toggle:focus-visible {
-  outline: none;
-}
+.ep-link:focus-visible { outline: none; }
 
-.ep-notebook {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  overflow-wrap: anywhere;
-}
-
-.ep-detail {
-  grid-area: detail;
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-sm);
+.ep-meta {
+  margin-top: 1px;
   font-family: var(--font-mono);
   font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
   color: var(--text-muted);
-  white-space: nowrap;
 }
 
-.ep-detail .audio-player-time {
-  min-width: 0;
-  font-size: inherit;
+/* The playing episode: a short wave after its meta. */
+.ep.is-playing .ep-meta::after {
+  content: "";
+  display: inline-block;
+  width: 1.5rem;
+  height: 8px;
+  margin-left: 0.5rem;
+  background: var(--audio-wave) left center / 100% 8px no-repeat;
 }
 
-/* Duration only until the episode has been started; then elapsed / total. */
-.ep:not(.is-started) .ep-detail .audio-player-time > :is(:first-child, .audio-player-sep) {
-  display: none;
+/* Checkbox and copy sit above the link; the checkbox's whole cell selects, never opens. */
+.ep-sel,
+.ep-copy {
+  position: relative;
+  z-index: 1;
 }
 
-.ep-chevron {
-  grid-area: chev;
-  width: 1rem;
-  height: 1rem;
-  color: var(--text-muted);
-  transition: transform 0.2s ease, color 0.15s ease;
+.ep-sel {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  margin: -0.5rem 0;
+  cursor: pointer;
 }
 
-.ep-row:hover .ep-chevron,
-.ep.is-open .ep-chevron {
+.ep-check {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--text-primary);
+  cursor: pointer;
+}
+
+/* Only the hovered or focused row shows its empty box, and its copy button; checked boxes stay. */
+.ep-check,
+.ep-copy {
+  opacity: 0;
+  transition: opacity 0.15s ease, var(--transition-fast);
+}
+
+.ep:hover :is(.ep-check, .ep-copy),
+.ep:focus-within :is(.ep-check, .ep-copy),
+.ep-check:checked {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .ep-check { opacity: 0.35; }
+  .ep-check:checked,
+  .ep-copy { opacity: 1; }
+}
+
+/* Icon buttons: the root gh-pill, square, at a tappable size. */
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font: inherit;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.icon-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.icon-btn:hover,
+.icon-btn:focus-visible {
+  border-color: var(--text-primary);
   color: var(--text-primary);
 }
 
-.ep.is-open .ep-chevron {
-  transform: rotate(180deg);
+.ep-copy:not(:hover, :focus-visible) {
+  border-color: transparent;
+  background: transparent;
 }
 
-/* Disclosure: height grows from zero on the chevron's clock and reverses from wherever it is. */
-.ep-panel {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.2s ease;
+.icon-btn-done,
+.icon-btn.is-done .icon-btn-copy {
+  display: none;
 }
 
-.ep.is-open .ep-panel {
-  grid-template-rows: 1fr;
+.icon-btn.is-done .icon-btn-done {
+  display: block;
 }
 
-.ep-panel-inner {
-  min-height: 0;
-  overflow: hidden;
-  /* aligns with the title column: checkbox + date + play + three gaps */
-  padding-left: calc(9.25rem + 3 * var(--space-md));
+.icon-btn.is-pending {
+  animation: audio-pending 1s ease-in-out infinite alternate;
 }
 
-.ep-panel-inner > :first-child {
+/* The detail column, in the sidebar's type scale and rhythm. */
+.detail-empty {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.detail-back {
+  margin-bottom: var(--space-md);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.detail-back:hover { text-decoration: underline; }
+
+.detail-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.detail-title:focus { outline: none; }
+
+.detail-meta,
+.detail-notebook {
   margin-top: var(--space-xs);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--text-muted);
 }
 
-.ep-panel-inner > :last-child {
-  margin-bottom: var(--space-lg);
+.detail-meta {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
-.ep-seek {
+.detail-notebook {
+  margin-top: 0;
+  overflow-wrap: anywhere;
+}
+
+.detail-info {
+  margin-top: var(--space-sm);
+}
+
+.detail-controls {
+  padding: var(--space-md) 0;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.detail-actions {
   display: flex;
-  max-width: 40rem;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
 }
 
-@media (max-width: 550px) {
-  .ep-row {
-    grid-template-columns: 1rem 2rem minmax(0, 1fr) auto 1rem;
-    grid-template-areas:
-      "sel play date detail chev"
-      "sel play main main main";
-    column-gap: var(--space-sm);
-    row-gap: 2px;
-  }
-  .ep-panel-inner {
-    padding-left: calc(3rem + 2 * var(--space-sm));
-  }
+.detail-transcript > .label {
+  margin-top: var(--space-md);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ep-panel,
-  .ep-chevron {
-    transition: none;
-  }
+.label-note {
+  margin-left: var(--space-sm);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 0.75rem;
+}
+
+.detail-transcript .status {
+  padding: var(--space-sm) 0;
 }
 
 .summary {
-  margin-top: var(--space-sm);
   font-size: 0.9rem;
   color: var(--text-secondary);
   max-width: 40rem;
@@ -483,6 +576,8 @@ a:hover {
 .label {
   margin-top: var(--space-md);
 }
+
+.list-head.label { margin-top: 0; }
 
 .sources {
   list-style: none;
@@ -501,6 +596,8 @@ a:hover {
   overflow-wrap: anywhere;
 }
 
+.sources li:last-child { border-bottom: 0; }
+
 .sources li::before {
   content: counter(src);
   font-size: 0.72rem;
@@ -515,72 +612,44 @@ a:hover {
   font-size: 0.75rem;
 }
 
-/* File buttons: the root gh-pill, at a tappable size. */
-.files {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-  margin-top: var(--space-md);
+/* Transcript: voice A in full ink with a bold label; voice B set off by a hairline on its left and in
+   secondary ink, so the exchange reads down the left edge without colour. A label shows once per run. */
+.turns {
+  max-width: 40rem;
 }
 
-.file-btn {
-  font-family: inherit;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 2rem;
-  padding: 4px 10px;
-  border: 1px solid var(--border-hairline);
-  border-radius: 6px;
-  background: var(--bg-subtle);
-  color: var(--text-secondary);
-  font-size: 0.78rem;
-  font-weight: 500;
-  line-height: 1.2;
-  text-decoration: none;
-  transition: var(--transition-fast);
-}
-
-.file-btn svg {
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-}
-
-.file-btn:hover,
-.file-btn:focus-visible {
-  border-color: var(--text-primary);
-  color: var(--text-primary);
-}
-
-.file-btn-done,
-.file-btn.is-done .file-btn-copy {
-  display: none;
-}
-
-.file-btn.is-done .file-btn-done {
-  display: block;
-}
-
-.file-btn-detail {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Transcript */
 .turn {
   display: grid;
-  grid-template-columns: 1.6em minmax(0, 1fr);
+  grid-template-columns: 1rem minmax(0, 1fr);
   gap: 0 var(--space-sm);
-  margin-top: var(--space-md);
-  font-size: 0.95rem;
+  margin-top: 0.85rem;
+  font-size: 0.92rem;
+  line-height: 1.6;
 }
 
 .who {
   padding-top: 0.3em;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.turn-b .who {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.turn-b p {
+  padding-left: 0.75rem;
+  border-left: 1px solid var(--border-medium);
+  color: var(--text-secondary);
+}
+
+.turn-cont {
+  margin-top: 0.35rem;
+}
+
+.turn-cont .who {
+  visibility: hidden;
 }
 
 /* Custom audio player, from style.css */

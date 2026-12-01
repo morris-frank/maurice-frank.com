@@ -1,12 +1,9 @@
-/* Audio overviews: renders episodes.json (written by nblm to the media bucket) as the episode list,
-   or one episode's transcript when the page has #turns. ?data=<base url> reads another copy. */
+/* Audio overviews: renders episodes.json (written by nblm to the media bucket) as an episode list with
+   a detail column for the episode in the URL hash (#<id>). ?data=<base url> reads another copy. */
 const CDN = 'https://cdn.maurice-frank.com/morris-media/podcast/';
 const params = new URLSearchParams(location.search);
 const base = (params.get('data') || CDN).replace(/\/?$/, '/');
 const local = (u) => (u && u.startsWith(CDN) ? base + u.slice(CDN.length) : u);
-// Pages serves transcript.html at /podcast/transcript; a local server only has the file.
-const transcriptHref = (id) =>
-  (params.has('data') ? `transcript.html?data=${encodeURIComponent(base)}&e=` : 'transcript?e=') + encodeURIComponent(id);
 
 function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -14,6 +11,7 @@ function h(tag, attrs = {}, ...kids) {
   el.append(...kids.flat().filter((k) => k != null));
   return el;
 }
+const $ = (id) => document.getElementById(id);
 
 const clock = (s) => {
   if (!Number.isFinite(s) || s < 0) return '0:00';
@@ -25,9 +23,6 @@ const hours = (s) => `${Math.floor(s / 3600)} h ${Math.floor(s / 60) % 60} min`;
 const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
-/* The root page's audio player; one plays at a time. State classes and --audio-progress go on
-   `root`, so the list can put the button and time in the row and the seek bar in the panel. */
-let nowPlaying = null;
 const svgIcon = (id, cls) => {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   if (cls) svg.setAttribute('class', cls);
@@ -37,16 +32,24 @@ const svgIcon = (id, cls) => {
   svg.append(use);
   return svg;
 };
-function player(audioInfo, duration, name, root, meta = '') {
-  const audio = h('audio', { preload: 'none', src: local(audioInfo.url) });
+
+/* One player per episode, made when the episode is first opened and kept, so it survives switching the
+   detail column to another episode. The <audio> lives in a hidden pool (a detached element would pause);
+   one plays at a time. */
+let nowPlaying = null;
+const players = new Map();
+function player(ep) {
+  if (players.has(ep.id)) return players.get(ep.id);
+  const name = ep.title, duration = ep.duration;
+  const audio = h('audio', { preload: 'none', src: local(ep.audio.url) });
+  $('audios').append(audio);
   const btn = h('button', { type: 'button', class: 'audio-player-play', 'aria-label': `Play ${name}` },
     svgIcon('#i-play', 'audio-icon-play'), svgIcon('#i-pause', 'audio-icon-pause'));
   const seek = h('input', { type: 'range', class: 'audio-player-seek', min: 0, max: 1000, value: 0, step: 1, 'aria-label': `Seek ${name}`, 'aria-valuetext': `0:00 of ${clock(duration)}` });
   const cur = h('span', {}, '0:00');
   const dur = h('span', {}, clock(duration));
   const time = h('span', { class: 'audio-player-time' }, cur, h('span', { class: 'audio-player-sep' }, '/'), dur);
-  const el = root || h('div', { class: 'audio-player' }, audio, btn, seek, time);
-  if (root) root.append(audio);
+  const el = h('div', { class: 'audio-player' }, btn, seek, time);
   let seeking = false;
 
   const pending = (on) => el.classList.toggle('is-pending', on);
@@ -65,6 +68,7 @@ function player(audioInfo, duration, name, root, meta = '') {
   const playing = (on) => {
     el.classList.toggle('is-playing', on);
     btn.setAttribute('aria-label', `${on ? 'Pause' : 'Play'} ${name}`);
+    rows.get(ep.id)?.classList.toggle('is-playing', on);
   };
 
   btn.addEventListener('click', () => {
@@ -85,8 +89,7 @@ function player(audioInfo, duration, name, root, meta = '') {
   audio.addEventListener('play', () => {
     if (nowPlaying && nowPlaying !== audio) nowPlaying.pause();
     nowPlaying = audio;
-    bar?.show(audio, name, meta);
-    el.classList.add('is-started');
+    bar.show(audio, ep);
     playing(true);
   });
   audio.addEventListener('waiting', () => pending(true));
@@ -96,21 +99,16 @@ function player(audioInfo, duration, name, root, meta = '') {
   audio.addEventListener('error', () => { pending(false); time.textContent = 'unavailable'; });
   audio.addEventListener('timeupdate', sync);
   audio.addEventListener('loadedmetadata', sync);
-  return { el, btn, seek, time };
+  const p = { el, btn };
+  players.set(ep.id, p);
+  return p;
 }
 
 const mb = (bytes) => `${Math.max(1, Math.round(bytes / 1e6))} MB`;
-// A download/open link styled as a button; the visible text starts the accessible name (WCAG 2.5.3).
-const fileButton = (href, icon, label, detail, title, download) =>
-  h('a', { class: 'file-btn', href, download: download ? '' : null, 'aria-label': `${label}${detail ? ` ${detail}` : ''}, ${title}` },
-    svgIcon(icon), label, detail ? h('span', { class: 'file-btn-detail' }, detail) : null);
 // Some feed entries carry a PDF where the audio should be (duration 0); those get no player.
 const playable = (ep) => /^audio\//.test(ep.audio.type || '');
 const ext = (url) => url.split('.').pop();
-const announce = (msg) => {
-  const el = document.getElementById('announce');
-  if (el) el.textContent = msg;
-};
+const announce = (msg) => { $('announce').textContent = msg; };
 const safe = (s) => s.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90);
 // "2026-11-28 Title": the zip folder and file name stem of an episode.
 const fileStem = (ep) => `${ep.date.slice(0, 10)} ${safe(ep.title)}`;
@@ -123,16 +121,23 @@ function save(blob, name) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
 }
-function mdButton(ep) {
-  const a = fileButton(local(ep.transcript.md), '#i-file-md', 'Markdown', null, ep.title, true);
+// An icon-only action; label is its accessible name and tooltip.
+const iconLink = (href, icon, label, ep) =>
+  h('a', { class: 'icon-btn', href, title: label, 'aria-label': `${label}, ${ep.title}` }, svgIcon(icon));
+function downloadButton(url, icon, label, name, ep) {
+  const a = iconLink(url, icon, label, ep);
   a.addEventListener('click', async (ev) => {
     ev.preventDefault();
+    if (a.classList.contains('is-pending')) return;
+    a.classList.add('is-pending');
     try {
-      const r = await fetch(a.href);
+      const r = await fetch(url);
       if (!r.ok) throw new Error(r.status);
-      save(await r.blob(), `${fileStem(ep)}.md`);
+      save(await r.blob(), name);
     } catch {
-      location.href = a.href; // let the browser open it instead
+      location.href = url; // let the browser open it instead
+    } finally {
+      a.classList.remove('is-pending');
     }
   });
   return a;
@@ -140,18 +145,16 @@ function mdButton(ep) {
 
 /* Copies the transcript Markdown. ClipboardItem with a pending blob keeps Safari's user gesture across the
    fetch; then writeText, then a hidden textarea; failing all, the Markdown opens to copy by hand. */
-function copyButton(ep) {
+function copyButton(ep, cls = '') {
   const url = local(ep.transcript.md);
-  const label = h('span', {}, 'Copy');
-  const btn = h('button', { type: 'button', class: 'file-btn', 'aria-label': `Copy Markdown transcript, ${ep.title}` },
-    svgIcon('#i-copy', 'file-btn-copy'), svgIcon('#i-check', 'file-btn-done'), label);
+  const btn = h('button', { type: 'button', class: `icon-btn ${cls}`, title: 'Copy Markdown', 'aria-label': `Copy Markdown transcript, ${ep.title}` },
+    svgIcon('#i-copy', 'icon-btn-copy'), svgIcon('#i-check', 'icon-btn-done'));
   let timer;
   const done = (msg) => {
     btn.classList.add('is-done');
-    label.textContent = msg;
     announce(`${msg}: transcript of ${ep.title}`);
     clearTimeout(timer);
-    timer = setTimeout(() => { btn.classList.remove('is-done'); label.textContent = 'Copy'; }, 2000);
+    timer = setTimeout(() => btn.classList.remove('is-done'), 2000);
   };
   const text = () => fetch(url).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); });
   btn.addEventListener('click', async () => {
@@ -177,52 +180,151 @@ function copyButton(ep) {
   return btn;
 }
 
-const files = (ep, withTranscriptPage = true) => h('p', { class: 'files' },
+const actions = (ep) => h('p', { class: 'detail-actions' },
   playable(ep)
-    ? fileButton(local(ep.audio.url), '#i-file-audio', 'Audio', `${ext(ep.audio.url)} · ${mb(ep.audio.size)}`, ep.title, true)
-    : fileButton(local(ep.audio.url), '#i-file-pdf', 'PDF', mb(ep.audio.size), ep.title),
-  ep.transcript && withTranscriptPage ? fileButton(transcriptHref(ep.id), '#i-read', 'Read transcript', null, ep.title) : null,
-  ep.transcript?.md ? mdButton(ep) : null,
-  ep.transcript ? fileButton(local(ep.transcript.pdf), '#i-file-pdf', 'Transcript PDF', null, ep.title) : null,
+    ? downloadButton(local(ep.audio.url), '#i-download', `Download audio (${ext(ep.audio.url)}, ${mb(ep.audio.size)})`, `${fileStem(ep)}.${ext(ep.audio.url)}`, ep)
+    : iconLink(local(ep.audio.url), '#i-file-pdf', `PDF (${mb(ep.audio.size)})`, ep),
+  ep.transcript?.pdf ? iconLink(local(ep.transcript.pdf), '#i-file-pdf', 'Transcript PDF', ep) : null,
+  ep.transcript?.md ? downloadButton(local(ep.transcript.md), '#i-file-md', 'Download Markdown', `${fileStem(ep)}.md`, ep) : null,
   ep.transcript?.md ? copyButton(ep) : null);
 
-/* One row per episode; the toggle (stretched over the row) discloses summary, sources, seek bar and files. */
+/* The list: one row per episode, a link to #<id> stretched over the row; checkbox and copy sit above it. */
+const rows = new Map();
+const hrefOf = (id) => `#${encodeURIComponent(id)}`;
 function episode(ep) {
   const n = ep.sources.length;
-  const panelId = `${ep.id}-detail`;
-  const row = h('div', { class: 'ep-row' });
-  const article = h('article', { class: 'ep', id: ep.id }, row);
-  const p = playable(ep) ? player(ep.audio, ep.duration, ep.title, article, day(ep.date)) : null;
   const check = h('input', { type: 'checkbox', class: 'ep-check', 'aria-label': `Select ${ep.title}` });
-  const toggle = h('button', { type: 'button', class: 'ep-toggle', 'aria-expanded': 'false', 'aria-controls': panelId }, ep.title);
-  const panel = h('div', { class: 'ep-panel', id: panelId, inert: '' }, h('div', { class: 'ep-panel-inner' },
-    p ? h('div', { class: 'ep-seek' }, p.seek) : null,
-    ep.summary.length ? h('div', { class: 'summary' }, ep.summary.map((x) => h('p', {}, x))) : null,
-    n ? [h('p', { class: 'label' }, 'Sources'), h('ol', { class: 'sources' }, ep.sources.map((s) => h('li', {},
-      h('span', {}, s.citation, s.url ? h('a', { href: s.url }, s.url.includes('zotero.org') ? 'Zotero' : 'link') : null))))] : null,
-    files(ep)));
-  row.append(
-    check,
-    h('time', { class: 'ep-date', datetime: ep.date.slice(0, 10) }, day(ep.date)),
-    p ? p.btn : h('span', { class: 'ep-noplay' }),
-    h('div', { class: 'ep-main' }, h('h2', {}, toggle),
-      ep.notebook.title && ep.notebook.title !== ep.title ? h('p', { class: 'ep-notebook' }, ep.notebook.title) : null),
-    h('span', { class: 'ep-detail' }, h('span', { class: 'ep-sources' }, plural(n, 'source')), p ? p.time : null),
-    svgIcon('#i-chevron', 'ep-chevron'));
-  article.append(panel);
-  toggle.addEventListener('click', () => setOpen(article, toggle.getAttribute('aria-expanded') !== 'true'));
+  const link = h('a', { class: 'ep-link', href: hrefOf(ep.id) }, ep.title);
+  link.addEventListener('click', (ev) => {
+    if (ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    ev.preventDefault();
+    go(ep.id);
+  });
+  // A label forwards no shift key; pass the click on so shift-click on the cell selects a range too.
+  const sel = h('label', { class: 'ep-sel' }, check);
+  sel.addEventListener('mousedown', (ev) => { if (ev.shiftKey) ev.preventDefault(); });
+  sel.addEventListener('click', (ev) => {
+    if (ev.target === check) return;
+    ev.preventDefault();
+    check.focus({ preventScroll: true });
+    check.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: ev.shiftKey }));
+  });
+  const row = h('article', { class: 'ep', 'data-id': ep.id },
+    sel,
+    h('div', { class: 'ep-main' },
+      h('h2', {}, link),
+      h('p', { class: 'ep-meta' },
+        h('time', { datetime: ep.date.slice(0, 10) }, day(ep.date)), ' · ', plural(n, 'source'),
+        ep.duration ? [' · ', h('span', { class: 'ep-dur' }, clock(ep.duration))] : null)),
+    ep.transcript?.md ? copyButton(ep, 'ep-copy') : h('span'));
+  rows.set(ep.id, row);
   selection.add(ep, check);
-  return article;
+  return row;
 }
 
-function setOpen(article, open) {
-  article.querySelector('.ep-toggle').setAttribute('aria-expanded', String(open));
-  article.classList.toggle('is-open', open);
-  article.querySelector('.ep-panel').inert = !open;
+/* The detail column: head, abstract and sources, actions and player, then the transcript. */
+const episodes = new Map();
+const transcripts = new Map();
+const TITLE = document.title;
+const narrow = matchMedia('(max-width: 1099px)');
+let openId = null, listScroll = 0;
+
+function turnsOf(ep) {
+  if (!transcripts.has(ep.id)) {
+    const p = fetch(local(ep.transcript.json), { cache: 'no-cache' })
+      .then((r) => { if (!r.ok) throw new Error(`${r.status} ${r.statusText}`); return r.json(); });
+    p.catch(() => transcripts.delete(ep.id));
+    transcripts.set(ep.id, p);
+  }
+  return transcripts.get(ep.id);
 }
 
-/* Selection: checkboxes show on hover or focus, and all of them once anything is selected; shift-click
-   selects a range. The bar above the list downloads the selection as one zip built here (JSZip). */
+function detail(ep) {
+  const n = ep.sources.length;
+  const turns = h('div', { class: 'turns' });
+  const status = h('p', { class: 'status', role: 'status' }, ep.transcript ? 'Loading transcript…' : 'No transcript for this episode.');
+  const view = [
+    h('div', { class: 'detail-head' },
+      h('button', { type: 'button', class: 'detail-back', 'data-close': '' }, '← All episodes'),
+      h('h2', { class: 'detail-title', tabindex: '-1' }, ep.title),
+      h('p', { class: 'detail-meta' }, day(ep.date), ep.duration ? ` · ${clock(ep.duration)}` : null),
+      ep.notebook.title && ep.notebook.title !== ep.title ? h('p', { class: 'detail-notebook' }, ep.notebook.title) : null),
+    h('div', { class: 'detail-info' },
+      ep.summary.length ? h('div', { class: 'summary' }, ep.summary.map((x) => h('p', {}, x))) : null,
+      n ? [h('p', { class: 'label' }, 'Sources'), h('ol', { class: 'sources' }, ep.sources.map((s) => h('li', {},
+        h('span', {}, s.citation, s.url ? h('a', { href: s.url }, s.url.includes('zotero.org') ? 'Zotero' : 'link') : null))))] : null),
+    h('div', { class: 'detail-controls' }, actions(ep), playable(ep) ? player(ep).el : null),
+    h('section', { class: 'detail-transcript', 'aria-label': 'Transcript' },
+      h('p', { class: 'label' }, 'Transcript', ep.transcript ? h('span', { class: 'label-note' }, 'machine transcription, speakers A and B') : null),
+      status, turns),
+  ];
+  if (ep.transcript) {
+    turnsOf(ep).then((t) => {
+      let prev = null;
+      turns.append(...t.turns.map((x) => {
+        const same = x.speaker === prev;
+        prev = x.speaker;
+        return h('div', { class: `turn${x.speaker === 'B' ? ' turn-b' : ''}${same ? ' turn-cont' : ''}` },
+          h('span', { class: 'who' }, h('span', { class: 'visually-hidden' }, 'Speaker '), x.speaker),
+          h('p', {}, x.text));
+      }));
+      status.hidden = true;
+    }, (err) => { status.textContent = `Could not load the transcript: ${err.message}`; });
+  }
+  return view;
+}
+
+function show(ep, focus) {
+  if (openId === ep.id) return;
+  if (!openId && narrow.matches) listScroll = scrollY;
+  if (openId) rows.get(openId)?.querySelector('.ep-link').removeAttribute('aria-current');
+  openId = ep.id;
+  const row = rows.get(ep.id);
+  row.querySelector('.ep-link').setAttribute('aria-current', 'page');
+  const d = $('detail');
+  d.replaceChildren(...detail(ep));
+  d.scrollTop = 0;
+  document.body.classList.add('is-detail');
+  document.title = `${ep.title} · ${TITLE}`;
+  if (narrow.matches) scrollTo(0, 0);
+  else row.scrollIntoView({ block: 'nearest' });
+  if (focus) d.querySelector('.detail-title').focus({ preventScroll: true });
+}
+
+function hide(focus, missing) {
+  const was = openId;
+  if (was) rows.get(was)?.querySelector('.ep-link').removeAttribute('aria-current');
+  openId = null;
+  $('detail').replaceChildren(h('p', { class: 'detail-empty' },
+    missing ? 'No episode at this link. Pick one from the list.' : 'Select an episode to read its summary and transcript.'));
+  document.body.classList.remove('is-detail');
+  document.title = TITLE;
+  if (was && narrow.matches) scrollTo(0, listScroll);
+  if (focus && was) rows.get(was)?.querySelector('.ep-link').focus({ preventScroll: !narrow.matches });
+}
+
+function route(focus) {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const ep = episodes.get(id);
+  if (ep) show(ep, focus);
+  else hide(focus, Boolean(id));
+}
+
+const listUrl = () => location.pathname + location.search;
+function go(id) {
+  if (id === openId) return $('detail').querySelector('.detail-title').focus();
+  history.pushState({ fromList: !openId }, '', hrefOf(id));
+  route(true);
+}
+function close() {
+  if (!openId) return;
+  if (history.state?.fromList) return history.back();
+  history.pushState(null, '', listUrl());
+  route(true);
+}
+
+/* Selection: a checkbox shows on the hovered or focused row and stays on checked rows; shift-click
+   selects a range. The bar over the list (shown while anything is selected) downloads one zip (JSZip). */
 const JSZIP = { src: 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
   integrity: 'sha512-XMVd28F1oH/O71fzwBnV7HucLxVwtxf26XV8P4wPk26EDxuGZ91N8bsOttmnomcCD3CS5ZMRL50H0GgOHvegtg==' };
 let jszip;
@@ -249,15 +351,16 @@ const selection = {
   },
   picked() { return this.rows.filter((r) => r.check.checked).map((r) => r.ep); },
   sync() {
-    const eps = this.picked(), n = eps.length, all = document.getElementById('sel-all');
-    document.getElementById('episodes').classList.toggle('has-selection', n > 0);
-    document.getElementById('sel-bar').classList.toggle('is-active', n > 0);
+    const eps = this.picked(), n = eps.length, all = $('sel-all');
+    const active = n > 0 || Boolean(this.busy);
+    if (!active && $('sel-bar').contains(document.activeElement)) $('list-head').focus();
+    $('sel-bar').hidden = !active;
+    $('list-head').hidden = active;
     all.checked = n > 0 && n === this.rows.length;
     all.indeterminate = n > 0 && n < this.rows.length;
-    all.setAttribute('aria-label', n ? `${n} of ${this.rows.length} selected; select all` : 'Select all episodes');
-    const bytes = eps.reduce((t, e) => t + e.audio.size, 0);
-    document.getElementById('sel-count').textContent = n ? `${n} selected · ${mb(bytes)}` : 'Select all';
-    if (!this.busy) document.getElementById('sel-actions').hidden = !n;
+    all.setAttribute('aria-label', `${n} of ${this.rows.length} selected; select all`);
+    $('sel-count').textContent = `${n} selected · ${mb(eps.reduce((t, e) => t + e.audio.size, 0))}`;
+    if (!this.busy) $('sel-actions').hidden = !n;
   },
   set(on) {
     this.rows.forEach((r) => { r.check.checked = on; });
@@ -281,7 +384,6 @@ async function fetchBlob(url, signal, onBytes) {
 async function downloadSelection() {
   const eps = selection.picked();
   if (!eps.length || selection.busy) return;
-  const $ = (id) => document.getElementById(id);
   const ctl = new AbortController();
   const progress = (frac, text) => { $('sel-meter').value = frac; $('sel-progress-text').textContent = text; };
   selection.busy = ctl;
@@ -331,24 +433,19 @@ async function downloadSelection() {
 }
 
 function initSelection() {
-  document.getElementById('sel-bar').hidden = false;
-  document.getElementById('sel-all').addEventListener('change', (ev) => selection.set(ev.target.checked));
-  document.getElementById('sel-clear').addEventListener('click', () => {
-    selection.set(false);
-    document.getElementById('sel-all').focus();
-  });
-  document.getElementById('sel-download').addEventListener('click', downloadSelection);
-  document.getElementById('sel-cancel').addEventListener('click', () => selection.busy?.abort());
+  $('sel-all').addEventListener('change', (ev) => selection.set(ev.target.checked));
+  $('sel-clear').addEventListener('click', () => selection.set(false));
+  $('sel-download').addEventListener('click', downloadSelection);
+  $('sel-cancel').addEventListener('click', () => selection.busy?.abort());
   selection.sync();
 }
 
-/* The root page's playback bar: what is playing, pause/resume, a scrubber, stop. */
+/* The root page's playback bar: what is playing (a link back to it), pause/resume, a scrubber, stop. */
 const bar = (() => {
-  const el = document.getElementById('playback-bar');
-  if (!el) return null;
+  const el = $('playback-bar');
   const toggle = el.querySelector('[data-bar-toggle]'), seek = el.querySelector('[data-bar-seek]');
-  const track = el.querySelector('.audio-player');
-  let audio = null, seeking = false;
+  const track = el.querySelector('.audio-player'), title = el.querySelector('.playback-bar-title');
+  let audio = null, seeking = false, id = null;
   const sync = () => {
     const on = Boolean(audio && !audio.paused);
     el.classList.toggle('is-playing', on);
@@ -376,16 +473,24 @@ const bar = (() => {
     if (audio.paused) audio.play().catch(() => {});
     else audio.pause();
   });
+  title.addEventListener('click', (ev) => {
+    if (ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    ev.preventDefault();
+    if (id) go(id);
+  });
   el.querySelector('[data-bar-stop]').addEventListener('click', () => {
     audio?.pause();
     audio = null;
     el.hidden = true;
   });
   return {
-    show(a, title, meta) {
+    show(a, ep) {
       audio = a;
-      el.querySelector('.playback-bar-title').textContent = title;
-      el.querySelector('.playback-bar-meta').textContent = meta;
+      id = ep.id;
+      title.textContent = ep.title;
+      title.href = hrefOf(ep.id);
+      title.setAttribute('aria-label', `Now playing: ${ep.title}. Open episode`);
+      el.querySelector('.playback-bar-meta').textContent = day(ep.date);
       el.hidden = false;
       if (!tracked.has(a)) {
         tracked.add(a);
@@ -399,42 +504,24 @@ const bar = (() => {
   };
 })();
 
-async function json(url) {
-  const r = await fetch(url, { cache: 'no-cache' });
-  if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
-  return r.json();
-}
-
 async function main() {
-  const status = document.getElementById('status');
+  const status = $('status');
   try {
-    const data = await json(base + 'episodes.json');
-    document.getElementById('note').textContent = document.getElementById('turns')
-      ? `Transcript of an ${data.disclaimer.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())} Machine transcription, speakers labelled A and B.`
-      : `${data.disclaimer} Summaries and transcripts are machine-made.`;
-    if (!document.getElementById('turns')) {
-      document.getElementById('totals').textContent = `${plural(data.count, 'episode')} · ${hours(data.duration)}`;
-      document.getElementById('episodes').append(...data.episodes.map(episode));
-      initSelection();
-      status.hidden = true;
-      const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-      if (target?.classList.contains('ep')) {
-        setOpen(target, true);
-        target.scrollIntoView();
-      }
-      return;
-    }
-    const id = (params.get('e') || '').replace(/\.html$/, '');
-    const ep = data.episodes.find((e) => e.id === id);
-    if (!ep?.transcript) throw new Error('no transcript for this episode');
-    document.title = `${ep.title} · transcript`;
-    document.getElementById('title').textContent = ep.title;
-    document.getElementById('back').href = `./${params.has('data') ? `?data=${encodeURIComponent(base)}` : ''}#${ep.id}`;
-    document.getElementById('player').append(player(ep.audio, ep.duration, ep.title).el, files(ep, false));
-    const t = await json(local(ep.transcript.json));
-    document.getElementById('turns').append(...t.turns.map((x) =>
-      h('div', { class: 'turn' }, h('span', { class: 'who' }, x.speaker), h('p', {}, x.text))));
+    const r = await fetch(base + 'episodes.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
+    const data = await r.json();
+    $('note').textContent = `${data.disclaimer} Summaries and transcripts are machine-made.`;
+    $('totals').textContent = `${plural(data.count, 'episode')} · ${hours(data.duration)}`;
+    data.episodes.forEach((ep) => episodes.set(ep.id, ep));
+    $('episodes').append(...data.episodes.map(episode));
+    initSelection();
     status.hidden = true;
+    route(false);
+    addEventListener('popstate', () => route(true));
+    $('detail').addEventListener('click', (ev) => { if (ev.target.closest('[data-close]')) close(); });
+    addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && openId && !ev.defaultPrevented) close();
+    });
   } catch (err) {
     status.textContent = `Could not load: ${err.message}`;
   }
