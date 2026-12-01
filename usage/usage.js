@@ -316,8 +316,8 @@
     return `<table class="plans">
 <caption>API cost against what was paid, per agent and its stated plan, ${days} days. A subscription counts its fee over the whole window, used or not; usage billed beyond a plan is reported by no API.</caption>
 <thead><tr><th>Agent</th><th>Plan</th><th class="r">API cost</th><th class="r">Paid</th></tr></thead>
-<tbody>${lines.map(({ id, entry, paid: out, name }) => `<tr><td class="title-col">${mark(vendorOf(id))} ${esc(canonicalName(id))}</td><td class="detail-col" style="text-align:left">${esc(name)}</td><td class="r num">${entry.unused ? ABSENT : wholeUsd(entry.api)}${entry.absent ? ' <span class="absent" title="some cost not reported">*</span>' : ''}</td><td class="r num">${wholeUsd(out)}</td></tr>`).join('')}</tbody>
-<tfoot><tr><td>Total</td><td></td><td class="r num">${wholeUsd(api)}</td><td class="r num">${wholeUsd(paid)}</td></tr></tfoot>
+<tbody>${lines.map(({ id, entry, paid: out, name }) => `<tr><td class="title-col">${mark(vendorOf(id))} ${esc(canonicalName(id))}</td><td class="detail-col" style="text-align:left">${esc(name)}</td><td class="r num" data-label="API cost">${entry.unused ? ABSENT : wholeUsd(entry.api)}${entry.absent ? ' <span class="absent" title="some cost not reported">*</span>' : ''}</td><td class="r num" data-label="Paid">${wholeUsd(out)}</td></tr>`).join('')}</tbody>
+<tfoot><tr><td>Total</td><td></td><td class="r num" data-label="API cost">${wholeUsd(api)}</td><td class="r num" data-label="Paid">${wholeUsd(paid)}</td></tr></tfoot>
 </table>`;
   }
 
@@ -589,8 +589,13 @@
     const figure = $('chart');
     const draw = () => {
       for (const button of tabs.children) button.setAttribute('aria-pressed', String(button.dataset.view === view));
-      $('chart-h').textContent = view === 'mix' ? `${cadenceOf(report)} token mix` : `${cadenceOf(report)} ${view} by ${noun}`;
-      figure.innerHTML = chartSvg(rows, series, view, Math.max(260, Math.floor(figure.clientWidth)));
+      const width = Math.max(260, Math.floor(figure.clientWidth));
+      // Under ~4 px per day (phones) the daily bars are unreadable: sum them into calendar weeks.
+      const weeks = cadenceOf(report) === 'Daily' && (width - 46) / rows.length < 4;
+      const [shown, shownSeries] = weeks ? byWeek(rows, series) : [rows, series];
+      const cadence = weeks ? 'Weekly' : cadenceOf(report);
+      $('chart-h').textContent = view === 'mix' ? `${cadence} token mix` : `${cadence} ${view} by ${noun}`;
+      figure.innerHTML = chartSvg(shown, shownSeries, view, width, weeks);
       $('legend').innerHTML = view === 'mix'
         ? TOKEN_CLASSES.map((k) => `<li><svg class="swatch" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" style="fill:${k.colour}"/></svg>${esc(k.label)}</li>`).join('')
         : series.map((s) => `<li>${mark(s.vendor, s.colour)}<span>${esc(s.label)}</span><span class="amount">${view === 'cost' ? wholeUsd(s.costTotal) : compactTokens(s.tokenTotal)}</span></li>`).join('');
@@ -608,8 +613,22 @@
     draw();
   }
 
+  /** Daily rows and series summed into calendar weeks (Monday start), keyed by the week's first day. */
+  function byWeek(rows, series) {
+    const groups = new Map();
+    rows.forEach((row, i) => {
+      const start = addDays(row.period, -((new Date(`${row.period}T00:00:00Z`).getUTCDay() + 6) % 7));
+      groups.set(start, [...(groups.get(start) ?? []), i]);
+    });
+    const sum = (values, idx) => idx.reduce((total, i) => total + Math.max(0, values[i]), 0);
+    const weeks = [...groups.entries()];
+    const weekRows = weeks.map(([period, idx]) => Object.fromEntries([['period', period], ...TOKEN_CLASSES.map((k) => [k.key, idx.reduce((total, i) => total + rows[i][k.key], 0)])]));
+    const weekSeries = series.map((s) => ({ ...s, cost: weeks.map(([, idx]) => sum(s.cost, idx)), tokens: weeks.map(([, idx]) => sum(s.tokens, idx)) }));
+    return [weekRows, weekSeries];
+  }
+
   /** One stacked bar per period with usage (an ordinal axis, as aiusage's figure draws it). */
-  function chartSvg(rows, series, view, width) {
+  function chartSvg(rows, series, view, width, weeks = false) {
     const height = 230;
     const box = { left: 44, right: width - 2, top: 8, bottom: height - 24 };
     const slot = (box.right - box.left) / Math.max(1, rows.length);
@@ -657,20 +676,20 @@
       const tip = view === 'mix'
         ? TOKEN_CLASSES.map((k) => `${k.label} ${percent(row[k.key] / total)}`).join(', ')
         : (view === 'cost' ? wholeUsd : compactTokens)(total);
-      parts.push(`<g><title>${esc(`${row.period}: ${tip}`)}</title><rect x="${(centre(i) - slot / 2).toFixed(2)}" y="${box.top}" width="${slot.toFixed(2)}" height="${box.bottom - box.top}" fill="transparent"/>${segs.join('')}</g>`);
+      parts.push(`<g><title>${esc(`${weeks ? 'Week of ' : ''}${row.period}: ${tip}`)}</title><rect x="${(centre(i) - slot / 2).toFixed(2)}" y="${box.top}" width="${slot.toFixed(2)}" height="${box.bottom - box.top}" fill="transparent"/>${segs.join('')}</g>`);
     });
     parts.push(`<line class="axis" x1="${box.left}" y1="${box.bottom}" x2="${box.right}" y2="${box.bottom}"/>`);
     // At most one date per ~85px; the last one only when the stride leaves it room.
     const labels = Math.max(2, Math.floor((box.right - box.left) / 85));
     const stride = Math.max(1, Math.ceil(rows.length / labels));
     const last = rows.length - 1;
-    const labelLast = last % stride >= stride / 2;
+    const labelLast = (last % stride) * slot >= 85;
     rows.forEach((row, i) => {
       if (i % stride !== 0 && !(i === last && labelLast)) return;
       const at = Math.min(Math.max(centre(i), box.left + 28), box.right - 28);
       parts.push(`<text x="${at.toFixed(1)}" y="${box.bottom + 16}" text-anchor="middle">${esc(row.period)}</text>`);
     });
-    const label = view === 'mix' ? 'Token mix per period' : `${view === 'cost' ? 'Cost' : 'Tokens'} per period, stacked by series`;
+    const label = `${view === 'mix' ? 'Token mix' : view === 'cost' ? 'Cost' : 'Tokens'} per ${weeks ? 'week' : 'period'}${view === 'mix' ? '' : ', stacked by series'}`;
     return `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${esc(label)}">${parts.join('')}</svg>`;
   }
 
@@ -686,9 +705,9 @@
     const withPaid = paidRows.length > 0 && paidRows.every((one) => one !== null);
     const maxPaid = Math.max(0, ...paidRows.filter((v) => v !== null));
     const paidTotal = withPaid ? paidOf(rows, daysBetween(meta.range.since, meta.range.until) + 1, meta.billing) : null;
-    const costCell = (cost, max) => (cost === null
-      ? `<td class="r num">${ABSENT}</td>`
-      : `<td class="r num">${wholeUsd(cost)}<span class="bar" style="width:${(max > 0 ? Math.max(cost / max, 0) * 100 : 0).toFixed(1)}%"></span></td>`);
+    const costCell = (cost, max, label) => (cost === null
+      ? `<td class="r num" data-label="${label}">${ABSENT}</td>`
+      : `<td class="r num" data-label="${label}">${wholeUsd(cost)}<span class="bar" style="width:${(max > 0 ? Math.max(cost / max, 0) * 100 : 0).toFixed(1)}%"></span></td>`);
     const mixBar = (row) => {
       const total = TOKEN_CLASSES.reduce((sum, k) => sum + row[k.key], 0);
       if (total <= 0) return '';
@@ -707,14 +726,14 @@
       return `<tr${i >= SHOWN ? ' hidden' : ''}>
 <td class="date-col">${esc(row.period)}</td>
 <td class="title-col">${marks(sources)}${esc(sources.map(canonicalName).join(', '))}${models(row.modelsUsed)}</td>
-${withCost ? costCell(costOf(row), maxCost) : ''}${withPaid ? costCell(paidRows[rows.indexOf(row)], maxPaid) : ''}
-<td class="detail-col num" title="${row.totalTokens.toLocaleString('en-US')} tokens">${tableTokens(row.totalTokens)}${mixBar(row)}</td>
+${withCost ? costCell(costOf(row), maxCost, 'API cost') : ''}${withPaid ? costCell(paidRows[rows.indexOf(row)], maxPaid, 'Paid') : ''}
+<td class="detail-col num" data-label="Tokens" title="${row.totalTokens.toLocaleString('en-US')} tokens">${tableTokens(row.totalTokens)}${mixBar(row)}</td>
 <td class="detail-col"><span class="badge ${esc(row.metadata.costSource)}">${esc(row.metadata.costSource)}</span></td>
 </tr>`;
     }).join('');
     $('periods').innerHTML = `<thead><tr><th>${periodNoun(report, false)}</th><th>Sources and models</th>${withCost ? '<th class="r">API cost</th>' : ''}${withPaid ? '<th class="r">Paid</th>' : ''}<th class="r">Tokens</th><th class="r">Cost from</th></tr></thead>
 <tbody>${body}</tbody>
-<tfoot><tr><td>Total</td><td></td>${withCost ? `<td class="r num">${totals.totalCost == null ? ABSENT : wholeUsd(totals.totalCost)}</td>` : ''}${withPaid ? `<td class="r num">${wholeUsd(paidTotal.usd)}</td>` : ''}<td class="detail-col num">${tableTokens(totals.totalTokens)}</td><td class="detail-col"><span class="badge ${esc(totals.costSource)}">${esc(totals.costSource)}</span></td></tr></tfoot>`;
+<tfoot><tr><td>Total</td><td></td>${withCost ? `<td class="r num" data-label="API cost">${totals.totalCost == null ? ABSENT : wholeUsd(totals.totalCost)}</td>` : ''}${withPaid ? `<td class="r num" data-label="Paid">${wholeUsd(paidTotal.usd)}</td>` : ''}<td class="detail-col num" data-label="Tokens">${tableTokens(totals.totalTokens)}</td><td class="detail-col"><span class="badge ${esc(totals.costSource)}">${esc(totals.costSource)}</span></td></tr></tfoot>`;
     const more = $('more');
     if (rows.length > SHOWN) {
       more.hidden = false;
@@ -770,7 +789,7 @@ ${withCost ? costCell(costOf(row), maxCost) : ''}${withPaid ? costCell(paidRows[
     const sources = `<table class="sources">
 <caption>What each source answered in this run. A source that is not <em>ok</em> may leave totals incomplete; its absent usage is unknown, not zero.</caption>
 <thead><tr><th>Source</th><th>Status</th><th class="r">Rows</th>${meta.costIncluded ? '<th class="r">Cost</th>' : ''}<th>Answered</th></tr></thead>
-<tbody>${meta.providers.map((p) => `<tr><td class="title-col">${mark(vendorOf(p.id))} ${esc(p.label)}</td><td><span class="badge ${esc(p.status)}">${esc(p.status)}</span></td><td class="r num">${p.recordCount.toLocaleString('en-US')}</td>${meta.costIncluded ? `<td class="r num">${sourceCost(p)}</td>` : ''}<td class="detail-col" style="text-align:left">${esc(answered(p))}</td></tr>`).join('')}</tbody>
+<tbody>${meta.providers.map((p) => `<tr><td class="title-col">${mark(vendorOf(p.id))} ${esc(p.label)}</td><td><span class="badge ${esc(p.status)}">${esc(p.status)}</span></td><td class="r num" data-label="Rows">${p.recordCount.toLocaleString('en-US')}</td>${meta.costIncluded ? `<td class="r num" data-label="Cost">${sourceCost(p)}</td>` : ''}<td class="detail-col" style="text-align:left">${esc(answered(p))}</td></tr>`).join('')}</tbody>
 </table>`;
     const notices = meta.notices.length === 0
       ? '<p>None.</p>'

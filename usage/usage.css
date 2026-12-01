@@ -346,8 +346,10 @@ tfoot td {
   td + td { padding-left: 0; }
   .periods .date-col { width: auto; flex: 0 0 100%; }
   .periods .title-col { flex: 1 1 100%; }
-  .periods td.r, .plans td.r, .sources td.r { flex: 1 1 0; text-align: left; }
+  .periods td.r, .periods td.detail-col.num, .plans td.r, .sources td.r { flex: 1 1 0; text-align: left; }
   .plans td:first-child, .sources td:first-child { flex: 1 1 100%; }
+  .plans .detail-col { flex: 1 1 100%; }
+  td[data-label]::before { content: attr(data-label); display: block; font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
   .bar, .mix { margin-left: 0; }
   tfoot tr { border-top: 1px solid var(--border-medium); }
   tfoot td { border-top: 0; }
