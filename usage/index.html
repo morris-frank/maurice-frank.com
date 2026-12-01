@@ -19,64 +19,75 @@
 </head>
 
 <body>
-    <header class="topbar">
-        <div class="topbar-inner">
-            <a class="brand"
-               href="../">Maurice Frank</a>
-            <div class="kicker">Labs / AI usage</div>
-        </div>
-    </header>
+    <div class="site-wrapper">
+        <aside class="site-sidebar">
+            <header class="sidebar-header">
+                <a class="sidebar-portrait-link"
+                   href="../"
+                   tabindex="-1"
+                   aria-hidden="true"><img class="sidebar-portrait"
+                         src="../favicon.jpg"
+                         alt=""
+                         width="144"
+                         height="144"></a>
+                <p class="site-title"><a href="../">Maurice Frank</a></p>
+                <h1 class="site-subtitle">AI usage</h1>
+            </header>
+            <a class="sidebar-back"
+               href="../">← maurice-frank.com</a>
+            <p class="sidebar-meta">What my LLM use costs, at API rates and out of pocket.</p>
+            <p class="sidebar-meta"
+               id="meta"></p>
+            <p class="sidebar-meta"
+               id="sources-note"></p>
+        </aside>
 
-    <main class="page">
-        <h1 class="title">AI usage</h1>
-        <p class="meta"
-           id="meta"></p>
+        <main class="site-main">
+            <p class="status"
+               id="status"
+               role="status">Loading the report…</p>
 
-        <p class="status"
-           id="status"
-           role="status">Loading the report…</p>
+            <div id="report"
+                 hidden>
+                <div class="estimates"
+                     id="estimates"
+                     role="group"
+                     aria-label="Estimates"></div>
 
-        <div id="report"
-             hidden>
-            <div class="estimates"
-                 id="estimates"
-                 role="group"
-                 aria-label="Estimates"></div>
-            <div id="plans"></div>
+                <section class="block"
+                         aria-labelledby="chart-h">
+                    <div class="block-head">
+                        <h2 class="block-title"
+                            id="chart-h">Per day</h2>
+                        <div class="tabs"
+                             id="tabs"
+                             role="group"
+                             aria-label="Measure"></div>
+                    </div>
+                    <figure class="chart"
+                            id="chart"></figure>
+                    <ul class="legend"
+                        id="legend"></ul>
+                </section>
 
-            <section class="block"
-                     aria-labelledby="chart-h">
-                <div class="block-head">
-                    <h2 class="block-title"
-                        id="chart-h">Per day</h2>
-                    <div class="tabs"
-                         id="tabs"
-                         role="group"
-                         aria-label="Measure"></div>
-                </div>
-                <figure class="chart"
-                        id="chart"></figure>
-                <ul class="legend"
-                    id="legend"></ul>
-            </section>
+                <section class="block table-block">
+                    <div id="table-scrub">
+                        <table class="periods"
+                               id="periods"></table>
+                    </div>
+                    <button class="more"
+                            id="more"
+                            type="button"
+                            hidden></button>
+                </section>
 
-            <section class="block">
-                <div id="table-scrub">
-                    <table class="periods"
-                           id="periods"></table>
-                </div>
-                <button class="more"
-                        id="more"
-                        type="button"
-                        hidden></button>
-            </section>
-
-            <details class="provenance">
-                <summary>Sources, notices and method</summary>
-                <div id="provenance"></div>
-            </details>
-        </div>
-    </main>
+                <details class="provenance">
+                    <summary>Sources, notices and method</summary>
+                    <div id="provenance"></div>
+                </details>
+            </div>
+        </main>
+    </div>
 
     <script src="./usage.js"></script>
 </body>

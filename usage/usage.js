@@ -11,6 +11,8 @@
   'use strict';
 
   const DEFAULT_DATA = 'https://cdn.maurice-frank.com/morris-media/usage/report.json';
+  /** Desktop is a one-screen dashboard (usage.css repeats this query): the table shows the rows that fit. */
+  const DASHBOARD = matchMedia('(min-width: 1100px) and (min-height: 640px)');
   const $ = (id) => document.getElementById(id);
 
   // ---- Visual vocabulary (aiusage src/chart/tokens.ts) ---------------------
@@ -262,13 +264,7 @@
 
   // ---- Plans ---------------------------------------------------------------
 
-  function renderPlans(report, rows) {
-    const { meta } = report;
-    const windowDays = daysBetween(meta.range.since, meta.range.until) + 1;
-    if (meta.costIncluded && paidOf(rows, windowDays, meta.billing)) $('plans').innerHTML = plansTable(rows, meta.billing, windowDays);
-  }
-
-  /** API cost against out of pocket, one row per agent and its stated plan. */
+  /** API cost against out of pocket, one row per agent and its stated plan: the Total box's detail. */
   function plansTable(rows, billing, days) {
     const agents = new Map();
     for (const row of rows) {
@@ -284,16 +280,16 @@
     const lines = [...agents.entries()].map(([id, entry]) => {
       const plan = billing[id];
       const paid = !plan || plan.kind === 'metered' ? entry.api : plan.kind === 'credits' ? 0 : ((plan.monthlyUsd * 12) / 365) * days;
-      const name = !plan ? 'no plan stated: at API rates' : plan.kind === 'subscription' ? `subscription, $${plan.monthlyUsd}/month` : plan.kind === 'credits' ? 'credits: nothing out of pocket' : 'metered: pays API cost';
+      const name = !plan ? 'no plan: API rates' : plan.kind === 'subscription' ? `$${plan.monthlyUsd}/mo` : plan.kind === 'credits' ? 'credits' : 'metered';
       return { id, entry, paid, name };
     }).sort((a, b) => b.entry.api - a.entry.api || a.id.localeCompare(b.id));
     const api = lines.reduce((sum, line) => sum + line.entry.api, 0);
     const paid = lines.reduce((sum, line) => sum + line.paid, 0);
     return `<table class="plans">
-<caption>API cost and paid, per plan, ${days} days</caption>
+<caption>Per plan, whole window (${days} days)</caption>
 <thead><tr><th>Agent</th><th>Plan</th><th class="r">API cost</th><th class="r">Paid</th></tr></thead>
-<tbody>${lines.map(({ id, entry, paid: out, name }) => `<tr><td class="title-col">${mark(vendorOf(id))} ${esc(canonicalName(id))}</td><td class="detail-col" style="text-align:left">${esc(name)}</td><td class="r num" data-label="API cost">${entry.unused ? ABSENT : wholeUsd(entry.api)}${entry.absent ? ' <span class="absent" title="some cost not reported">*</span>' : ''}</td><td class="r num" data-label="Paid">${wholeUsd(out)}</td></tr>`).join('')}</tbody>
-<tfoot><tr><td>Total</td><td></td><td class="r num" data-label="API cost">${wholeUsd(api)}</td><td class="r num" data-label="Paid">${wholeUsd(paid)}</td></tr></tfoot>
+<tbody>${lines.map(({ id, entry, paid: out, name }) => `<tr><td>${mark(vendorOf(id))} ${esc(canonicalName(id))}</td><td class="plan">${esc(name)}</td><td class="r num">${entry.unused ? ABSENT : wholeUsd(entry.api)}${entry.absent ? ' <span class="absent" title="some cost not reported">*</span>' : ''}</td><td class="r num">${wholeUsd(out)}</td></tr>`).join('')}</tbody>
+<tfoot><tr><td>Total</td><td></td><td class="r num">${wholeUsd(api)}</td><td class="r num">${wholeUsd(paid)}</td></tr></tfoot>
 </table>`;
   }
 
@@ -415,8 +411,29 @@
         c.svg.innerHTML = (paidCum ? line(cumulativePath(paidCum, at).line, 'var(--text-muted)') : '') + line(path.line, 'var(--text-primary)');
         c.value.textContent = usd ? compactValue('usd', path.value) : compactTokens(path.value);
         c.day.textContent = shortDate(days[at]);
-        c.sub.textContent = usd ? [paidCum && `paid ≈ ${compactValue('usd', paidCum[at] ?? 0)}`, `${compactTokens(tokenCum[at] ?? 0)} tokens`].filter(Boolean).join(' · ') : '';
+        if (!usd) return;
+        if (!paidCum) { c.sub.textContent = `${compactTokens(tokenCum[at] ?? 0)} tokens`; return; }
+        paidButton.textContent = `paid ≈ ${compactValue('usd', paidCum[at] ?? 0)}`;
+        tokenText.textContent = ` · ${compactTokens(tokenCum[at] ?? 0)} tokens`;
       });
+      // "paid ≈" opens the per-plan split: on mouse hover, or pinned by a click, tap or Enter.
+      let paidButton;
+      let tokenText;
+      if (usd && paidCum) {
+        c.sub.innerHTML = `<div class="paid"><button type="button" class="paid-toggle" aria-expanded="false" aria-controls="plan-pop"></button><div class="plan-pop" id="plan-pop">${plansTable(report.daily, meta.billing, daysBetween(meta.range.since, meta.range.until) + 1)}</div></div><span></span>`;
+        const paid = c.sub.querySelector('.paid');
+        paidButton = paid.querySelector('button');
+        tokenText = c.sub.lastChild;
+        let pinned = false;
+        let near = false;
+        const sync = () => { paid.classList.toggle('is-open', pinned || near); paidButton.setAttribute('aria-expanded', String(pinned || near)); };
+        paidButton.addEventListener('click', () => { pinned = !pinned; sync(); });
+        paid.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') { near = true; sync(); } });
+        paid.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') { near = false; sync(); } });
+        paid.addEventListener('focusout', (event) => { if (!paid.contains(event.relatedTarget)) { pinned = false; sync(); } });
+        paid.addEventListener('keydown', (event) => { if (event.key === 'Escape') { pinned = false; near = false; sync(); paidButton.focus(); } });
+        document.addEventListener('pointerdown', (event) => { if (!paid.contains(event.target)) { pinned = false; sync(); } });
+      }
     }
 
     // The posterior daily rate, drawn as 36 bars tracing its bell, and the year
@@ -588,12 +605,20 @@
       event.preventDefault();
       go(next);
     };
+    // On the desktop dashboard nothing scrolls, so the wheel anywhere is the scrub,
+    // except inside the open provenance, which scrolls on its own.
+    addEventListener('wheel', (event) => {
+      if (!DASHBOARD.matches || event.target.closest?.('.provenance[open]')) return;
+      const sideways = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+      wheel(event, sideways ? event.deltaX : -event.deltaY);
+    }, { passive: false });
     for (const zone of zones) {
       zone.tabIndex = 0;
       zone.classList.add('scrub');
       zone.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight Home End');
       zone.title = 'Scroll, drag or use the arrow keys to move the as-of day';
       zone.addEventListener('wheel', (event) => {
+        if (DASHBOARD.matches) return;
         const sideways = Math.abs(event.deltaX) > Math.abs(event.deltaY);
         if (sideways) wheel(event, event.deltaX);
         else if (document.activeElement === zone) wheel(event, -event.deltaY);
@@ -605,7 +630,7 @@
       });
       let drag = null;
       zone.addEventListener('pointerdown', (event) => {
-        if (event.button !== 0 || event.target.closest('button, a')) return;
+        if (event.button !== 0 || event.target.closest('button, a, .plan-pop')) return;
         if (event.pointerType === 'mouse') event.preventDefault();
         zone.focus({ preventScroll: true });
         drag = { x: event.clientX, from: target, id: event.pointerId };
@@ -679,6 +704,7 @@
     new ResizeObserver(() => {
       if (figure.clientWidth !== width) { width = figure.clientWidth; draw(); }
     }).observe(figure);
+    DASHBOARD.addEventListener('change', draw);
     draw();
     return (day) => { asOf = day; place(); legend(); };
   }
@@ -699,7 +725,7 @@
 
   /** One stacked bar per period with usage (an ordinal axis, as aiusage's figure draws it). */
   function chartSvg(rows, series, view, width, weeks = false) {
-    const height = 230;
+    const height = DASHBOARD.matches ? 160 : 230;
     const box = { left: 44, right: width - 2, top: 8, bottom: height - 24 };
     const slot = (box.right - box.left) / Math.max(1, rows.length);
     const barWidth = slot < 3 ? slot : Math.max(2, Math.min(22, slot * 0.62));
@@ -847,14 +873,16 @@ ${heatCells(TOKEN_CLASSES.map((k, c) => [row[k.key], k.label, heat[c](row[k.key]
     let expanded = false;
     let asOf;
     const apply = () => {
+      const all = expanded || DASHBOARD.matches;
       let kept = 0;
       for (const tr of trs) {
         const later = asOf !== undefined && tr.dataset.period > asOf;
-        tr.hidden = later || (!expanded && kept >= SHOWN);
+        tr.hidden = later || (!all && kept >= SHOWN);
         if (!later) kept += 1;
       }
-      more.hidden = expanded || kept <= SHOWN;
+      more.hidden = all || kept <= SHOWN;
     };
+    DASHBOARD.addEventListener('change', apply);
     more.textContent = `Show all ${rows.length} ${periodNoun(report, true).toLowerCase()}`;
     more.onclick = () => { expanded = true; apply(); };
     apply();
@@ -937,13 +965,12 @@ ${heatCells(TOKEN_CLASSES.map((k, c) => [row[k.key], k.label, heat[c](row[k.key]
     const rows = periodsOf(report);
     const { meta } = report;
     const reporting = meta.providers.filter((p) => p.status === 'ok').length;
-    const partial = reporting < meta.providers.length ? ` · ${reporting} of ${meta.providers.length} sources fully reported` : '';
-    $('meta').textContent = `since ${meta.range.since} · updated ${meta.generatedAt.slice(0, 16).replace('T', ' ')} UTC${partial}`;
+    $('meta').textContent = `Since ${meta.range.since} · updated ${meta.generatedAt.slice(0, 16).replace('T', ' ')} UTC`;
+    if (reporting < meta.providers.length) $('sources-note').textContent = `${reporting} of ${meta.providers.length} sources fully reported; a missing source is unknown, not zero.`;
     const { noun, partsOf } = seriesDimension(rows);
     const series = buildSeries(rows, partsOf, meta.costIncluded);
 
     $('report').hidden = false;
-    renderPlans(report, rows);
     const markChart = setupChart(report, rows, series, noun);
     const followTable = renderTable(report, rows);
     renderProvenance(report, rows, series, noun, url);

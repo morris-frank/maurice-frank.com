@@ -38,60 +38,123 @@ a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text
 /* The root page's focus ring. */
 :focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
 
-/* Top bar, as on the subpages (motion stills). */
-.topbar {
-  border-bottom: 1px solid var(--border-strong);
-  background: var(--bg-app);
-}
-
-.topbar-inner {
-  max-width: var(--content-max-width);
-  margin: 0 auto;
-  padding: 12px 16px;
+/* The root page's layout (style.css .site-wrapper / .site-sidebar), the part a subpage
+   needs: from 900px a sticky sidebar beside the column, with root's fluid gutters;
+   below, the sidebar stacks on top, short: a small portrait beside name and page. */
+.site-wrapper {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-}
-
-.brand {
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  text-decoration: none;
-  line-height: 1.2;
-}
-
-.brand:hover { text-decoration: underline; }
-
-.kicker {
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.page {
-  max-width: var(--content-max-width);
+  min-height: 100vh;
   margin: 0 auto;
-  padding: var(--space-2xl) 16px var(--space-3xl);
+  max-width: 1200px;
+  padding: 0 var(--space-lg);
 }
 
-.title {
-  font-size: 1.65rem;
+.site-sidebar {
+  padding: var(--space-lg) 0 var(--space-md);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.sidebar-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-md);
+}
+
+.sidebar-portrait-link { grid-row: 1 / 3; }
+
+.sidebar-portrait {
+  display: block;
+  width: 3.5rem;
+  height: 3.5rem;
+  object-fit: cover;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  background: var(--bg-subtle);
+}
+
+.site-title {
+  font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.15;
-  margin-bottom: var(--space-md);
 }
 
-.meta, .note, .status {
+.site-title a { text-decoration: none; }
+.site-title a:hover { text-decoration: underline; }
+
+/* The page's kicker, in root's subtitle handwriting. */
+.site-subtitle {
+  font-family: var(--font-hand);
+  font-size: 0.9rem;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.sidebar-back {
+  display: inline-block;
+  margin-top: var(--space-md);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sidebar-back:hover { text-decoration: underline; }
+
+.sidebar-meta {
+  margin-top: var(--space-xs);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.sidebar-meta:empty { display: none; }
+
+.site-main {
+  flex-grow: 1;
+  min-width: 0;
+  max-width: var(--content-max-width);
+  padding: var(--space-lg) 0 var(--space-3xl);
+}
+
+@media (min-width: 900px) {
+  .site-wrapper {
+    --gutter: clamp(36px, 12.791vw - 79.12px, 80px);
+    --side-gutter: clamp(24px, 3.4884vw - 7.395px, 36px);
+    flex-direction: row;
+    max-width: 1244px;
+    padding: 0 var(--gutter) 0 var(--side-gutter);
+    gap: var(--gutter);
+  }
+  .site-sidebar {
+    width: clamp(240px, 11.628vw + 135.35px, var(--sidebar-width));
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    scrollbar-width: none;
+    border-bottom: none;
+    border-right: 1px solid var(--border-hairline);
+    padding: var(--space-2xl) var(--side-gutter) var(--space-lg) 0;
+  }
+  .sidebar-header { display: block; }
+  .sidebar-portrait { width: 9rem; height: 9rem; margin-bottom: var(--space-md); }
+  .site-title { font-size: 1.65rem; margin-bottom: var(--space-xs); }
+  .sidebar-back { margin: var(--space-lg) 0 var(--space-md); }
+  .sidebar-meta { margin-top: var(--space-sm); }
+  .site-main { padding: var(--space-2xl) 0 var(--space-lg); }
+}
+
+.note, .status {
   font-size: 0.8rem;
   color: var(--text-muted);
   margin-top: var(--space-sm);
 }
 
-.status { margin-top: var(--space-xl); }
+.status { margin-top: 0; }
 .status.error { color: var(--text-primary); }
 
 .num { font-variant-numeric: tabular-nums; }
@@ -168,8 +231,7 @@ tfoot td {
   font-weight: 500;
 }
 
-.plans { margin-top: var(--space-lg); }
-.plans caption, .sources caption {
+.sources caption {
   text-align: left;
   font-size: 0.8rem;
   color: var(--text-muted);
@@ -180,7 +242,6 @@ tfoot td {
 .estimates {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-top: var(--space-lg);
   border-top: 1px solid var(--border-hairline);
   border-left: 1px solid var(--border-hairline);
 }
@@ -203,6 +264,41 @@ tfoot td {
 .estimate .day { font-size: 0.8rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .estimate .sub { font-size: 0.75rem; color: var(--text-muted); min-height: 1.2em; }
 .estimate svg { display: block; width: 100%; height: 64px; margin-top: 8px; }
+
+/* "paid ≈" in the Total box opens the per-plan split over what follows. */
+.paid { display: inline-block; position: relative; }
+.paid-toggle {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.paid-toggle:hover, .paid.is-open .paid-toggle { color: var(--text-primary); }
+.plan-pop {
+  display: none;
+  position: absolute;
+  z-index: 10;
+  top: 100%;
+  left: -15px;
+  width: max-content;
+  max-width: min(26rem, calc(100vw - 32px));
+  padding: 8px 14px 10px;
+  background: var(--bg-app);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-card);
+  color: var(--text-primary);
+  cursor: auto;
+}
+.paid.is-open .plan-pop { display: block; }
+.plans caption { text-align: left; font-size: 0.75rem; color: var(--text-muted); padding-bottom: 4px; }
+.plans td { padding-block: 0.25rem; white-space: nowrap; }
+.plans :is(td, th) + :is(td, th) { padding-left: 0.9rem; }
+.plans .plan { color: var(--text-muted); white-space: normal; }
+.estimate .plans .mark { display: inline-block; width: 12px; height: 12px; margin: 0 4px 0 0; vertical-align: -1px; }
 
 /* Chart */
 .tabs { display: flex; gap: 4px; margin-bottom: var(--space-md); }
@@ -328,15 +424,14 @@ th.heat-col, td.heat-col { white-space: nowrap; }
 }
 
 @media (max-width: 550px) {
-  .periods tr, .plans tr, .sources tr { display: flex; flex-wrap: wrap; align-items: baseline; padding: 0.5rem 0; border-bottom: 1px solid var(--border-hairline); }
-  .periods thead, .plans thead, .sources thead { display: none; }
-  .periods td, .plans td, .sources td { padding: 1px 0; }
+  .periods tr, .sources tr { display: flex; flex-wrap: wrap; align-items: baseline; padding: 0.5rem 0; border-bottom: 1px solid var(--border-hairline); }
+  .periods thead, .sources thead { display: none; }
+  .periods td, .sources td { padding: 1px 0; }
   td + td { padding-left: 0; }
   .periods .date-col { width: auto; flex: 0 0 100%; }
   .periods .title-col { flex: 1 1 100%; }
-  .periods td.r, .periods td.detail-col.num, .plans td.r, .sources td.r { flex: 1 1 0; text-align: left; }
-  .plans td:first-child, .sources td:first-child { flex: 1 1 100%; }
-  .plans .detail-col { flex: 1 1 100%; }
+  .periods td.r, .periods td.detail-col.num, .sources td.r { flex: 1 1 0; text-align: left; }
+  .sources td:first-child { flex: 1 1 100%; }
   td[data-label]::before { content: attr(data-label); display: block; font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
   .bar, .mix { margin-left: 0; }
   tfoot tr { border-top: 1px solid var(--border-medium); }
@@ -346,4 +441,24 @@ th.heat-col, td.heat-col { white-space: nowrap; }
 
 @media (prefers-reduced-motion: no-preference) {
   .tabs button, .more { transition: var(--transition-fast); }
+}
+
+/* Desktop is a dashboard: one screen, no page scroll, so the wheel anywhere is the time
+   scrub (usage.js repeats the query); boxes and chart take their height, the table the
+   rest, showing the rows that fit from the as-of day down. 1100px: below it the column
+   beside the sidebar gets too narrow for four boxes in a row. */
+@media (min-width: 1100px) and (min-height: 640px) {
+  html, body { height: 100%; overflow: hidden; }
+  .site-main { height: 100vh; display: flex; flex-direction: column; padding: var(--space-lg) 0 var(--space-sm); }
+  #report:not([hidden]) { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+  #report > * { flex: none; }
+  .estimates { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .estimate svg { height: 40px; }
+  .block { margin-top: var(--space-md); padding-top: var(--space-sm); }
+  #report > .table-block { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+  #table-scrub { flex: 1 1 0; min-height: 0; overflow: hidden; }
+  .periods td { padding-block: 0.35rem; }
+  .periods tfoot td { position: sticky; bottom: 0; background: var(--bg-app); }
+  .provenance { margin-top: var(--space-xs); }
+  .provenance[open] { max-height: 40vh; overflow: auto; }
 }
