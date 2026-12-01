@@ -8,11 +8,14 @@
 
 /* The figure's dot matrix and the heat map's ink (r g b). Every layer that draws dots
    uses the same 8px tile fixed to the viewport, so they share one pitch and phase. */
-:root { --dot: #0000000f; --heat-ink: 17 17 17; --scrub-col: #1111111f; }
-:root { --dots: radial-gradient(circle, var(--dot) 0.8px, transparent 0.9px) fixed 0 0 / 8px 8px; }
+:root { --dot: #0000000f; --dot-faint: #00000006; --heat-ink: 17 17 17; --scrub-col: #1111111f; }
+:root {
+  --dots: radial-gradient(circle, var(--dot) 0.8px, transparent 0.9px) fixed 0 0 / 8px 8px;
+  --dots-faint: radial-gradient(circle, var(--dot-faint) 0.8px, transparent 0.9px) fixed 0 0 / 8px 8px;
+}
 
 @media (prefers-color-scheme: dark) {
-  :root { --tc-0: #EDEDED; --tc-1: #B5B5B5; --tc-2: #7A7A7A; --tc-3: #474747; --dot: #ffffff1a; --heat-ink: 237 237 237; --scrub-col: #ededed29; }
+  :root { --tc-0: #EDEDED; --tc-1: #B5B5B5; --tc-2: #7A7A7A; --tc-3: #474747; --dot: #ffffff1a; --dot-faint: #ffffff09; --heat-ink: 237 237 237; --scrub-col: #ededed29; }
 }
 
 *, *::before, *::after {
@@ -259,7 +262,6 @@ tfoot td {
 .estimate .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 /* The headline number in the site's handwriting. */
 .estimate .value { font-family: var(--font-hand); font-size: 1.25rem; line-height: 1.6; }
-.estimate .day { font-size: 0.8rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .estimate .sub { font-size: 0.75rem; color: var(--text-muted); min-height: 1.2em; }
 .estimate svg { display: block; width: 100%; height: 64px; margin-top: 8px; }
 
@@ -314,8 +316,14 @@ tfoot td {
 .tabs button:hover { color: var(--text-primary); background: var(--bg-hover); }
 .tabs button[aria-pressed="true"] { color: var(--text-primary); border-color: var(--border-strong); font-weight: 600; }
 
-.chart { margin: 0; }
-.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* The as-of day, large, in the site's handwriting; a reserved width, so scrubbing never moves the tabs. */
+.asof-date { margin: 0 auto var(--space-md) 0; white-space: nowrap; line-height: 1; }
+.asof-k { font-size: 0.75rem; color: var(--text-muted); }
+#asof-day { display: inline-block; min-width: 5.2em; font-family: var(--font-hand); font-size: 1.5rem; color: var(--text-primary); }
+
+.chart { margin: 0; position: relative; }
+.plot-dots { position: absolute; background: var(--dots), var(--bg-app); }
+.chart svg { position: relative; display: block; width: 100%; height: auto; overflow: visible; }
 .chart .grid line { stroke: var(--border-hairline); }
 .chart .axis { stroke: var(--border-medium); }
 .chart .asof rect { fill: var(--scrub-col); }
@@ -381,8 +389,10 @@ tfoot td {
 .scrub { touch-action: pan-y; cursor: ew-resize; overscroll-behavior-x: contain; }
 .scrub:focus-visible { outline-offset: 4px; }
 
-/* One figure, boxes, plot and table, on one dot matrix. */
-.usage { background: var(--dots); }
+/* One figure, boxes, plot and table, on one dot matrix: full strength in the boxes and
+   the plot area, faint everywhere between. */
+.usage { background: var(--dots-faint); }
+.estimate { background: var(--dots), var(--bg-app); }
 
 /* The heat map: the backdrop's own dots, grown and inked by value; the count sits on a
    label of the page colour. An absent value is a hole in the grid, never a faint 0. */
@@ -456,7 +466,7 @@ th.heat-col, td.heat-col { white-space: nowrap; }
   .usage > .table-block { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
   #table-scrub { flex: 1 1 0; min-height: 0; overflow: hidden; }
   .periods td { padding-block: 0.35rem; }
-  .periods tfoot td { position: sticky; bottom: 0; background: var(--dots), var(--bg-app); }
+  .periods tfoot td { position: sticky; bottom: 0; background: var(--dots-faint), var(--bg-app); }
   .provenance { margin-top: var(--space-xs); }
   .provenance[open] { max-height: 40vh; overflow: auto; }
 }

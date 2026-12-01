@@ -384,9 +384,9 @@
       const el = document.createElement('div');
       el.className = 'estimate';
       el.title = title;
-      el.innerHTML = `<div class="label">${esc(label)}</div><div class="row"><span class="value num"></span><span class="day"></span></div><div class="sub"></div><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg>`;
+      el.innerHTML = `<div class="label">${esc(label)}</div><div class="row"><span class="value num"></span></div><div class="sub"></div><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg>`;
       cards.push(el);
-      return { value: el.querySelector('.value'), day: el.querySelector('.day'), sub: el.querySelector('.sub'), svg: el.querySelector('svg') };
+      return { value: el.querySelector('.value'), sub: el.querySelector('.sub'), svg: el.querySelector('svg') };
     };
     const line = (d, ink) => `<path d="${d}" fill="none" style="stroke:${ink}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
     const painters = [];
@@ -410,7 +410,6 @@
         const path = cumulativePath(cum, at);
         c.svg.innerHTML = (paidCum ? line(cumulativePath(paidCum, at).line, 'var(--text-muted)') : '') + line(path.line, 'var(--text-primary)');
         c.value.textContent = usd ? compactValue('usd', path.value) : compactTokens(path.value);
-        c.day.textContent = shortDate(days[at]);
         if (!usd) return;
         if (!paidCum) { c.sub.textContent = `${compactTokens(tokenCum[at] ?? 0)} tokens`; return; }
         paidButton.textContent = `paid ≈ ${compactValue('usd', paidCum[at] ?? 0)}`;
@@ -475,7 +474,6 @@
           return `<rect x="${(((i + 0.5) / BARS) * 1000 - 8.3).toFixed(1)}" width="16.6" y="${(100 - g).toFixed(1)}" height="${g.toFixed(1)}" style="fill:var(--text-primary)"/>`;
         }).join('');
         c.value.textContent = `≈ ${compactValue(model.unit, mean[at])}`;
-        c.day.textContent = shortDate(days[at]);
         c.sub.textContent = model.unit === 'usd' ? `${year} projected ≈ ${compactValue('usd', yearMean[at])}` : '';
       });
     }
@@ -534,7 +532,6 @@
         const path = levelPath(series, first, top, at);
         c.svg.innerHTML = bands.map((b) => `<path d="${bandPath(b.lower, b.upper, first, at)}" style="${paint(b.colour).replace(/;stroke.*$/, '')}"><title>${esc(b.name)}: share of tokens</title></path>`).join('') + line(path.line, 'var(--text-primary)');
         c.value.textContent = `${compactValue('usd', path.value)} / M`;
-        c.day.textContent = shortDate(days[at]);
       });
 
       if (hasPaid) {
@@ -550,13 +547,15 @@
           const path = levelPath(lev, lfirst, ltop, at);
           l.svg.innerHTML = line(path.line, 'var(--text-primary)');
           l.value.textContent = `${path.value.toFixed(1)}×`;
-          l.day.textContent = shortDate(days[at]);
         });
       }
     }
 
     $('estimates').replaceChildren(...cards);
-    return { days, first: Math.max(...firsts), last, paint: (at) => { for (const p of painters) p(at); } };
+    // The one large as-of date, beside the chart's title; its width is reserved in CSS.
+    const date = $('asof-day');
+    $('asof').hidden = false;
+    return { days, first: Math.max(...firsts), last, paint: (at) => { date.textContent = shortDate(days[at]); for (const p of painters) p(at); } };
   }
 
   // ---- Time scrub (aiusage estimateScript) ------------------------------------
@@ -788,7 +787,9 @@
       parts.push(`<text x="${at.toFixed(1)}" y="${box.bottom + 16}" text-anchor="middle">${esc(row.period)}</text>`);
     });
     const label = `${view === 'mix' ? 'Token mix' : view === 'cost' ? 'Cost' : 'Tokens'} per ${weeks ? 'week' : 'period'}${view === 'mix' ? '' : ', stacked by series'}`;
-    return `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${esc(label)}">${parts.join('')}</svg>`;
+    // The plot area keeps the backdrop's full-strength dots; the rest of the figure is fainter.
+    const plot = `<div class="plot-dots" style="left:${box.left}px;top:${box.top}px;width:${box.right - box.left}px;height:${box.bottom - box.top}px"></div>`;
+    return `${plot}<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${esc(label)}">${parts.join('')}</svg>`;
   }
 
   // ---- Period table --------------------------------------------------------------
