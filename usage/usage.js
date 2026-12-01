@@ -739,8 +739,6 @@
     }
     const y = (v) => box.bottom - (v / (max || 1)) * (box.bottom - box.top);
     const step = view === 'mix' ? 25 : niceStep(max);
-    // The plot surface is dotted, as the boxes are; the as-of column sits on it, under the bars.
-    parts.push(`<defs><pattern id="usage-dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="0.8" style="fill:var(--dot)"/></pattern></defs><rect x="${box.left}" y="${box.top}" width="${box.right - box.left}" height="${box.bottom - box.top}" fill="url(#usage-dots)"/>`);
     // The scrub head: a column under the bars, a caret above the plot and one on the axis.
     const mid = (slot / 2).toFixed(2);
     parts.push(`<g class="asof" data-left="${box.left}" data-slot="${slot}"><rect x="0" y="${box.top}" width="${Math.max(slot, 2).toFixed(2)}" height="${box.bottom - box.top}"/><path class="head" d="M${mid} ${box.top - 1}l-4 -6h8zM${mid} ${box.bottom + 1}l-4 6h8z"/></g>`);
@@ -814,15 +812,13 @@
     };
   }
 
-  /** A row's token-class cells as one dithered strip: dots and ink grow with the heat, meeting the neighbours' halfway. */
+  /** A row's token-class cells: the figure's own dots, lit up (bigger, darker) by the heat. An absent value is a hole in the grid. */
   function heatCells(cells) {
-    const ink = (heat) => 0.05 + heat * 0.85;
-    return cells.map(([value, label, heat], index) => {
+    return cells.map(([value, label, heat]) => {
+      if (value == null) return `<td class="r num heat-col void" title="${esc(label)}: not reported">${ABSENT}</td>`;
       const text = `<span>${tableTokens(value)}</span>`;
       if (heat === null) return `<td class="r num heat-col" title="${value.toLocaleString('en-US')}">${text}</td>`;
-      const own = ink(heat);
-      const edge = (other) => ((own + (other == null ? own : ink(other))) / 2).toFixed(3);
-      const style = `--dot-r:${(0.7 + heat).toFixed(2)}px;--a:${own.toFixed(3)};--al:${edge(cells[index - 1]?.[2])};--ar:${edge(cells[index + 1]?.[2])}`;
+      const style = `--hr:${(0.8 + heat * 2.4).toFixed(2)}px;--ha:${(0.1 + heat * 0.8).toFixed(3)}`;
       return `<td class="r num heat-col heat" style="${style}" title="${esc(label)}: ${value.toLocaleString('en-US')}">${text}</td>`;
     });
   }
@@ -850,7 +846,7 @@
       if (names.length === 0) return '';
       return `<span class="models" title="${esc(ids.join(', '))}">${esc(names.slice(0, 2).join(', '))}${names.length > 2 ? ` +${names.length - 2}` : ''}</span>`;
     };
-    const heat = TOKEN_CLASSES.map((k) => heatOf(rows.map((row) => row[k.key])));
+    const heat = TOKEN_CLASSES.map((k) => heatOf(rows.map((row) => row[k.key]).filter((v) => v != null)));
     const marks = (names) => `<span class="marks" title="${esc(names.map(canonicalName).join(', '))}">${[...new Set(names.map(vendorOf))].map((v) => mark(v)).join('')}</span>`;
     const body = [...rows].reverse().map((row, i) => {
       const sources = row.metadata.agents.length > 0 ? row.metadata.agents : row.metadata.providers;
@@ -859,7 +855,7 @@
 <td class="title-col">${marks(sources)}${esc(sources.map(canonicalName).join(', '))}${models(row.modelsUsed)}</td>
 ${withCost ? costCell(costOf(row), maxCost, 'API cost', row.metadata.costSource) : ''}${withPaid ? costCell(paidRows[rows.indexOf(row)], maxPaid, 'Paid') : ''}
 <td class="detail-col num" data-label="Tokens" title="${row.totalTokens.toLocaleString('en-US')} tokens">${tableTokens(row.totalTokens)}${mixBar(row)}</td>
-${heatCells(TOKEN_CLASSES.map((k, c) => [row[k.key], k.label, heat[c](row[k.key])])).join('')}
+${heatCells(TOKEN_CLASSES.map((k, c) => [row[k.key], k.label, row[k.key] == null ? null : heat[c](row[k.key])])).join('')}
 </tr>`;
     }).join('');
     $('periods').setAttribute('aria-label', `${periodNoun(report, true)}, newest first`);

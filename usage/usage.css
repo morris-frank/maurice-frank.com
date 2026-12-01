@@ -6,8 +6,10 @@
 /* Token classes (input → cache read): a monochrome ramp, dark to light on paper. */
 :root { --tc-0: #262626; --tc-1: #5C5C5C; --tc-2: #939393; --tc-3: #CFCFCF; }
 
-/* The dot screen behind the boxes and the plot, and the heat map's ink (r g b). */
+/* The figure's dot matrix and the heat map's ink (r g b). Every layer that draws dots
+   uses the same 8px tile fixed to the viewport, so they share one pitch and phase. */
 :root { --dot: #0000000f; --heat-ink: 17 17 17; --scrub-col: #1111111f; }
+:root { --dots: radial-gradient(circle, var(--dot) 0.8px, transparent 0.9px) fixed 0 0 / 8px 8px; }
 
 @media (prefers-color-scheme: dark) {
   :root { --tc-0: #EDEDED; --tc-1: #B5B5B5; --tc-2: #7A7A7A; --tc-3: #474747; --dot: #ffffff1a; --heat-ink: 237 237 237; --scrub-col: #ededed29; }
@@ -251,8 +253,6 @@ tfoot td {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  background-image: radial-gradient(circle, var(--dot) 0.8px, transparent 0.9px);
-  background-size: 8px 8px;
 }
 
 .estimate .label { font-size: 0.75rem; color: var(--text-muted); }
@@ -381,18 +381,14 @@ tfoot td {
 .scrub { touch-action: pan-y; cursor: ew-resize; overscroll-behavior-x: contain; }
 .scrub:focus-visible { outline-offset: 4px; }
 
-/* The heat map: a dot screen masked over a gradient that meets each neighbour's ink at
-   the shared edge; the count sits on a label of the page colour. */
-td.heat { position: relative; }
-td.heat::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to right, rgb(var(--heat-ink) / var(--al)), rgb(var(--heat-ink) / var(--a)) 35%, rgb(var(--heat-ink) / var(--a)) 65%, rgb(var(--heat-ink) / var(--ar)));
-  -webkit-mask: radial-gradient(circle, #000 var(--dot-r), transparent calc(var(--dot-r) + 0.4px)) 0 0 / 6px 6px;
-  mask: radial-gradient(circle, #000 var(--dot-r), transparent calc(var(--dot-r) + 0.4px)) 0 0 / 6px 6px;
-}
-td.heat span { position: relative; background: var(--bg-app); padding: 0 0.2em; border-radius: 3px; }
+/* One figure, boxes, plot and table, on one dot matrix. */
+.usage { background: var(--dots); }
+
+/* The heat map: the backdrop's own dots, grown and inked by value; the count sits on a
+   label of the page colour. An absent value is a hole in the grid, never a faint 0. */
+td.heat { background: radial-gradient(circle, rgb(var(--heat-ink) / var(--ha)) var(--hr), transparent calc(var(--hr) + 0.5px)) fixed 0 0 / 8px 8px; }
+td.heat span { background: var(--bg-app); padding: 0 0.2em; border-radius: 3px; }
+td.void { background: var(--bg-app); }
 th.heat-col, td.heat-col { white-space: nowrap; }
 
 /* Sources, notices and method */
@@ -455,10 +451,12 @@ th.heat-col, td.heat-col { white-space: nowrap; }
   .estimates { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   .estimate svg { height: 40px; }
   .block { margin-top: var(--space-md); }
-  #report > .table-block { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+  #report > .usage { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+  .usage > * { flex: none; }
+  .usage > .table-block { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
   #table-scrub { flex: 1 1 0; min-height: 0; overflow: hidden; }
   .periods td { padding-block: 0.35rem; }
-  .periods tfoot td { position: sticky; bottom: 0; background: var(--bg-app); }
+  .periods tfoot td { position: sticky; bottom: 0; background: var(--dots), var(--bg-app); }
   .provenance { margin-top: var(--space-xs); }
   .provenance[open] { max-height: 40vh; overflow: auto; }
 }

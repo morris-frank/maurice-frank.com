@@ -49,37 +49,40 @@
 
             <div id="report"
                  hidden>
-                <div class="estimates"
-                     id="estimates"
-                     role="group"
-                     aria-label="Estimates"></div>
+                <figure class="usage"
+                        aria-label="Usage over time: estimates, per-period chart and table">
+                    <div class="estimates"
+                         id="estimates"
+                         role="group"
+                         aria-label="Estimates"></div>
 
-                <section class="block"
-                         aria-labelledby="chart-h">
-                    <div class="block-head">
-                        <h2 class="block-title"
-                            id="chart-h">Per day</h2>
-                        <div class="tabs"
-                             id="tabs"
-                             role="group"
-                             aria-label="Measure"></div>
-                    </div>
-                    <figure class="chart"
-                            id="chart"></figure>
-                    <ul class="legend"
-                        id="legend"></ul>
-                </section>
+                    <section class="block"
+                             aria-labelledby="chart-h">
+                        <div class="block-head">
+                            <h2 class="block-title"
+                                id="chart-h">Per day</h2>
+                            <div class="tabs"
+                                 id="tabs"
+                                 role="group"
+                                 aria-label="Measure"></div>
+                        </div>
+                        <div class="chart"
+                             id="chart"></div>
+                        <ul class="legend"
+                            id="legend"></ul>
+                    </section>
 
-                <section class="block table-block">
-                    <div id="table-scrub">
-                        <table class="periods"
-                               id="periods"></table>
-                    </div>
-                    <button class="more"
-                            id="more"
-                            type="button"
-                            hidden></button>
-                </section>
+                    <section class="block table-block">
+                        <div id="table-scrub">
+                            <table class="periods"
+                                   id="periods"></table>
+                        </div>
+                        <button class="more"
+                                id="more"
+                                type="button"
+                                hidden></button>
+                    </section>
+                </figure>
 
                 <details class="provenance">
                     <summary>Sources, notices and method</summary>
