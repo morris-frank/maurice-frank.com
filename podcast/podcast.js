@@ -27,7 +27,7 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 /* The root page's audio player; one plays at a time. */
 let nowPlaying = null;
-function player(audioInfo, duration) {
+function player(audioInfo, duration, name) {
   const audio = h('audio', { preload: 'none', src: local(audioInfo.url) });
   const icon = (id, cls) => {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -38,9 +38,9 @@ function player(audioInfo, duration) {
     svg.append(use);
     return svg;
   };
-  const btn = h('button', { type: 'button', class: 'audio-player-play', 'aria-label': 'Play' },
+  const btn = h('button', { type: 'button', class: 'audio-player-play', 'aria-label': `Play ${name}` },
     icon('#i-play', 'audio-icon-play'), icon('#i-pause', 'audio-icon-pause'));
-  const seek = h('input', { type: 'range', class: 'audio-player-seek', min: 0, max: 1000, value: 0, step: 1, 'aria-label': 'Seek' });
+  const seek = h('input', { type: 'range', class: 'audio-player-seek', min: 0, max: 1000, value: 0, step: 1, 'aria-label': `Seek ${name}`, 'aria-valuetext': `0:00 of ${clock(duration)}` });
   const cur = h('span', {}, '0:00');
   const dur = h('span', {}, clock(duration));
   const time = h('span', { class: 'audio-player-time' }, cur, h('span', { class: 'audio-player-sep' }, '/'), dur);
@@ -58,10 +58,11 @@ function player(audioInfo, duration) {
     cur.textContent = clock(audio.currentTime);
     dur.textContent = clock(total());
     if (!seeking && total()) progress(audio.currentTime / total());
+    seek.setAttribute('aria-valuetext', `${cur.textContent} of ${dur.textContent}`);
   };
   const playing = (on) => {
     el.classList.toggle('is-playing', on);
-    btn.setAttribute('aria-label', on ? 'Pause' : 'Play');
+    btn.setAttribute('aria-label', `${on ? 'Pause' : 'Play'} ${name}`);
   };
 
   btn.addEventListener('click', () => {
@@ -107,7 +108,7 @@ function episode(ep) {
       ` · ${clock(ep.duration)} · ${plural(n, 'source')}`),
     h('h2', {}, ep.title),
     ep.notebook.title && ep.notebook.title !== ep.title ? h('p', { class: 'notebook' }, `Notebook: ${ep.notebook.title}`) : null,
-    player(ep.audio, ep.duration),
+    player(ep.audio, ep.duration, ep.title),
     ep.summary.length ? h('div', { class: 'summary' }, ep.summary.map((p) => h('p', {}, p))) : null,
     n ? [h('p', { class: 'label' }, 'Sources'), h('ol', { class: 'sources' }, ep.sources.map((s) => h('li', {},
       h('span', {}, s.citation, s.url ? h('a', { href: s.url }, s.url.includes('zotero.org') ? 'Zotero' : 'link') : null))))] : null,
@@ -125,7 +126,7 @@ async function main() {
   try {
     const data = await json(base + 'episodes.json');
     document.getElementById('note').textContent = document.getElementById('turns')
-      ? `Transcript of an ${data.disclaimer[0].toLowerCase()}${data.disclaimer.slice(1)} Machine transcription, speakers labelled A and B.`
+      ? `Transcript of an ${data.disclaimer.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())} Machine transcription, speakers labelled A and B.`
       : `${data.disclaimer} ${data.note}`;
     if (!document.getElementById('turns')) {
       document.getElementById('totals').textContent = `${plural(data.count, 'episode')} · ${hours(data.duration)}`;
@@ -141,7 +142,7 @@ async function main() {
     document.getElementById('title').textContent = ep.title;
     document.getElementById('back').href = `./${params.has('data') ? `?data=${encodeURIComponent(base)}` : ''}#${ep.id}`;
     document.getElementById('note').append(' ', h('a', { href: local(ep.transcript.pdf) }, 'PDF'));
-    document.getElementById('player').append(player(ep.audio, ep.duration));
+    document.getElementById('player').append(player(ep.audio, ep.duration, ep.title));
     const t = await json(local(ep.transcript.json));
     document.getElementById('turns').append(...t.turns.map((x) =>
       h('div', { class: 'turn' }, h('span', { class: 'who' }, x.speaker), h('p', {}, x.text))));
