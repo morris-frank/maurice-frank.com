@@ -321,17 +321,20 @@ tfoot td {
 .chart .asof { fill: var(--border-hairline); }
 .chart text { fill: var(--text-muted); font-size: 10.5px; font-family: var(--font-sans); }
 
+/* A fixed grid: the columns come from the width, never the values, and each amount
+   sits right-aligned in a reserved slot, so scrubbing changes digits, not layout. */
 .legend {
   list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 4px 20px;
   margin-top: var(--space-md);
   font-size: 0.8rem;
 }
 
-.legend li { display: flex; align-items: baseline; gap: 6px; }
-.legend .amount { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.legend li { display: grid; grid-template-columns: 12px minmax(0, 1fr) 8ch; align-items: baseline; gap: 6px; }
+.legend li > span:first-of-type { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.legend .amount { color: var(--text-muted); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 
 /* Vendor marks and the small in-cell graphics. */
 .mark { width: 12px; height: 12px; flex: none; align-self: center; vertical-align: -1px; }

@@ -669,8 +669,8 @@
       const upTo = rows.filter((row) => asOf === undefined || row.period <= asOf).length;
       const through = (values) => values.slice(0, upTo).reduce((sum, v) => sum + v, 0);
       $('legend').innerHTML = view === 'mix'
-        ? TOKEN_CLASSES.map((k) => `<li><svg class="swatch" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" style="fill:${k.colour}"/></svg>${esc(k.label)}</li>`).join('')
-        : series.map((s) => `<li>${mark(s.vendor, s.colour)}<span>${esc(s.label)}</span><span class="amount">${view === 'cost' ? wholeUsd(through(s.cost)) : compactTokens(through(s.tokens))}</span></li>`).join('');
+        ? TOKEN_CLASSES.map((k) => `<li><svg class="swatch" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" style="fill:${k.colour}"/></svg><span>${esc(k.label)}</span></li>`).join('')
+        : series.map((s) => `<li>${mark(s.vendor, s.colour)}<span title="${esc(s.label)}">${esc(s.label)}</span><span class="amount">${view === 'cost' ? wholeUsd(through(s.cost)) : compactTokens(through(s.tokens))}</span></li>`).join('');
     };
     /** A soft column on the as-of day's bar; a day without usage sits between its neighbours. */
     const place = () => {
