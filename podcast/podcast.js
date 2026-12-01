@@ -25,26 +25,28 @@ const hours = (s) => `${Math.floor(s / 3600)} h ${Math.floor(s / 60) % 60} min`;
 const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
-/* The root page's audio player; one plays at a time. */
+/* The root page's audio player; one plays at a time. State classes and --audio-progress go on
+   `root`, so the list can put the button and time in the row and the seek bar in the panel. */
 let nowPlaying = null;
-function player(audioInfo, duration, name) {
+const svgIcon = (id, cls) => {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  if (cls) svg.setAttribute('class', cls);
+  svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', id);
+  svg.append(use);
+  return svg;
+};
+function player(audioInfo, duration, name, root) {
   const audio = h('audio', { preload: 'none', src: local(audioInfo.url) });
-  const icon = (id, cls) => {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('class', cls);
-    svg.setAttribute('aria-hidden', 'true');
-    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-    use.setAttribute('href', id);
-    svg.append(use);
-    return svg;
-  };
   const btn = h('button', { type: 'button', class: 'audio-player-play', 'aria-label': `Play ${name}` },
-    icon('#i-play', 'audio-icon-play'), icon('#i-pause', 'audio-icon-pause'));
+    svgIcon('#i-play', 'audio-icon-play'), svgIcon('#i-pause', 'audio-icon-pause'));
   const seek = h('input', { type: 'range', class: 'audio-player-seek', min: 0, max: 1000, value: 0, step: 1, 'aria-label': `Seek ${name}`, 'aria-valuetext': `0:00 of ${clock(duration)}` });
   const cur = h('span', {}, '0:00');
   const dur = h('span', {}, clock(duration));
   const time = h('span', { class: 'audio-player-time' }, cur, h('span', { class: 'audio-player-sep' }, '/'), dur);
-  const el = h('div', { class: 'audio-player' }, audio, btn, seek, time);
+  const el = root || h('div', { class: 'audio-player' }, audio, btn, seek, time);
+  if (root) root.append(audio);
   let seeking = false;
 
   const pending = (on) => el.classList.toggle('is-pending', on);
@@ -83,6 +85,7 @@ function player(audioInfo, duration, name) {
   audio.addEventListener('play', () => {
     if (nowPlaying && nowPlaying !== audio) nowPlaying.pause();
     nowPlaying = audio;
+    el.classList.add('is-started');
     playing(true);
   });
   audio.addEventListener('waiting', () => pending(true));
@@ -92,27 +95,53 @@ function player(audioInfo, duration, name) {
   audio.addEventListener('error', () => { pending(false); time.textContent = 'unavailable'; });
   audio.addEventListener('timeupdate', sync);
   audio.addEventListener('loadedmetadata', sync);
-  return el;
+  return { el, btn, seek, time };
 }
 
+const mb = (bytes) => `${Math.max(1, Math.round(bytes / 1e6))} MB`;
+// A download/open link styled as a button; the visible text starts the accessible name (WCAG 2.5.3).
+const fileButton = (href, icon, label, detail, title, download) =>
+  h('a', { class: 'file-btn', href, download: download ? '' : null, 'aria-label': `${label}${detail ? ` ${detail}` : ''}, ${title}` },
+    svgIcon(icon), label, detail ? h('span', { class: 'file-btn-detail' }, detail) : null);
+// Some feed entries carry a PDF where the audio should be (duration 0); those get no player.
+const playable = (ep) => /^audio\//.test(ep.audio.type || '');
+const files = (ep, withTranscriptPage = true) => h('p', { class: 'files' },
+  playable(ep)
+    ? fileButton(local(ep.audio.url), '#i-file-audio', 'Audio', `${ep.audio.url.split('.').pop()} · ${mb(ep.audio.size)}`, ep.title, true)
+    : fileButton(local(ep.audio.url), '#i-file-pdf', 'PDF', mb(ep.audio.size), ep.title),
+  ep.transcript && withTranscriptPage ? fileButton(transcriptHref(ep.id), '#i-file-text', 'Transcript', null, ep.title) : null,
+  ep.transcript ? fileButton(local(ep.transcript.pdf), '#i-file-pdf', 'Transcript PDF', null, ep.title) : null);
+
+/* One row per episode; the toggle (stretched over the row) discloses summary, sources, seek bar and files. */
 function episode(ep) {
   const n = ep.sources.length;
-  const links = [h('a', { href: local(ep.audio.url), download: '' },
-    `Download ${ep.audio.url.split('.').pop()} · ${Math.round(ep.audio.size / 1e6)} MB`)];
-  if (ep.transcript) {
-    links.push(h('a', { href: transcriptHref(ep.id) }, 'Transcript'),
-      h('a', { href: local(ep.transcript.pdf) }, 'PDF'));
-  }
-  return h('article', { class: 'episode', id: ep.id },
-    h('p', { class: 'meta' }, h('time', { datetime: ep.date.slice(0, 10) }, day(ep.date)),
-      ` · ${clock(ep.duration)} · ${plural(n, 'source')}`),
-    h('h2', {}, ep.title),
-    ep.notebook.title && ep.notebook.title !== ep.title ? h('p', { class: 'notebook' }, `Notebook: ${ep.notebook.title}`) : null,
-    player(ep.audio, ep.duration, ep.title),
-    ep.summary.length ? h('div', { class: 'summary' }, ep.summary.map((p) => h('p', {}, p))) : null,
+  const panelId = `${ep.id}-detail`;
+  const row = h('div', { class: 'ep-row' });
+  const article = h('article', { class: 'ep', id: ep.id }, row);
+  const p = playable(ep) ? player(ep.audio, ep.duration, ep.title, article) : null;
+  const toggle = h('button', { type: 'button', class: 'ep-toggle', 'aria-expanded': 'false', 'aria-controls': panelId }, ep.title);
+  const panel = h('div', { class: 'ep-panel', id: panelId, inert: '' }, h('div', { class: 'ep-panel-inner' },
+    p ? h('div', { class: 'ep-seek' }, p.seek) : null,
+    ep.summary.length ? h('div', { class: 'summary' }, ep.summary.map((x) => h('p', {}, x))) : null,
     n ? [h('p', { class: 'label' }, 'Sources'), h('ol', { class: 'sources' }, ep.sources.map((s) => h('li', {},
       h('span', {}, s.citation, s.url ? h('a', { href: s.url }, s.url.includes('zotero.org') ? 'Zotero' : 'link') : null))))] : null,
-    h('p', { class: 'links' }, links));
+    files(ep)));
+  row.append(
+    h('time', { class: 'ep-date', datetime: ep.date.slice(0, 10) }, day(ep.date)),
+    p ? p.btn : h('span', { class: 'ep-noplay' }),
+    h('div', { class: 'ep-main' }, h('h2', {}, toggle),
+      ep.notebook.title && ep.notebook.title !== ep.title ? h('p', { class: 'ep-notebook' }, ep.notebook.title) : null),
+    h('span', { class: 'ep-detail' }, h('span', { class: 'ep-sources' }, plural(n, 'source')), p ? p.time : null),
+    svgIcon('#i-chevron', 'ep-chevron'));
+  article.append(panel);
+  toggle.addEventListener('click', () => setOpen(article, toggle.getAttribute('aria-expanded') !== 'true'));
+  return article;
+}
+
+function setOpen(article, open) {
+  article.querySelector('.ep-toggle').setAttribute('aria-expanded', String(open));
+  article.classList.toggle('is-open', open);
+  article.querySelector('.ep-panel').inert = !open;
 }
 
 async function json(url) {
@@ -127,12 +156,16 @@ async function main() {
     const data = await json(base + 'episodes.json');
     document.getElementById('note').textContent = document.getElementById('turns')
       ? `Transcript of an ${data.disclaimer.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())} Machine transcription, speakers labelled A and B.`
-      : `${data.disclaimer} ${data.note}`;
+      : `${data.disclaimer} Summaries and transcripts are machine-made.`;
     if (!document.getElementById('turns')) {
       document.getElementById('totals').textContent = `${plural(data.count, 'episode')} · ${hours(data.duration)}`;
       document.getElementById('episodes').append(...data.episodes.map(episode));
       status.hidden = true;
-      if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+      const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target?.classList.contains('ep')) {
+        setOpen(target, true);
+        target.scrollIntoView();
+      }
       return;
     }
     const id = (params.get('e') || '').replace(/\.html$/, '');
@@ -141,8 +174,7 @@ async function main() {
     document.title = `${ep.title} · transcript`;
     document.getElementById('title').textContent = ep.title;
     document.getElementById('back').href = `./${params.has('data') ? `?data=${encodeURIComponent(base)}` : ''}#${ep.id}`;
-    document.getElementById('note').append(' ', h('a', { href: local(ep.transcript.pdf) }, 'PDF'));
-    document.getElementById('player').append(player(ep.audio, ep.duration, ep.title));
+    document.getElementById('player').append(player(ep.audio, ep.duration, ep.title).el, files(ep, false));
     const t = await json(local(ep.transcript.json));
     document.getElementById('turns').append(...t.turns.map((x) =>
       h('div', { class: 'turn' }, h('span', { class: 'who' }, x.speaker), h('p', {}, x.text))));
