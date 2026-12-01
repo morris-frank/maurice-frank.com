@@ -6,3 +6,5 @@
 /proposals / 301
 /proposals/ / 301
 /proposals/* / 301
+/podcast/feed.xml https://cdn.maurice-frank.com/morris-media/podcast/feed.xml 302
+/podcast/t/* /podcast/transcript?e=:splat 301
