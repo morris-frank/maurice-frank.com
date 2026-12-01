@@ -6,8 +6,11 @@
 /* Token classes (input → cache read): a monochrome ramp, dark to light on paper. */
 :root { --tc-0: #262626; --tc-1: #5C5C5C; --tc-2: #939393; --tc-3: #CFCFCF; }
 
+/* The dot screen behind the boxes and the plot, and the heat map's ink (r g b). */
+:root { --dot: #0000000f; --heat-ink: 17 17 17; }
+
 @media (prefers-color-scheme: dark) {
-  :root { --tc-0: #EDEDED; --tc-1: #B5B5B5; --tc-2: #7A7A7A; --tc-3: #474747; }
+  :root { --tc-0: #EDEDED; --tc-1: #B5B5B5; --tc-2: #7A7A7A; --tc-3: #474747; --dot: #ffffff1a; --heat-ink: 237 237 237; }
 }
 
 *, *::before, *::after {
@@ -82,13 +85,6 @@ a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text
   margin-bottom: var(--space-md);
 }
 
-.lead {
-  font-size: 1rem;
-  line-height: 1.5;
-  letter-spacing: -0.01em;
-  max-width: 40rem;
-}
-
 .meta, .note, .status {
   font-size: 0.8rem;
   color: var(--text-muted);
@@ -123,37 +119,6 @@ a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text
   text-transform: uppercase;
   color: var(--text-muted);
   margin-bottom: var(--space-md);
-}
-
-/* Summary numbers: a ruled grid, no cards. */
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: var(--space-lg) var(--space-lg);
-}
-
-.stats dt {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-}
-
-.stats dd { margin: 0; }
-
-.stats .value {
-  display: block;
-  font-size: 1.65rem;
-  font-weight: 300;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  font-variant-numeric: tabular-nums;
-}
-
-.stats .sub {
-  display: block;
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  line-height: 1.4;
-  margin-top: 2px;
 }
 
 /* Tables: root's cv-table look. */
@@ -203,7 +168,7 @@ tfoot td {
   font-weight: 500;
 }
 
-.plans { margin-top: var(--space-xl); }
+.plans { margin-top: var(--space-lg); }
 .plans caption, .sources caption {
   text-align: left;
   font-size: 0.8rem;
@@ -215,7 +180,7 @@ tfoot td {
 .estimates {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-top: var(--space-md);
+  margin-top: var(--space-lg);
   border-top: 1px solid var(--border-hairline);
   border-left: 1px solid var(--border-hairline);
 }
@@ -227,37 +192,17 @@ tfoot td {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  background-image: radial-gradient(circle, var(--dot) 0.8px, transparent 0.9px);
+  background-size: 8px 8px;
 }
 
 .estimate .label { font-size: 0.75rem; color: var(--text-muted); }
 .estimate .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.estimate .value { font-size: 1.35rem; font-weight: 300; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+/* The headline number in the site's handwriting. */
+.estimate .value { font-family: var(--font-hand); font-size: 1.25rem; line-height: 1.6; }
 .estimate .day { font-size: 0.8rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .estimate .sub { font-size: 0.75rem; color: var(--text-muted); min-height: 1.2em; }
 .estimate svg { display: block; width: 100%; height: 64px; margin-top: 8px; }
-
-.asof {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
-  margin-top: var(--space-md);
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-
-/* A hairline track and a small ink thumb, as the root page's audio seek. */
-.asof input {
-  flex: 1 1 200px;
-  height: 1.25rem;
-  appearance: none;
-  -webkit-appearance: none;
-  background: linear-gradient(var(--border-medium), var(--border-medium)) center / 100% 2px no-repeat;
-  cursor: pointer;
-}
-.asof input::-webkit-slider-thumb { -webkit-appearance: none; width: 11px; height: 11px; border-radius: 50%; background: var(--text-primary); }
-.asof input::-moz-range-thumb { width: 11px; height: 11px; border: 0; border-radius: 50%; background: var(--text-primary); }
-.asof output { color: var(--text-primary); font-variant-numeric: tabular-nums; }
 
 /* Chart */
 .tabs { display: flex; gap: 4px; margin-bottom: var(--space-md); }
@@ -279,6 +224,7 @@ tfoot td {
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 .chart .grid line { stroke: var(--border-hairline); }
 .chart .axis { stroke: var(--border-medium); }
+.chart .asof { fill: var(--border-hairline); }
 .chart text { fill: var(--text-muted); font-size: 10.5px; font-family: var(--font-sans); }
 
 .legend {
@@ -332,6 +278,25 @@ tfoot td {
 
 .more:hover { background: var(--bg-hover); }
 
+/* Time scrub zones: the boxes, the plot and the table. A sideways drag scrubs; vertical
+   panning stays the page's. */
+.scrub { touch-action: pan-y; cursor: ew-resize; overscroll-behavior-x: contain; }
+.scrub:focus-visible { outline-offset: 4px; }
+
+/* The heat map: a dot screen masked over a gradient that meets each neighbour's ink at
+   the shared edge; the count sits on a label of the page colour. */
+td.heat { position: relative; }
+td.heat::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgb(var(--heat-ink) / var(--al)), rgb(var(--heat-ink) / var(--a)) 35%, rgb(var(--heat-ink) / var(--a)) 65%, rgb(var(--heat-ink) / var(--ar)));
+  -webkit-mask: radial-gradient(circle, #000 var(--dot-r), transparent calc(var(--dot-r) + 0.4px)) 0 0 / 6px 6px;
+  mask: radial-gradient(circle, #000 var(--dot-r), transparent calc(var(--dot-r) + 0.4px)) 0 0 / 6px 6px;
+}
+td.heat span { position: relative; background: var(--bg-app); padding: 0 0.2em; border-radius: 3px; }
+th.heat-col, td.heat-col { white-space: nowrap; }
+
 /* Sources, notices and method */
 .provenance {
   margin-top: var(--space-2xl);
@@ -351,6 +316,16 @@ tfoot td {
 .facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; font-size: 0.8rem; }
 .facts dt { color: var(--text-muted); }
 .facts dd { margin: 0; overflow-wrap: anywhere; }
+
+/* The token-class columns fold away on narrow screens; the mix bar under Tokens carries their shares. */
+@media (max-width: 700px) { .heat-col { display: none; } }
+
+/* Beside the heat columns, one line per row, so scrubbing never jumps: names shorten
+   with an ellipsis (the full list on hover). */
+@media (min-width: 701px) {
+  .periods .title-col { width: 34%; max-width: 0; }
+  .periods .title-col, .periods .models { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
 
 @media (max-width: 550px) {
   .periods tr, .plans tr, .sources tr { display: flex; flex-wrap: wrap; align-items: baseline; padding: 0.5rem 0; border-bottom: 1px solid var(--border-hairline); }

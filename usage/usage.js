@@ -260,36 +260,12 @@
     return { usd, atApiRates: [...atApiRates].sort() };
   }
 
-  // ---- Summary ---------------------------------------------------------------
+  // ---- Plans ---------------------------------------------------------------
 
-  function renderSummary(report, rows) {
-    const { totals, meta, statistics } = report;
-    const { since, until } = meta.range;
-    const windowDays = daysBetween(since, until) + 1;
-    const paid = meta.costIncluded ? paidOf(rows, windowDays, meta.billing) : null;
-    const inputSide = totals.inputTokens + totals.cacheCreationTokens + totals.cacheReadTokens;
-    const concentration = statistics?.concentration;
-    // Requests are summed only where a source counts them; local agent logs do not.
-    const uncounted = rows.some((row) => (row.agentBreakdowns ?? row.modelBreakdowns ?? []).some((b) => b.requests === null && (b.totalTokens ?? 1) > 0));
-
-    const stats = [
-      meta.costIncluded
-        ? { label: 'Total cost', value: totals.totalCost == null ? '—' : wholeUsd(totals.totalCost), subs: [`${totals.costSource} at API rates`, ...(paid ? [`actually paid ≈ ${wholeUsd(paid.usd)}`] : [])] }
-        : { label: 'Total cost', value: '—', subs: ['not collected (--no-cost)'] },
-      { label: 'Tokens', value: compactTokens(totals.totalTokens), subs: [`${totals.totalTokens.toLocaleString('en-US')} across all classes`] },
-      totals.requests == null
-        ? { label: 'Requests', value: '—', subs: ['not reported by any source'] }
-        : { label: 'Requests', value: totals.requests.toLocaleString('en-US'), subs: [uncounted ? 'where a source counts them; local agents do not' : 'across all sources'] },
-      inputSide > 0
-        ? { label: 'Cache reads', value: percent(totals.cacheReadTokens / inputSide), subs: ['of input tokens read from cache'] }
-        : { label: 'Cache reads', value: '—', subs: ['no input tokens reported'] },
-      concentration && concentration.activePeriods > 1
-        ? { label: 'Concentration', value: percent(concentration.topDecileShare), subs: [`of ${concentration.measure} in the busiest ${concentration.topDecilePeriods} of ${concentration.activePeriods} ${periodNoun(report, true).toLowerCase()}`] }
-        : { label: 'Concentration', value: '—', subs: [`not computed: needs more than one ${periodNoun(report, false).toLowerCase()} with usage`] },
-    ];
-    $('stats').innerHTML = stats.map((s) => `<div><dt>${esc(s.label)}</dt><dd><span class="value">${esc(s.value)}</span>${s.subs.map((sub) => `<span class="sub">${esc(sub)}</span>`).join('')}</dd></div>`).join('');
-
-    if (paid) $('plans').innerHTML = plansTable(rows, meta.billing, windowDays);
+  function renderPlans(report, rows) {
+    const { meta } = report;
+    const windowDays = daysBetween(meta.range.since, meta.range.until) + 1;
+    if (meta.costIncluded && paidOf(rows, windowDays, meta.billing)) $('plans').innerHTML = plansTable(rows, meta.billing, windowDays);
   }
 
   /** API cost against out of pocket, one row per agent and its stated plan. */
@@ -314,7 +290,7 @@
     const api = lines.reduce((sum, line) => sum + line.entry.api, 0);
     const paid = lines.reduce((sum, line) => sum + line.paid, 0);
     return `<table class="plans">
-<caption>API cost against what was paid, per agent and its stated plan, ${days} days. A subscription counts its fee over the whole window, used or not; usage billed beyond a plan is reported by no API.</caption>
+<caption>API cost and paid, per plan, ${days} days</caption>
 <thead><tr><th>Agent</th><th>Plan</th><th class="r">API cost</th><th class="r">Paid</th></tr></thead>
 <tbody>${lines.map(({ id, entry, paid: out, name }) => `<tr><td class="title-col">${mark(vendorOf(id))} ${esc(canonicalName(id))}</td><td class="detail-col" style="text-align:left">${esc(name)}</td><td class="r num" data-label="API cost">${entry.unused ? ABSENT : wholeUsd(entry.api)}${entry.absent ? ' <span class="absent" title="some cost not reported">*</span>' : ''}</td><td class="r num" data-label="Paid">${wholeUsd(out)}</td></tr>`).join('')}</tbody>
 <tfoot><tr><td>Total</td><td></td><td class="r num" data-label="API cost">${wholeUsd(api)}</td><td class="r num" data-label="Paid">${wholeUsd(paid)}</td></tr></tfoot>
@@ -420,20 +396,26 @@
     const painters = [];
     const firsts = [];
 
-    if (model.unit === 'usd') {
-      // Cumulative cost at API rates (ink) and paid (grey), each a share of its own total.
+    {
+      // Cumulative cost at API rates (ink) and paid (grey), each a share of its own total;
+      // the token total rides along in the sub-line. Tokens only: the token total itself.
       let running = 0;
       const cum = model.values.map((v) => (running += v));
       let paidRunning = 0;
       const paidCum = hasPaid ? paidDaily.map((v) => (paidRunning += v)) : null;
-      const c = card('Total cost', `Cumulative ${report.totals.costSource} cost at API rates${paidCum ? ' (dark) and actually paid (grey), each as a share of its own total' : ''}, ${meta.range.since} to ${days[last]}, the last complete day.`);
+      let tokenRunning = 0;
+      const tokenCum = days.map((day) => (tokenRunning += byDay.get(day)?.totalTokens ?? 0));
+      const usd = model.unit === 'usd';
+      const c = card(usd ? 'Total cost' : 'Tokens', usd
+        ? `Cumulative ${report.totals.costSource} cost at API rates${paidCum ? ' (dark) and actually paid (grey), each as a share of its own total' : ''}, ${meta.range.since} to ${days[last]}, the last complete day.`
+        : `Cumulative tokens, ${meta.range.since} to ${days[last]}, the last complete day.`);
       firsts.push(0);
       painters.push((at) => {
         const path = cumulativePath(cum, at);
         c.svg.innerHTML = (paidCum ? line(cumulativePath(paidCum, at).line, 'var(--text-muted)') : '') + line(path.line, 'var(--text-primary)');
-        c.value.textContent = compactValue('usd', path.value);
+        c.value.textContent = usd ? compactValue('usd', path.value) : compactTokens(path.value);
         c.day.textContent = shortDate(days[at]);
-        c.sub.textContent = paidCum ? `actually paid ≈ ${compactValue('usd', paidCum[at] ?? 0)}` : '';
+        c.sub.textContent = usd ? [paidCum && `paid ≈ ${compactValue('usd', paidCum[at] ?? 0)}`, `${compactTokens(tokenCum[at] ?? 0)} tokens`].filter(Boolean).join(' · ') : '';
       });
     }
 
@@ -477,7 +459,7 @@
         }).join('');
         c.value.textContent = `≈ ${compactValue(model.unit, mean[at])}`;
         c.day.textContent = shortDate(days[at]);
-        c.sub.textContent = model.unit === 'usd' ? `${days[at].slice(0, 4) === year ? year : year} projected ≈ ${compactValue('usd', yearMean[at])}` : '';
+        c.sub.textContent = model.unit === 'usd' ? `${year} projected ≈ ${compactValue('usd', yearMean[at])}` : '';
       });
     }
 
@@ -557,17 +539,85 @@
     }
 
     $('estimates').replaceChildren(...cards);
-    const slider = $('asof');
-    slider.min = String(Math.max(...firsts));
-    slider.max = String(last);
-    slider.value = String(last);
-    const paintAll = () => {
-      const at = Number(slider.value);
-      for (const p of painters) p(at);
-      $('asof-out').textContent = days[at];
+    return { days, first: Math.max(...firsts), last, paint: (at) => { for (const p of painters) p(at); } };
+  }
+
+  // ---- Time scrub (aiusage estimateScript) ------------------------------------
+
+  /**
+   * The boxes, the plot and the table share one as-of day. A focused zone takes
+   * the wheel (down or left is back in time, 40 px a day), a sideways wheel scrubs
+   * on hover, a drag scrubs anywhere (8 px a day), and the arrow, Page and
+   * Home/End keys step it. At either end a fresh wheel goes back to the page.
+   * The day follows on a critically damped spring, or jumps under reduced motion.
+   */
+  function scrub(zones, first, last, paint) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const omega = 16;
+    let at = last;
+    let target = last;
+    let velocity = 0;
+    let frame = 0;
+    let then = 0;
+    let held = -Infinity;
+    let shown = null;
+    const draw = () => {
+      const day = Math.round(at);
+      if (day !== shown) paint((shown = day));
     };
-    slider.addEventListener('input', paintAll);
-    paintAll();
+    const tick = (now) => {
+      const dt = Math.min(0.05, then ? (now - then) / 1000 : 1 / 60);
+      then = now;
+      if (still.matches) { at = target; velocity = 0; } else {
+        velocity += (omega * omega * (target - at) - 2 * omega * velocity) * dt;
+        at += velocity * dt;
+      }
+      if (Math.abs(target - at) < 0.001 && Math.abs(velocity) < 0.01) { at = target; velocity = 0; }
+      draw();
+      if (at === target && velocity === 0) { frame = 0; then = 0; } else frame = requestAnimationFrame(tick);
+    };
+    const go = (to) => {
+      target = Math.min(last, Math.max(first, to));
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+    const wheel = (event, delta) => {
+      const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1;
+      const next = Math.min(last, Math.max(first, target + (delta * scale) / 40));
+      if (next === target && event.timeStamp - held > 300) return;
+      held = event.timeStamp;
+      event.preventDefault();
+      go(next);
+    };
+    for (const zone of zones) {
+      zone.tabIndex = 0;
+      zone.classList.add('scrub');
+      zone.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight Home End');
+      zone.title = 'Scroll, drag or use the arrow keys to move the as-of day';
+      zone.addEventListener('wheel', (event) => {
+        const sideways = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+        if (sideways) wheel(event, event.deltaX);
+        else if (document.activeElement === zone) wheel(event, -event.deltaY);
+      }, { passive: false });
+      zone.addEventListener('keydown', (event) => {
+        const by = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -7, PageUp: 7 }[event.key];
+        if (event.key === 'Home') go(first); else if (event.key === 'End') go(last); else if (by) go(Math.round(target) + by); else return;
+        event.preventDefault();
+      });
+      let drag = null;
+      zone.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0 || event.target.closest('button, a')) return;
+        if (event.pointerType === 'mouse') event.preventDefault();
+        zone.focus({ preventScroll: true });
+        drag = { x: event.clientX, from: target, id: event.pointerId };
+      });
+      zone.addEventListener('pointermove', (event) => {
+        if (!drag || drag.id !== event.pointerId) return;
+        if (!zone.hasPointerCapture(event.pointerId) && Math.abs(event.clientX - drag.x) > 4) zone.setPointerCapture(event.pointerId);
+        go(drag.from + (event.clientX - drag.x) / 8);
+      });
+      for (const type of ['pointerup', 'pointercancel']) zone.addEventListener(type, () => { drag = null; });
+    }
+    paint((shown = last));
   }
 
   // ---- Per-period chart --------------------------------------------------------
@@ -587,6 +637,25 @@
     const tabs = $('tabs');
     tabs.innerHTML = views.map(([key, label]) => `<button type="button" data-view="${key}">${esc(label)}</button>`).join('');
     const figure = $('chart');
+    let asOf;
+    let shownRows = rows;
+    const legend = () => {
+      // Each series' amount summed through the as-of day; the whole window at the end.
+      const upTo = rows.filter((row) => asOf === undefined || row.period <= asOf).length;
+      const through = (values) => values.slice(0, upTo).reduce((sum, v) => sum + v, 0);
+      $('legend').innerHTML = view === 'mix'
+        ? TOKEN_CLASSES.map((k) => `<li><svg class="swatch" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" style="fill:${k.colour}"/></svg>${esc(k.label)}</li>`).join('')
+        : series.map((s) => `<li>${mark(s.vendor, s.colour)}<span>${esc(s.label)}</span><span class="amount">${view === 'cost' ? wholeUsd(through(s.cost)) : compactTokens(through(s.tokens))}</span></li>`).join('');
+    };
+    /** A soft column on the as-of day's bar; a day without usage sits between its neighbours. */
+    const place = () => {
+      const rect = figure.querySelector('.asof');
+      if (!rect) return;
+      const k = shownRows.findLastIndex((row) => row.period <= asOf);
+      const exact = k >= 0 && (shownRows[k].period === asOf || shownRows !== rows);
+      rect.setAttribute('opacity', asOf === undefined ? '0' : '1');
+      rect.setAttribute('x', (Number(rect.dataset.left) + Number(rect.dataset.slot) * (exact ? k : k + 0.5)).toFixed(2));
+    };
     const draw = () => {
       for (const button of tabs.children) button.setAttribute('aria-pressed', String(button.dataset.view === view));
       const width = Math.max(260, Math.floor(figure.clientWidth));
@@ -596,9 +665,9 @@
       const cadence = weeks ? 'Weekly' : cadenceOf(report);
       $('chart-h').textContent = view === 'mix' ? `${cadence} token mix` : `${cadence} ${view} by ${noun}`;
       figure.innerHTML = chartSvg(shown, shownSeries, view, width, weeks);
-      $('legend').innerHTML = view === 'mix'
-        ? TOKEN_CLASSES.map((k) => `<li><svg class="swatch" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" style="fill:${k.colour}"/></svg>${esc(k.label)}</li>`).join('')
-        : series.map((s) => `<li>${mark(s.vendor, s.colour)}<span>${esc(s.label)}</span><span class="amount">${view === 'cost' ? wholeUsd(s.costTotal) : compactTokens(s.tokenTotal)}</span></li>`).join('');
+      shownRows = shown;
+      place();
+      legend();
     };
     tabs.addEventListener('click', (event) => {
       const button = event.target.closest('button');
@@ -611,6 +680,7 @@
       if (figure.clientWidth !== width) { width = figure.clientWidth; draw(); }
     }).observe(figure);
     draw();
+    return (day) => { asOf = day; place(); legend(); };
   }
 
   /** Daily rows and series summed into calendar weeks (Monday start), keyed by the week's first day. */
@@ -644,6 +714,9 @@
     }
     const y = (v) => box.bottom - (v / (max || 1)) * (box.bottom - box.top);
     const step = view === 'mix' ? 25 : niceStep(max);
+    // The plot surface is dotted, as the boxes are; the as-of column sits on it, under the bars.
+    parts.push(`<defs><pattern id="usage-dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="0.8" style="fill:var(--dot)"/></pattern></defs><rect x="${box.left}" y="${box.top}" width="${box.right - box.left}" height="${box.bottom - box.top}" fill="url(#usage-dots)"/>`);
+    parts.push(`<rect class="asof" x="${box.left}" y="${box.top}" width="${slot.toFixed(2)}" height="${box.bottom - box.top}" data-left="${box.left}" data-slot="${slot}" opacity="0"/>`);
     parts.push('<g class="grid">');
     for (let v = 0; v <= max + step / 2; v += step) {
       const at = y(v).toFixed(1);
@@ -697,6 +770,36 @@
 
   const SHOWN = 31;
 
+  /**
+   * A token column's heat, 0…1 (aiusage page.ts heatOf): half its percentile, so one
+   * huge day does not wash the rest out, half its share of the column's maximum.
+   * Under ten periods there is no distribution, so nothing is shaded.
+   */
+  function heatOf(values) {
+    if (values.length < 10) return () => null;
+    const sorted = [...values].sort((a, b) => a - b);
+    const top = sorted.length - 1;
+    const max = sorted[top] ?? 0;
+    return (value) => {
+      const below = sorted.findIndex((one) => one >= value);
+      const last = sorted.findLastIndex((one) => one <= value);
+      return ((below + last) / 2 / top + (max > 0 ? value / max : 0)) / 2;
+    };
+  }
+
+  /** A row's token-class cells as one dithered strip: dots and ink grow with the heat, meeting the neighbours' halfway. */
+  function heatCells(cells) {
+    const ink = (heat) => 0.05 + heat * 0.85;
+    return cells.map(([value, label, heat], index) => {
+      const text = `<span>${tableTokens(value)}</span>`;
+      if (heat === null) return `<td class="r num heat-col" title="${value.toLocaleString('en-US')}">${text}</td>`;
+      const own = ink(heat);
+      const edge = (other) => ((own + (other == null ? own : ink(other))) / 2).toFixed(3);
+      const style = `--dot-r:${(0.7 + heat).toFixed(2)}px;--a:${own.toFixed(3)};--al:${edge(cells[index - 1]?.[2])};--ar:${edge(cells[index + 1]?.[2])}`;
+      return `<td class="r num heat-col heat" style="${style}" title="${esc(label)}: ${value.toLocaleString('en-US')}">${text}</td>`;
+    });
+  }
+
   function renderTable(report, rows) {
     const { meta, totals } = report;
     const withCost = meta.costIncluded;
@@ -720,29 +823,42 @@
       if (names.length === 0) return '';
       return `<span class="models" title="${esc(ids.join(', '))}">${esc(names.slice(0, 2).join(', '))}${names.length > 2 ? ` +${names.length - 2}` : ''}</span>`;
     };
+    const heat = TOKEN_CLASSES.map((k) => heatOf(rows.map((row) => row[k.key])));
     const marks = (names) => `<span class="marks" title="${esc(names.map(canonicalName).join(', '))}">${[...new Set(names.map(vendorOf))].map((v) => mark(v)).join('')}</span>`;
     const body = [...rows].reverse().map((row, i) => {
       const sources = row.metadata.agents.length > 0 ? row.metadata.agents : row.metadata.providers;
-      return `<tr${i >= SHOWN ? ' hidden' : ''}>
+      return `<tr data-period="${esc(row.period)}">
 <td class="date-col">${esc(row.period)}</td>
 <td class="title-col">${marks(sources)}${esc(sources.map(canonicalName).join(', '))}${models(row.modelsUsed)}</td>
 ${withCost ? costCell(costOf(row), maxCost, 'API cost') : ''}${withPaid ? costCell(paidRows[rows.indexOf(row)], maxPaid, 'Paid') : ''}
 <td class="detail-col num" data-label="Tokens" title="${row.totalTokens.toLocaleString('en-US')} tokens">${tableTokens(row.totalTokens)}${mixBar(row)}</td>
+${heatCells(TOKEN_CLASSES.map((k, c) => [row[k.key], k.label, heat[c](row[k.key])])).join('')}
 <td class="detail-col"><span class="badge ${esc(row.metadata.costSource)}">${esc(row.metadata.costSource)}</span></td>
 </tr>`;
     }).join('');
-    $('periods').innerHTML = `<thead><tr><th>${periodNoun(report, false)}</th><th>Sources and models</th>${withCost ? '<th class="r">API cost</th>' : ''}${withPaid ? '<th class="r">Paid</th>' : ''}<th class="r">Tokens</th><th class="r">Cost from</th></tr></thead>
+    $('periods').setAttribute('aria-label', `${periodNoun(report, true)}, newest first`);
+    $('periods').innerHTML = `<thead><tr><th>${periodNoun(report, false)}</th><th>Sources and models</th>${withCost ? '<th class="r">API cost</th>' : ''}${withPaid ? '<th class="r">Paid</th>' : ''}<th class="r">Tokens</th>${['Input', 'Output', 'Cache W', 'Cache R'].map((label) => `<th class="r heat-col">${label}</th>`).join('')}<th class="r">Cost from</th></tr></thead>
 <tbody>${body}</tbody>
-<tfoot><tr><td>Total</td><td></td>${withCost ? `<td class="r num" data-label="API cost">${totals.totalCost == null ? ABSENT : wholeUsd(totals.totalCost)}</td>` : ''}${withPaid ? `<td class="r num" data-label="Paid">${wholeUsd(paidTotal.usd)}</td>` : ''}<td class="detail-col num" data-label="Tokens">${tableTokens(totals.totalTokens)}</td><td class="detail-col"><span class="badge ${esc(totals.costSource)}">${esc(totals.costSource)}</span></td></tr></tfoot>`;
+<tfoot><tr><td>Total</td><td></td>${withCost ? `<td class="r num" data-label="API cost">${totals.totalCost == null ? ABSENT : wholeUsd(totals.totalCost)}</td>` : ''}${withPaid ? `<td class="r num" data-label="Paid">${wholeUsd(paidTotal.usd)}</td>` : ''}<td class="detail-col num" data-label="Tokens">${tableTokens(totals.totalTokens)}</td>${TOKEN_CLASSES.map((k) => `<td class="r num heat-col">${tableTokens(totals[k.key])}</td>`).join('')}<td class="detail-col"><span class="badge ${esc(totals.costSource)}">${esc(totals.costSource)}</span></td></tr></tfoot>`;
+    // The table follows the as-of day: it is the top row; at the end every row shows,
+    // today's partial one included. Past SHOWN rows, the rest wait behind "Show all".
+    const trs = [...$('periods').tBodies[0].rows];
     const more = $('more');
-    if (rows.length > SHOWN) {
-      more.hidden = false;
-      more.textContent = `Show all ${rows.length} ${periodNoun(report, true).toLowerCase()}`;
-      more.onclick = () => {
-        for (const tr of $('periods').tBodies[0].rows) tr.hidden = false;
-        more.hidden = true;
-      };
-    }
+    let expanded = false;
+    let asOf;
+    const apply = () => {
+      let kept = 0;
+      for (const tr of trs) {
+        const later = asOf !== undefined && tr.dataset.period > asOf;
+        tr.hidden = later || (!expanded && kept >= SHOWN);
+        if (!later) kept += 1;
+      }
+      more.hidden = expanded || kept <= SHOWN;
+    };
+    more.textContent = `Show all ${rows.length} ${periodNoun(report, true).toLowerCase()}`;
+    more.onclick = () => { expanded = true; apply(); };
+    apply();
+    return (day) => { asOf = day; apply(); };
   }
 
   // ---- Sources, notices and method -----------------------------------------------
@@ -774,7 +890,7 @@ ${withCost ? costCell(costOf(row), maxCost, 'API cost') : ''}${withPaid ? costCe
       const pn = periodNoun(report, false).toLowerCase();
       lines.push(`Concentration: ${percent(c.topShare)} of ${c.measure === 'cost' ? 'spend' : 'tokens'} fell in the single busiest ${pn}, half of it in ${c.periodsForHalf} of ${c.activePeriods} active ${pn}s, and ${percent(c.topDecileShare)} in the busiest ${c.topDecilePeriods}.`);
     }
-    if (Object.keys(meta.billing ?? {}).length > 0) lines.push('"Paid" applies the billing plans stated in the report (meta.billing): configuration, not measured.');
+    if (Object.keys(meta.billing ?? {}).length > 0) lines.push('"Paid" applies the billing plans stated in the report (meta.billing): configuration, not measured. A subscription counts its fee over the whole window, used or not; usage billed beyond a plan is reported by no API.');
     return lines;
   }
 
@@ -795,18 +911,24 @@ ${withCost ? costCell(costOf(row), maxCost, 'API cost') : ''}${withPaid ? costCe
       ? '<p>None.</p>'
       : `<ul class="notices">${meta.notices.map((n) => `<li><code>${esc(n.code)}</code> <span class="level">${esc([n.level, n.provider].filter(Boolean).join(' · '))}</span> — ${esc(n.message)}</li>`).join('')}</ul>`;
     const generated = new Date(meta.generatedAt);
+    const { totals } = report;
+    const inputSide = totals.inputTokens + totals.cacheCreationTokens + totals.cacheReadTokens;
     const facts = [
+      ['Tokens', totals.totalTokens.toLocaleString('en-US')],
+      // Requests are summed only where a source counts them; local agent logs do not.
+      ['Requests', totals.requests == null ? '—' : `${totals.requests.toLocaleString('en-US')} (where a source counts them)`],
+      ['Cache reads', inputSide > 0 ? `${percent(totals.cacheReadTokens / inputSide)} of input tokens` : '—'],
       ['Window', `${meta.range.since} to ${meta.range.until} (${meta.granularity})`],
       ['Timezone', meta.timezone],
       ['Generated', `${meta.generatedAt} (${generated.toLocaleString()} local)`],
       ['Price sources', meta.priceSources.length ? meta.priceSources.join(', ') : 'none'],
-      ['Tool', `${meta.tool} ${meta.version}`],
-      ['Data', url],
+      ['Tool', `${meta.tool} ${meta.version}`, 'https://github.com/morris-frank/aiusage'],
+      ['Data', url, url],
     ];
     $('provenance').innerHTML = `<h3>Sources</h3>${sources}
 <h3>Notices (${meta.notices.length})</h3>${notices}
 <h3>Method and provenance</h3>${captionLines(report, rows, series, noun).map((line) => `<p>${esc(line)}</p>`).join('')}
-<h3>Run</h3><dl class="facts">${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${k === 'Data' ? `<a href="${esc(v)}">${esc(v)}</a>` : esc(v)}</dd>`).join('')}</dl>`;
+<h3>Run</h3><dl class="facts">${facts.map(([k, v, href]) => `<dt>${esc(k)}</dt><dd>${href ? `<a href="${esc(href)}">${esc(v)}</a>` : esc(v)}</dd>`).join('')}</dl>`;
   }
 
   // ---- Wiring ----------------------------------------------------------------------
@@ -815,18 +937,25 @@ ${withCost ? costCell(costOf(row), maxCost, 'API cost') : ''}${withPaid ? costCe
     const rows = periodsOf(report);
     const { meta } = report;
     const reporting = meta.providers.filter((p) => p.status === 'ok').length;
-    $('meta').textContent = `${meta.range.since} to ${meta.range.until} · generated ${meta.generatedAt.slice(0, 16).replace('T', ' ')} UTC · ${reporting} of ${meta.providers.length} sources fully reported`;
+    const partial = reporting < meta.providers.length ? ` · ${reporting} of ${meta.providers.length} sources fully reported` : '';
+    $('meta').textContent = `since ${meta.range.since} · updated ${meta.generatedAt.slice(0, 16).replace('T', ' ')} UTC${partial}`;
     const { noun, partsOf } = seriesDimension(rows);
     const series = buildSeries(rows, partsOf, meta.costIncluded);
 
     $('report').hidden = false;
-    renderSummary(report, rows);
-    const model = estimateModel(report);
-    if (model) buildEstimates(report, model);
-    else $('estimates-block').hidden = true;
-    setupChart(report, rows, series, noun);
-    renderTable(report, rows);
+    renderPlans(report, rows);
+    const markChart = setupChart(report, rows, series, noun);
+    const followTable = renderTable(report, rows);
     renderProvenance(report, rows, series, noun, url);
+    const model = estimateModel(report);
+    if (!model) { $('estimates').hidden = true; return; }
+    const estimates = buildEstimates(report, model);
+    scrub([$('estimates'), $('chart'), $('table-scrub')], estimates.first, estimates.last, (at) => {
+      estimates.paint(at);
+      const day = at < estimates.last ? estimates.days[at] : undefined;
+      markChart(day);
+      followTable(day);
+    });
   }
 
   const url = new URLSearchParams(location.search).get('data') || DEFAULT_DATA;

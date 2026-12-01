@@ -29,12 +29,6 @@
 
     <main class="page">
         <h1 class="title">AI usage</h1>
-        <p class="lead">
-            What my LLM use costs: the API platforms' own bills plus my local coding agents,
-            priced at API rates and set beside what I actually pay under each plan.
-            Rebuilt every evening by <a href="https://github.com/morris-frank/aiusage">aiusage</a>;
-            a source that did not report stays visibly absent, never zero.
-        </p>
         <p class="meta"
            id="meta"></p>
 
@@ -44,29 +38,11 @@
 
         <div id="report"
              hidden>
-            <section class="block"
-                     aria-labelledby="summary-h">
-                <h2 class="block-title"
-                    id="summary-h">Summary</h2>
-                <dl class="stats"
-                    id="stats"></dl>
-                <div id="plans"></div>
-            </section>
-
-            <section class="block"
-                     id="estimates-block"
-                     aria-labelledby="estimates-h">
-                <h2 class="block-title"
-                    id="estimates-h">Estimates</h2>
-                <p class="note">Modelled from the daily costs, not billed. Move the as-of day to see what each read then.</p>
-                <div class="estimates"
-                     id="estimates"></div>
-                <label class="asof">
-                    <span>As of <output id="asof-out"></output></span>
-                    <input type="range"
-                           id="asof">
-                </label>
-            </section>
+            <div class="estimates"
+                 id="estimates"
+                 role="group"
+                 aria-label="Estimates"></div>
+            <div id="plans"></div>
 
             <section class="block"
                      aria-labelledby="chart-h">
@@ -84,12 +60,11 @@
                     id="legend"></ul>
             </section>
 
-            <section class="block"
-                     aria-labelledby="table-h">
-                <h2 class="block-title"
-                    id="table-h">Periods, newest first</h2>
-                <table class="periods"
-                       id="periods"></table>
+            <section class="block">
+                <div id="table-scrub">
+                    <table class="periods"
+                           id="periods"></table>
+                </div>
                 <button class="more"
                         id="more"
                         type="button"
