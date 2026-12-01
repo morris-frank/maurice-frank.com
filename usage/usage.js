@@ -672,14 +672,13 @@
         ? TOKEN_CLASSES.map((k) => `<li><svg class="swatch" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" style="fill:${k.colour}"/></svg><span>${esc(k.label)}</span></li>`).join('')
         : series.map((s) => `<li>${mark(s.vendor, s.colour)}<span title="${esc(s.label)}">${esc(s.label)}</span><span class="amount">${view === 'cost' ? wholeUsd(through(s.cost)) : compactTokens(through(s.tokens))}</span></li>`).join('');
     };
-    /** A soft column on the as-of day's bar; a day without usage sits between its neighbours. */
+    /** The scrub head on the as-of day's bar (the newest at the end); a day without usage sits between its neighbours. */
     const place = () => {
-      const rect = figure.querySelector('.asof');
-      if (!rect) return;
-      const k = shownRows.findLastIndex((row) => row.period <= asOf);
-      const exact = k >= 0 && (shownRows[k].period === asOf || shownRows !== rows);
-      rect.setAttribute('opacity', asOf === undefined ? '0' : '1');
-      rect.setAttribute('x', (Number(rect.dataset.left) + Number(rect.dataset.slot) * (exact ? k : k + 0.5)).toFixed(2));
+      const head = figure.querySelector('.asof');
+      if (!head) return;
+      const k = asOf === undefined ? shownRows.length - 1 : shownRows.findLastIndex((row) => row.period <= asOf);
+      const exact = asOf === undefined || (k >= 0 && (shownRows[k].period === asOf || shownRows !== rows));
+      head.setAttribute('transform', `translate(${(Number(head.dataset.left) + Number(head.dataset.slot) * (exact ? k : k + 0.5)).toFixed(2)} 0)`);
     };
     const draw = () => {
       for (const button of tabs.children) button.setAttribute('aria-pressed', String(button.dataset.view === view));
@@ -742,7 +741,9 @@
     const step = view === 'mix' ? 25 : niceStep(max);
     // The plot surface is dotted, as the boxes are; the as-of column sits on it, under the bars.
     parts.push(`<defs><pattern id="usage-dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="0.8" style="fill:var(--dot)"/></pattern></defs><rect x="${box.left}" y="${box.top}" width="${box.right - box.left}" height="${box.bottom - box.top}" fill="url(#usage-dots)"/>`);
-    parts.push(`<rect class="asof" x="${box.left}" y="${box.top}" width="${slot.toFixed(2)}" height="${box.bottom - box.top}" data-left="${box.left}" data-slot="${slot}" opacity="0"/>`);
+    // The scrub head: a column under the bars, a caret above the plot and one on the axis.
+    const mid = (slot / 2).toFixed(2);
+    parts.push(`<g class="asof" data-left="${box.left}" data-slot="${slot}"><rect x="0" y="${box.top}" width="${Math.max(slot, 2).toFixed(2)}" height="${box.bottom - box.top}"/><path class="head" d="M${mid} ${box.top - 1}l-4 -6h8zM${mid} ${box.bottom + 1}l-4 6h8z"/></g>`);
     parts.push('<g class="grid">');
     for (let v = 0; v <= max + step / 2; v += step) {
       const at = y(v).toFixed(1);

@@ -7,10 +7,10 @@
 :root { --tc-0: #262626; --tc-1: #5C5C5C; --tc-2: #939393; --tc-3: #CFCFCF; }
 
 /* The dot screen behind the boxes and the plot, and the heat map's ink (r g b). */
-:root { --dot: #0000000f; --heat-ink: 17 17 17; }
+:root { --dot: #0000000f; --heat-ink: 17 17 17; --scrub-col: #1111111f; }
 
 @media (prefers-color-scheme: dark) {
-  :root { --tc-0: #EDEDED; --tc-1: #B5B5B5; --tc-2: #7A7A7A; --tc-3: #474747; --dot: #ffffff1a; --heat-ink: 237 237 237; }
+  :root { --tc-0: #EDEDED; --tc-1: #B5B5B5; --tc-2: #7A7A7A; --tc-3: #474747; --dot: #ffffff1a; --heat-ink: 237 237 237; --scrub-col: #ededed29; }
 }
 
 *, *::before, *::after {
@@ -318,7 +318,8 @@ tfoot td {
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 .chart .grid line { stroke: var(--border-hairline); }
 .chart .axis { stroke: var(--border-medium); }
-.chart .asof { fill: var(--border-hairline); }
+.chart .asof rect { fill: var(--scrub-col); }
+.chart .asof .head { fill: var(--text-primary); }
 .chart text { fill: var(--text-muted); font-size: 10.5px; font-family: var(--font-sans); }
 
 /* A fixed grid: the columns come from the width, never the values, and each amount
