@@ -21,19 +21,23 @@
   <symbol id="i-file-pdf" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 1.5H4.5a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-9zM9.5 1.5v3h3M6 6.5h4"/><rect x="1.5" y="9" width="7.5" height="4" rx="1" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></symbol>
 </svg>
-<header class="topbar">
-  <div class="topbar-inner">
-    <a class="brand" href="../">Maurice Frank</a>
-    <div class="kicker">Media / Audio overviews</div>
-  </div>
-</header>
-<main class="page">
-  <h1 class="title">Audio overviews</h1>
-  <p class="lead"><span id="totals"></span><a class="feed" href="feed.xml">RSS feed</a></p>
-  <p class="note" id="note"></p>
+<div class="site-wrapper">
+<aside class="site-sidebar">
+  <header class="sidebar-header">
+    <a class="sidebar-portrait-link" href="../" tabindex="-1" aria-hidden="true"><img class="sidebar-portrait" src="../favicon.jpg" alt="" width="144" height="144"></a>
+    <p class="site-title"><a href="../">Maurice Frank</a></p>
+    <h1 class="site-subtitle">Audio overviews</h1>
+  </header>
+  <a class="sidebar-back" href="../">← maurice-frank.com</a>
+  <p class="sidebar-meta"><span id="totals"></span></p>
+  <p class="sidebar-meta"><a href="feed.xml">RSS feed</a></p>
+  <p class="sidebar-meta" id="note"></p>
+</aside>
+<main class="site-main">
   <p class="status" id="status" role="status">Loading episodes…</p>
   <div id="episodes"></div>
 </main>
+</div>
 <script src="podcast.js"></script>
 </body>
 </html>

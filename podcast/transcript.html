@@ -21,20 +21,23 @@
   <symbol id="i-file-pdf" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 1.5H4.5a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-9zM9.5 1.5v3h3M6 6.5h4"/><rect x="1.5" y="9" width="7.5" height="4" rx="1" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></symbol>
 </svg>
-<header class="topbar">
-  <div class="topbar-inner">
-    <a class="brand" href="../">Maurice Frank</a>
-    <div class="kicker">Media / Audio overviews</div>
-  </div>
-</header>
-<main class="page">
-  <p class="back"><a id="back" href="./">← All episodes</a></p>
+<div class="site-wrapper">
+<aside class="site-sidebar">
+  <header class="sidebar-header">
+    <a class="sidebar-portrait-link" href="../" tabindex="-1" aria-hidden="true"><img class="sidebar-portrait" src="../favicon.jpg" alt="" width="144" height="144"></a>
+    <p class="site-title"><a href="../">Maurice Frank</a></p>
+    <p class="site-subtitle">Audio overviews</p>
+  </header>
+  <a class="sidebar-back" id="back" href="./">← All episodes</a>
+  <p class="sidebar-meta" id="note"></p>
+</aside>
+<main class="site-main">
   <h1 class="title" id="title">Transcript</h1>
-  <p class="note" id="note"></p>
   <div id="player"></div>
   <p class="status" id="status" role="status">Loading transcript…</p>
   <div id="turns"></div>
 </main>
+</div>
 <script src="podcast.js"></script>
 </body>
 </html>
