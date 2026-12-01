@@ -556,7 +556,6 @@ body {
   text-decoration: none;
 }
 
-.pub-table .cv-title-col a:hover,
 .pub-table .cv-title-col a:focus-visible {
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -737,11 +736,6 @@ button.pub-authors .ellip {
   content: "";
   position: absolute;
   inset: 0;
-}
-
-.software-item:hover .software-name {
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .software-name:focus-visible {
