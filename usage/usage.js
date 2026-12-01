@@ -657,7 +657,7 @@
   const axisMax = (max) => { const step = niceStep(max); return Math.max(step, Math.ceil(max / step) * step); };
 
   function setupChart(report, rows, series, noun) {
-    const views = [...(report.meta.costIncluded ? [['cost', 'Cost']] : []), ['tokens', 'Tokens'], ['mix', 'Token mix']];
+    const views = [['tokens', 'Tokens'], ...(report.meta.costIncluded ? [['cost', 'Cost']] : []), ['mix', 'Token mix']];
     let view = views[0][0];
     const tabs = $('tabs');
     tabs.innerHTML = views.map(([key, label]) => `<button type="button" data-view="${key}">${esc(label)}</button>`).join('');
@@ -834,9 +834,9 @@
     const withPaid = paidRows.length > 0 && paidRows.every((one) => one !== null);
     const maxPaid = Math.max(0, ...paidRows.filter((v) => v !== null));
     const paidTotal = withPaid ? paidOf(rows, daysBetween(meta.range.since, meta.range.until) + 1, meta.billing) : null;
-    const costCell = (cost, max, label) => (cost === null
+    const costCell = (cost, max, label, source = '') => (cost === null
       ? `<td class="r num" data-label="${label}">${ABSENT}</td>`
-      : `<td class="r num" data-label="${label}">${wholeUsd(cost)}<span class="bar" style="width:${(max > 0 ? Math.max(cost / max, 0) * 100 : 0).toFixed(1)}%"></span></td>`);
+      : `<td class="r num" data-label="${label}"${source && ` title="Cost: ${esc(source)}"`}>${wholeUsd(cost)}<span class="bar" style="width:${(max > 0 ? Math.max(cost / max, 0) * 100 : 0).toFixed(1)}%"></span></td>`);
     const mixBar = (row) => {
       const total = TOKEN_CLASSES.reduce((sum, k) => sum + row[k.key], 0);
       if (total <= 0) return '';
@@ -856,16 +856,15 @@
       return `<tr data-period="${esc(row.period)}">
 <td class="date-col">${esc(row.period)}</td>
 <td class="title-col">${marks(sources)}${esc(sources.map(canonicalName).join(', '))}${models(row.modelsUsed)}</td>
-${withCost ? costCell(costOf(row), maxCost, 'API cost') : ''}${withPaid ? costCell(paidRows[rows.indexOf(row)], maxPaid, 'Paid') : ''}
+${withCost ? costCell(costOf(row), maxCost, 'API cost', row.metadata.costSource) : ''}${withPaid ? costCell(paidRows[rows.indexOf(row)], maxPaid, 'Paid') : ''}
 <td class="detail-col num" data-label="Tokens" title="${row.totalTokens.toLocaleString('en-US')} tokens">${tableTokens(row.totalTokens)}${mixBar(row)}</td>
 ${heatCells(TOKEN_CLASSES.map((k, c) => [row[k.key], k.label, heat[c](row[k.key])])).join('')}
-<td class="detail-col"><span class="badge ${esc(row.metadata.costSource)}">${esc(row.metadata.costSource)}</span></td>
 </tr>`;
     }).join('');
     $('periods').setAttribute('aria-label', `${periodNoun(report, true)}, newest first`);
-    $('periods').innerHTML = `<thead><tr><th>${periodNoun(report, false)}</th><th>Sources and models</th>${withCost ? '<th class="r">API cost</th>' : ''}${withPaid ? '<th class="r">Paid</th>' : ''}<th class="r">Tokens</th>${['Input', 'Output', 'Cache W', 'Cache R'].map((label) => `<th class="r heat-col">${label}</th>`).join('')}<th class="r">Cost from</th></tr></thead>
+    $('periods').innerHTML = `<thead><tr><th>${periodNoun(report, false)}</th><th>Sources and models</th>${withCost ? '<th class="r">API cost</th>' : ''}${withPaid ? '<th class="r">Paid</th>' : ''}<th class="r">Tokens</th>${['Input', 'Output', 'Cache W', 'Cache R'].map((label) => `<th class="r heat-col">${label}</th>`).join('')}</tr></thead>
 <tbody>${body}</tbody>
-<tfoot><tr><td>Total</td><td></td>${withCost ? `<td class="r num" data-label="API cost">${totals.totalCost == null ? ABSENT : wholeUsd(totals.totalCost)}</td>` : ''}${withPaid ? `<td class="r num" data-label="Paid">${wholeUsd(paidTotal.usd)}</td>` : ''}<td class="detail-col num" data-label="Tokens">${tableTokens(totals.totalTokens)}</td>${TOKEN_CLASSES.map((k) => `<td class="r num heat-col">${tableTokens(totals[k.key])}</td>`).join('')}<td class="detail-col"><span class="badge ${esc(totals.costSource)}">${esc(totals.costSource)}</span></td></tr></tfoot>`;
+<tfoot><tr><td>Total</td><td></td>${withCost ? `<td class="r num" data-label="API cost" title="Cost: ${esc(totals.costSource)}">${totals.totalCost == null ? ABSENT : wholeUsd(totals.totalCost)}</td>` : ''}${withPaid ? `<td class="r num" data-label="Paid">${wholeUsd(paidTotal.usd)}</td>` : ''}<td class="detail-col num" data-label="Tokens">${tableTokens(totals.totalTokens)}</td>${TOKEN_CLASSES.map((k) => `<td class="r num heat-col">${tableTokens(totals[k.key])}</td>`).join('')}</tr></tfoot>`;
     // The table follows the as-of day: it is the top row; at the end every row shows,
     // today's partial one included. Past SHOWN rows, the rest wait behind "Show all".
     const trs = [...$('periods').tBodies[0].rows];

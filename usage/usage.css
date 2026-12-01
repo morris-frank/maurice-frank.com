@@ -160,11 +160,9 @@ a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text
 .num { font-variant-numeric: tabular-nums; }
 .absent { color: var(--text-muted); }
 
-/* Sections: a hairline above, a small uppercase label. */
+/* Sections: spacing only, a small uppercase label. */
 .block {
   margin-top: var(--space-2xl);
-  border-top: 1px solid var(--border-hairline);
-  padding-top: var(--space-lg);
 }
 
 .block-head {
@@ -396,8 +394,6 @@ th.heat-col, td.heat-col { white-space: nowrap; }
 /* Sources, notices and method */
 .provenance {
   margin-top: var(--space-2xl);
-  border-top: 1px solid var(--border-hairline);
-  padding-top: var(--space-sm);
   font-size: 0.875rem;
 }
 
@@ -454,7 +450,7 @@ th.heat-col, td.heat-col { white-space: nowrap; }
   #report > * { flex: none; }
   .estimates { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   .estimate svg { height: 40px; }
-  .block { margin-top: var(--space-md); padding-top: var(--space-sm); }
+  .block { margin-top: var(--space-md); }
   #report > .table-block { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
   #table-scrub { flex: 1 1 0; min-height: 0; overflow: hidden; }
   .periods td { padding-block: 0.35rem; }
