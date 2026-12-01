@@ -32,6 +32,9 @@ body {
 
 a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 0.5px; }
 
+/* The root page's focus ring. */
+:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+
 /* Top bar, as on the subpages (motion stills). */
 .topbar {
   border-bottom: 1px solid var(--border-strong);
@@ -125,7 +128,7 @@ a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text
 /* Summary numbers: a ruled grid, no cards. */
 .stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: var(--space-lg) var(--space-lg);
 }
 
@@ -243,7 +246,17 @@ tfoot td {
   color: var(--text-muted);
 }
 
-.asof input { flex: 1 1 200px; accent-color: var(--text-primary); }
+/* A hairline track and a small ink thumb, as the root page's audio seek. */
+.asof input {
+  flex: 1 1 200px;
+  height: 1.25rem;
+  appearance: none;
+  -webkit-appearance: none;
+  background: linear-gradient(var(--border-medium), var(--border-medium)) center / 100% 2px no-repeat;
+  cursor: pointer;
+}
+.asof input::-webkit-slider-thumb { -webkit-appearance: none; width: 11px; height: 11px; border-radius: 50%; background: var(--text-primary); }
+.asof input::-moz-range-thumb { width: 11px; height: 11px; border: 0; border-radius: 50%; background: var(--text-primary); }
 .asof output { color: var(--text-primary); font-variant-numeric: tabular-nums; }
 
 /* Chart */

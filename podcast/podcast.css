@@ -25,6 +25,12 @@ a:hover {
   text-decoration-thickness: 1px;
 }
 
+/* The root page's focus ring. */
+:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
 /* Top bar, as on motion-stills/ */
 .topbar {
   position: sticky;
