@@ -460,3 +460,6 @@ th.heat-col, td.heat-col { white-space: nowrap; }
   .provenance { margin-top: var(--space-xs); }
   .provenance[open] { max-height: 40vh; overflow: auto; }
 }
+
+/* the phone layout's display:flex on rows would otherwise unhide them */
+.periods tr[hidden] { display: none; }
