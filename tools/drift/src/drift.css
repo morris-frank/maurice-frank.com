@@ -502,3 +502,51 @@ button {
 .drift-legend {
   padding: 0 10px;
 }
+
+/* "Drift" sprayed onto the faceplate: Rock Salt with a soft overspray halo. */
+.drift-head h1 {
+  font-family: var(--font-hand);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 28px;
+  letter-spacing: 0;
+  background: none;
+  color: rgb(244 241 232 / 0.92);
+  filter: none;
+  text-shadow:
+    0 0 1px rgb(244 241 232 / 0.9),
+    0 0 4px rgb(244 241 232 / 0.4),
+    0 0 14px rgb(244 241 232 / 0.18);
+}
+.drift-head h1 span {
+  font-family: var(--font-sans);
+  color: var(--silk);
+  text-shadow: none;
+  margin-left: 10px;
+}
+
+/* Calmer pads: flat colour with one top bevel, no sheen or halo. */
+.drift-cell,
+.drift-cell.top,
+.drift-cell.side,
+.drift-cell.logo {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.07), transparent 40%), var(--cell);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    inset 0 -1px 0 rgb(0 0 0 / 0.5),
+    0 0 0 1px #050506;
+  color: #f2f3f5;
+  font-weight: 700;
+  text-shadow:
+    0 0 2px #000,
+    0 1px 1px #000;
+}
+.drift-cell.side[aria-pressed="true"] {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 0 0 2px var(--led);
+}
+.drift-cell.lit {
+  color: #111;
+  text-shadow: none;
+}

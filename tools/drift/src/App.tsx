@@ -111,7 +111,10 @@ export function DriftApp() {
         padRef.current?.show(map);
         for (const [idx, el] of cellRefs.current) {
           const rgb = map.get(idx)?.rgb ?? [0, 0, 0];
-          el.style.setProperty("--cell", `rgb(${rgb.map((c) => Math.min(255, c * 2)).join(" ")})`);
+          const [r, g, b] = rgb.map((c) => Math.min(255, c * 2)) as [number, number, number];
+          el.style.setProperty("--cell", `rgb(${r} ${g} ${b})`);
+          // Dark ink on brightly lit pads so their glyph stays readable.
+          el.classList.toggle("lit", 0.2126 * r + 0.7152 * g + 0.0722 * b > 150);
         }
       }
       raf = requestAnimationFrame(loop);
