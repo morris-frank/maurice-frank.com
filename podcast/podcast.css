@@ -138,22 +138,25 @@ a:hover {
   .site-title { font-size: 1.65rem; margin-bottom: var(--space-xs); }
   .sidebar-back { margin: var(--space-lg) 0 var(--space-md); }
   .sidebar-meta { margin-top: var(--space-sm); }
+  /* The first row's box lines up with the top of the portrait. */
   .site-main { padding: var(--space-2xl) 0 var(--space-lg); }
 }
 
-/* Three columns from 1100px: sidebar | list | detail, the detail a mirror of the sidebar (sticky, full
-   height, hairline on its inner edge). Below, list and detail are two views; the detail has a back control. */
+/* From 1100px, an open episode adds a third column: sidebar | list | detail, the detail a mirror of the
+   sidebar (sticky, viewport-high, hairline on its inner edge, its parts scrolling inside it so the page
+   is only as tall as the list). Below, list and detail are two views; the detail has a back control. */
+.detail { display: none; }
+
 @media (min-width: 1100px) {
   .site-wrapper {
     max-width: 1680px;
     padding-right: 0;
     gap: clamp(28px, 2.6vw, 44px);
+    overflow-x: clip; /* the column slides in from beyond the right edge */
   }
-  .site-main {
-    flex: 1 1 0;
-    max-width: none;
-  }
-  .detail {
+  .site-main { flex: 1 1 0; }
+  .is-detail .site-main { max-width: none; }
+  .is-detail .detail {
     position: sticky;
     top: 0;
     display: flex;
@@ -161,31 +164,52 @@ a:hover {
     flex-shrink: 0;
     width: clamp(360px, 32vw, 560px);
     height: 100vh;
+    overflow: hidden;
     padding: var(--space-2xl) var(--side-gutter) 0;
     border-left: 1px solid var(--border-hairline);
+    animation: detail-in 300ms cubic-bezier(0.32, 0.72, 0, 1);
   }
   .detail-back { display: none; }
-  .detail-info {
-    flex: 0 1 auto;
-    min-height: 0;
-    max-height: 34vh;
+  .detail > * { flex-shrink: 0; }
+  .summary,
+  .sources {
     overflow-y: auto;
     overscroll-behavior: contain;
   }
-  .detail-transcript {
+  .summary { max-height: min(9.5rem, 16vh); }
+  .sources { flex-shrink: 1; min-height: 4rem; max-height: min(11rem, 20vh); }
+  .detail > .detail-transcript {
     flex: 1 1 0;
     min-height: 8rem;
+    display: flex;
+    flex-direction: column;
+  }
+  .transcript-body {
+    flex: 1 1 0;
+    min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     padding-bottom: var(--space-lg);
   }
-  body:has(.playback-bar:not([hidden])) .detail-transcript {
+  body:has(.playback-bar:not([hidden])) .transcript-body {
     padding-bottom: 6rem;
   }
 }
 
+/* side-drawers slide-plus-fade, on the large-surface curve; reduced motion keeps only the fade. */
+@keyframes detail-in {
+  from { transform: translateX(100%); opacity: 0; }
+}
+
+@keyframes detail-fade {
+  from { opacity: 0; }
+}
+
+@media (min-width: 1100px) and (prefers-reduced-motion: reduce) {
+  .is-detail .detail { animation-name: detail-fade; }
+}
+
 @media (max-width: 1099px) {
-  .detail { display: none; }
   .is-detail .detail {
     display: block;
     flex-grow: 1;
@@ -232,19 +256,19 @@ a:hover {
   white-space: nowrap;
 }
 
-/* The list's head: a label, or the selection bar while anything is selected; both one height. */
-.list-head,
+/* The selection bar, shown while anything is selected. From 900px it sits in the list's top padding
+   (taking no room, so rows never move under the pointer); below, it pushes the list down. */
 .sel-bar {
   min-height: 2.75rem;
   margin-bottom: var(--space-xs);
 }
 
-.list-head {
-  display: flex;
-  align-items: center;
+@media (min-width: 900px) {
+  .sel-bar {
+    height: 2.75rem;
+    margin-top: calc(-2.75rem - var(--space-xs));
+  }
 }
-
-.list-head:focus { outline: none; }
 
 .sel-bar {
   position: sticky;
@@ -485,11 +509,6 @@ a:hover {
 }
 
 /* The detail column, in the sidebar's type scale and rhythm. */
-.detail-empty {
-  font-size: 0.875rem;
-  color: var(--text-muted);
-}
-
 .detail-back {
   margin-bottom: var(--space-md);
   padding: 0;
@@ -532,12 +551,9 @@ a:hover {
   overflow-wrap: anywhere;
 }
 
-.detail-info {
-  margin-top: var(--space-sm);
-}
-
 .detail-controls {
-  padding: var(--space-md) 0;
+  padding: var(--space-sm) 0 var(--space-md);
+  margin-bottom: var(--space-md);
   border-bottom: 1px solid var(--border-hairline);
 }
 
@@ -545,10 +561,52 @@ a:hover {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-sm);
+  margin-top: var(--space-sm);
 }
 
-.detail-transcript > .label {
+/* File actions: the icon button widened to carry a short label. */
+.file-btn {
+  display: inline-flex;
+  width: auto;
+  gap: 6px;
+  padding: 0 10px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.detail-transcript {
   margin-top: var(--space-md);
+  border-top: 1px solid var(--border-hairline);
+}
+
+/* The copy button sits in the transcript's top-right corner, shown on hover or focus (always on touch). */
+.detail-transcript .transcript-head {
+  display: flex;
+  align-items: center;
+  min-height: 2rem;
+  margin-top: var(--space-sm);
+}
+
+.transcript-copy {
+  margin-left: auto;
+  opacity: 0;
+  transition: opacity 0.15s ease, var(--transition-fast);
+}
+
+.detail-transcript:hover .transcript-copy,
+.detail-transcript:focus-within .transcript-copy,
+.transcript-copy.is-done {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .transcript-copy { opacity: 1; }
+}
+
+.summary:focus-visible,
+.sources:focus-visible {
+  outline-offset: 0;
 }
 
 .label-note {
@@ -577,7 +635,6 @@ a:hover {
   margin-top: var(--space-md);
 }
 
-.list-head.label { margin-top: 0; }
 
 .sources {
   list-style: none;

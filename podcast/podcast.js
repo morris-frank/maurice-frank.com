@@ -121,11 +121,11 @@ function save(blob, name) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
 }
-// An icon-only action; label is its accessible name and tooltip.
-const iconLink = (href, icon, label, ep) =>
-  h('a', { class: 'icon-btn', href, title: label, 'aria-label': `${label}, ${ep.title}` }, svgIcon(icon));
-function downloadButton(url, icon, label, name, ep) {
-  const a = iconLink(url, icon, label, ep);
+// A file action: icon and a short visible text; label (which starts with text) names it in full.
+const fileLink = (href, icon, text, label, ep) =>
+  h('a', { class: 'icon-btn file-btn', href, title: label, 'aria-label': `${label}, ${ep.title}` }, svgIcon(icon), text);
+function downloadButton(url, icon, text, label, name, ep) {
+  const a = fileLink(url, icon, text, label, ep);
   a.addEventListener('click', async (ev) => {
     ev.preventDefault();
     if (a.classList.contains('is-pending')) return;
@@ -182,11 +182,10 @@ function copyButton(ep, cls = '') {
 
 const actions = (ep) => h('p', { class: 'detail-actions' },
   playable(ep)
-    ? downloadButton(local(ep.audio.url), '#i-download', `Download audio (${ext(ep.audio.url)}, ${mb(ep.audio.size)})`, `${fileStem(ep)}.${ext(ep.audio.url)}`, ep)
-    : iconLink(local(ep.audio.url), '#i-file-pdf', `PDF (${mb(ep.audio.size)})`, ep),
-  ep.transcript?.pdf ? iconLink(local(ep.transcript.pdf), '#i-file-pdf', 'Transcript PDF', ep) : null,
-  ep.transcript?.md ? downloadButton(local(ep.transcript.md), '#i-file-md', 'Download Markdown', `${fileStem(ep)}.md`, ep) : null,
-  ep.transcript?.md ? copyButton(ep) : null);
+    ? downloadButton(local(ep.audio.url), '#i-download', 'Audio', `Audio download (${ext(ep.audio.url)}, ${mb(ep.audio.size)})`, `${fileStem(ep)}.${ext(ep.audio.url)}`, ep)
+    : fileLink(local(ep.audio.url), '#i-file-pdf', 'Document', `Document PDF (${mb(ep.audio.size)})`, ep),
+  ep.transcript?.pdf ? fileLink(local(ep.transcript.pdf), '#i-file-pdf', 'PDF', 'PDF transcript', ep) : null,
+  ep.transcript?.md ? downloadButton(local(ep.transcript.md), '#i-file-md', 'Markdown', 'Markdown transcript download', `${fileStem(ep)}.md`, ep) : null);
 
 /* The list: one row per episode, a link to #<id> stretched over the row; checkbox and copy sit above it. */
 const rows = new Map();
@@ -222,11 +221,12 @@ function episode(ep) {
   return row;
 }
 
-/* The detail column: head, abstract and sources, actions and player, then the transcript. */
+/* The detail column: head, player and file actions, summary and sources, then the transcript. */
 const episodes = new Map();
 const transcripts = new Map();
 const TITLE = document.title;
 const narrow = matchMedia('(max-width: 1099px)');
+const still = matchMedia('(prefers-reduced-motion: reduce)');
 let openId = null, listScroll = 0;
 
 function turnsOf(ep) {
@@ -249,14 +249,16 @@ function detail(ep) {
       h('h2', { class: 'detail-title', tabindex: '-1' }, ep.title),
       h('p', { class: 'detail-meta' }, day(ep.date), ep.duration ? ` · ${clock(ep.duration)}` : null),
       ep.notebook.title && ep.notebook.title !== ep.title ? h('p', { class: 'detail-notebook' }, ep.notebook.title) : null),
-    h('div', { class: 'detail-info' },
-      ep.summary.length ? h('div', { class: 'summary' }, ep.summary.map((x) => h('p', {}, x))) : null,
-      n ? [h('p', { class: 'label' }, 'Sources'), h('ol', { class: 'sources' }, ep.sources.map((s) => h('li', {},
-        h('span', {}, s.citation, s.url ? h('a', { href: s.url }, s.url.includes('zotero.org') ? 'Zotero' : 'link') : null))))] : null),
-    h('div', { class: 'detail-controls' }, actions(ep), playable(ep) ? player(ep).el : null),
+    h('div', { class: 'detail-controls' }, playable(ep) ? player(ep).el : null, actions(ep)),
+    // Summary and sources scroll on their own in the wide layout, so the source list always shows.
+    ep.summary.length ? h('div', { class: 'summary', tabindex: '0', role: 'region', 'aria-label': 'Summary' }, ep.summary.map((x) => h('p', {}, x))) : null,
+    ...(n ? [h('p', { class: 'label' }, 'Sources'), h('ol', { class: 'sources', tabindex: '0', 'aria-label': 'Sources' }, ep.sources.map((s) => h('li', {},
+      h('span', {}, s.citation, s.url ? h('a', { href: s.url }, s.url.includes('zotero.org') ? 'Zotero' : 'link') : null))))] : []),
     h('section', { class: 'detail-transcript', 'aria-label': 'Transcript' },
-      h('p', { class: 'label' }, 'Transcript', ep.transcript ? h('span', { class: 'label-note' }, 'machine transcription, speakers A and B') : null),
-      status, turns),
+      h('p', { class: 'label transcript-head' }, 'Transcript',
+        ep.transcript ? h('span', { class: 'label-note' }, 'machine transcription, speakers A and B') : null,
+        ep.transcript?.md ? copyButton(ep, 'transcript-copy') : null),
+      h('div', { class: 'transcript-body' }, status, turns)),
   ];
   if (ep.transcript) {
     turnsOf(ep).then((t) => {
@@ -277,6 +279,7 @@ function detail(ep) {
 function show(ep, focus) {
   if (openId === ep.id) return;
   if (!openId && narrow.matches) listScroll = scrollY;
+  const switching = Boolean(openId);
   if (openId) rows.get(openId)?.querySelector('.ep-link').removeAttribute('aria-current');
   openId = ep.id;
   const row = rows.get(ep.id);
@@ -284,6 +287,8 @@ function show(ep, focus) {
   const d = $('detail');
   d.replaceChildren(...detail(ep));
   d.scrollTop = 0;
+  // The column slides in once (CSS, on first show); switching episodes only cross-fades its content.
+  if (switching && !narrow.matches && !still.matches) for (const c of d.children) c.animate({ opacity: [0, 1] }, { duration: 150, easing: 'ease-out' });
   document.body.classList.add('is-detail');
   document.title = `${ep.title} · ${TITLE}`;
   if (narrow.matches) scrollTo(0, 0);
@@ -295,8 +300,8 @@ function hide(focus, missing) {
   const was = openId;
   if (was) rows.get(was)?.querySelector('.ep-link').removeAttribute('aria-current');
   openId = null;
-  $('detail').replaceChildren(h('p', { class: 'detail-empty' },
-    missing ? 'No episode at this link. Pick one from the list.' : 'Select an episode to read its summary and transcript.'));
+  $('detail').replaceChildren();
+  if (missing) announce('No episode at this link. Pick one from the list.');
   document.body.classList.remove('is-detail');
   document.title = TITLE;
   if (was && narrow.matches) scrollTo(0, listScroll);
@@ -353,9 +358,8 @@ const selection = {
   sync() {
     const eps = this.picked(), n = eps.length, all = $('sel-all');
     const active = n > 0 || Boolean(this.busy);
-    if (!active && $('sel-bar').contains(document.activeElement)) $('list-head').focus();
+    if (!active && $('sel-bar').contains(document.activeElement)) this.rows[Math.max(0, this.last)]?.check.focus();
     $('sel-bar').hidden = !active;
-    $('list-head').hidden = active;
     all.checked = n > 0 && n === this.rows.length;
     all.indeterminate = n > 0 && n < this.rows.length;
     all.setAttribute('aria-label', `${n} of ${this.rows.length} selected; select all`);
