@@ -277,6 +277,9 @@ export function DriftApp() {
             {pad ?? midiError}
           </p>
         )}
+        <a className="mf-badge" href="https://maurice-frank.com/" rel="author">
+          by <span>Maurice Frank</span>
+        </a>
       </header>
 
       <section className="drift-now" aria-label="Now playing">
@@ -384,9 +387,6 @@ export function DriftApp() {
         </details>
       </section>
 
-      <a className="mf-badge" href="https://maurice-frank.com/" rel="author">
-        by <span>Maurice Frank</span>
-      </a>
     </main>
   );
 }

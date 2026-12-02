@@ -171,18 +171,13 @@ button {
   color: #b8b8b8;
 }
 
-/* Creator badge, as on terrikus.com and dna.maurice-frank.com. */
-/* Shares the surface's bottom corner, so an open "How to play" overlays it instead of growing the rows. */
+/* Creator signature, signed into the header's bottom-right corner. */
 .mf-badge {
-  grid-area: 3 / 2;
-  align-self: end;
   justify-self: end;
-  padding: 4px 12px;
-  border-radius: var(--radius-button);
-  background: var(--dark-glass);
+  margin-top: -4px;
   font-size: 12px;
   letter-spacing: 0.02em;
-  color: var(--text);
+  color: var(--text-muted);
   text-decoration: none;
   opacity: 0.75;
   transition: opacity 0.2s ease;
@@ -195,6 +190,7 @@ button {
 .mf-badge span {
   font-family: var(--font-hand);
   font-size: 18px;
+  color: rgb(244 241 232 / 0.92);
 }
 
 .drift-now {
@@ -287,7 +283,7 @@ button {
 @media (max-width: 760px) {
   .drift {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "head" "now" "surface" "badge";
+    grid-template-areas: "head" "now" "surface";
     grid-template-rows: none;
   }
   .drift-grid {
@@ -302,9 +298,6 @@ button {
   }
   .drift-surface {
     max-height: none;
-  }
-  .mf-badge {
-    grid-area: badge;
   }
   .drift-help {
     max-width: none;
