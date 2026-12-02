@@ -6,3 +6,15 @@ run = "python3 tools/gallery/server.py"
 description = "Run the dev server with hot reload on localhost:5199"
 dir = "tools/drift"
 run = "pnpm install --silent && pnpm dev"
+
+[tasks."podcast:build"]
+description = "Rebuild the podcast feed from every episode file in the media mirror and upload it"
+run = "python3 tools/podcast/podcast.py build"
+
+[tasks."podcast:add"]
+description = "Promote an audio file to a podcast episode: transcribe, propose title and summary, edit, build"
+run = "python3 tools/podcast/podcast.py add"
+
+[tasks."podcast:rm"]
+description = "Remove a podcast episode locally and from the bucket, then rebuild"
+run = "python3 tools/podcast/podcast.py rm"
