@@ -171,28 +171,22 @@ a:hover {
   }
   .detail-back { display: none; }
   .detail > * { flex-shrink: 0; }
-  .summary,
-  .sources {
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-  .summary { max-height: min(9.5rem, 16vh); }
-  .sources { flex-shrink: 1; min-height: 4rem; max-height: min(11rem, 20vh); }
-  .detail > .detail-transcript {
-    flex: 1 1 0;
-    min-height: 8rem;
-    display: flex;
-    flex-direction: column;
-  }
-  .transcript-body {
+  /* Summary, sources and transcript scroll together under the fixed head, player and buttons. */
+  .detail > .detail-scroll {
     flex: 1 1 0;
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     padding-bottom: var(--space-lg);
   }
-  body:has(.playback-bar:not([hidden])) .transcript-body {
+  body:has(.playback-bar:not([hidden])) .detail-scroll {
     padding-bottom: 6rem;
+  }
+  .detail-scroll:focus-visible { outline-offset: -2px; }
+  /* Rides the transcript's top-right corner, then sticks in the scroller's once the transcript fills it. */
+  .detail-transcript > .transcript-copy {
+    position: sticky;
+    top: var(--space-xs);
   }
 }
 
@@ -577,19 +571,25 @@ a:hover {
 
 .detail-transcript {
   margin-top: var(--space-md);
+  padding-top: var(--space-sm);
   border-top: 1px solid var(--border-hairline);
 }
 
-/* The copy button sits in the transcript's top-right corner, shown on hover or focus (always on touch). */
+/* The copy button sits in the transcript's top-right corner, shown on hover or focus (always on touch);
+   it precedes the head and overlaps it (negative bottom margin) so it can stick in the wide layout. */
 .detail-transcript .transcript-head {
   display: flex;
   align-items: center;
   min-height: 2rem;
-  margin-top: var(--space-sm);
+  margin-top: 0;
+  padding-right: 2.5rem;
 }
 
 .transcript-copy {
-  margin-left: auto;
+  display: grid;
+  position: relative;
+  z-index: 1;
+  margin: 0 0 -2rem auto;
   opacity: 0;
   transition: opacity 0.15s ease, var(--transition-fast);
 }
@@ -602,11 +602,6 @@ a:hover {
 
 @media (hover: none) {
   .transcript-copy { opacity: 1; }
-}
-
-.summary:focus-visible,
-.sources:focus-visible {
-  outline-offset: 0;
 }
 
 .label-note {

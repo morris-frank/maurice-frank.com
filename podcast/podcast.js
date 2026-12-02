@@ -250,15 +250,16 @@ function detail(ep) {
       h('p', { class: 'detail-meta' }, day(ep.date), ep.duration ? ` · ${clock(ep.duration)}` : null),
       ep.notebook.title && ep.notebook.title !== ep.title ? h('p', { class: 'detail-notebook' }, ep.notebook.title) : null),
     h('div', { class: 'detail-controls' }, playable(ep) ? player(ep).el : null, actions(ep)),
-    // Summary and sources scroll on their own in the wide layout, so the source list always shows.
-    ep.summary.length ? h('div', { class: 'summary', tabindex: '0', role: 'region', 'aria-label': 'Summary' }, ep.summary.map((x) => h('p', {}, x))) : null,
-    ...(n ? [h('p', { class: 'label' }, 'Sources'), h('ol', { class: 'sources', tabindex: '0', 'aria-label': 'Sources' }, ep.sources.map((s) => h('li', {},
-      h('span', {}, s.citation, s.url ? h('a', { href: s.url }, s.url.includes('zotero.org') ? 'Zotero' : 'link') : null))))] : []),
-    h('section', { class: 'detail-transcript', 'aria-label': 'Transcript' },
-      h('p', { class: 'label transcript-head' }, 'Transcript',
-        ep.transcript ? h('span', { class: 'label-note' }, 'machine transcription, speakers A and B') : null,
-        ep.transcript?.md ? copyButton(ep, 'transcript-copy') : null),
-      h('div', { class: 'transcript-body' }, status, turns)),
+    // Summary, sources and transcript share one scroller in the wide layout; the copy button sticks in its corner.
+    h('div', { class: 'detail-scroll', tabindex: '0', role: 'region', 'aria-label': 'Summary, sources and transcript' },
+      ep.summary.length ? h('div', { class: 'summary' }, ep.summary.map((x) => h('p', {}, x))) : null,
+      ...(n ? [h('p', { class: 'label' }, 'Sources'), h('ol', { class: 'sources', 'aria-label': 'Sources' }, ep.sources.map((s) => h('li', {},
+        h('span', {}, s.citation, s.url ? h('a', { href: s.url }, s.url.includes('zotero.org') ? 'Zotero' : 'link') : null))))] : []),
+      h('section', { class: 'detail-transcript', 'aria-label': 'Transcript' },
+        ep.transcript?.md ? copyButton(ep, 'transcript-copy') : null,
+        h('p', { class: 'label transcript-head' }, 'Transcript',
+          ep.transcript ? h('span', { class: 'label-note' }, 'machine transcription, speakers A and B') : null),
+        h('div', { class: 'transcript-body' }, status, turns))),
   ];
   if (ep.transcript) {
     turnsOf(ep).then((t) => {
