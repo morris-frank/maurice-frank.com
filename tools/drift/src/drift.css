@@ -316,3 +316,189 @@ button {
     transition: none;
   }
 }
+
+/* Hardware skin: the HUD as a synth plug-in faceplate (dark anodised panels, screws, backlit pads, an LCD). */
+.drift {
+  --metal-hi: #4a4e55;
+  --metal: #2e3136;
+  --metal-lo: #1c1e22;
+  --silk: #9aa1aa;
+  --led: #ffb347;
+  --lcd: #9ff5d0;
+  --screw: radial-gradient(circle, #9a9ea5 0 1.5px, #55595f 2px 2.6px, #15171a 3px 3.6px, transparent 4px);
+}
+.drift-head,
+.drift-surface {
+  border: 1px solid #0a0b0c;
+  border-radius: 7px;
+  padding: 20px 22px;
+  background:
+    var(--screw) 0 0 / 22px 22px no-repeat,
+    var(--screw) 100% 0 / 22px 22px no-repeat,
+    var(--screw) 0 100% / 22px 22px no-repeat,
+    var(--screw) 100% 100% / 22px 22px no-repeat,
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.018) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, var(--metal-hi), var(--metal) 18%, var(--metal-lo));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    inset 0 -1px 0 rgb(0 0 0 / 0.6),
+    0 14px 34px rgb(0 0 0 / 0.65),
+    0 2px 4px rgb(0 0 0 / 0.5);
+}
+.drift-head h1 {
+  font-size: 30px;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: -0.02em;
+  background: linear-gradient(180deg, #f4f5f7, #9ba0a8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 -1px 0 rgb(0 0 0 / 0.8)) drop-shadow(0 1px 0 rgb(255 255 255 / 0.08));
+}
+.drift-head h1 span {
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 1;
+  margin-left: 6px;
+}
+.drift-head > p:not(.drift-small) {
+  color: var(--silk);
+  font-size: 13px;
+}
+.drift-btn {
+  position: relative;
+  padding: 7px 14px 7px 26px;
+  border: 1px solid #0b0c0e;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #555a62, #33363c 55%, #2a2d32);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 2px 0 #0b0c0e,
+    0 3px 6px rgb(0 0 0 / 0.5);
+  color: #e3e5e8;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 0.7);
+}
+.drift-btn::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: #3a2a18;
+  box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.8);
+}
+.drift-btn:hover {
+  background: linear-gradient(180deg, #5f646d, #3a3d44 55%, #2f3238);
+}
+.drift-btn:active,
+.drift-btn[aria-pressed="true"] {
+  transform: translateY(2px);
+  background: linear-gradient(180deg, #2a2d32, #33363c);
+  box-shadow:
+    inset 0 2px 4px rgb(0 0 0 / 0.6),
+    0 0 0 #0b0c0e;
+  color: #e3e5e8;
+  border-color: #0b0c0e;
+}
+.drift-btn[aria-pressed="true"]::before {
+  background: var(--led);
+  box-shadow: 0 0 6px 1px var(--led), inset 0 -1px 1px rgb(0 0 0 / 0.3);
+}
+
+/* The now-playing card is the LCD, set into a bezel. */
+.drift-now {
+  border: 8px solid #17191c;
+  outline: 1px solid #000;
+  border-radius: 9px;
+  padding: 14px 18px;
+  background:
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 30% 0%, #163a2f, #071510 70%);
+  box-shadow:
+    inset 0 0 24px rgb(0 0 0 / 0.85),
+    0 1px 0 rgb(255 255 255 / 0.1),
+    0 14px 34px rgb(0 0 0 / 0.65);
+  color: var(--lcd);
+  font-family: var(--font-mono);
+  text-shadow: 0 0 6px rgb(159 245 208 / 0.55);
+}
+.drift-scene {
+  font-size: 20px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.drift-scene span,
+.drift-sound,
+.drift-meta {
+  color: rgb(159 245 208 / 0.7);
+}
+.drift-sound {
+  font-size: 13px;
+}
+
+.drift-grid {
+  padding: 10px;
+  border-radius: 5px;
+  background: #121316;
+  box-shadow:
+    inset 0 2px 6px rgb(0 0 0 / 0.8),
+    0 1px 0 rgb(255 255 255 / 0.08);
+}
+.drift-cell {
+  border-radius: 5px;
+  background:
+    radial-gradient(ellipse at 50% 35%, rgb(255 255 255 / 0.22), transparent 70%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(0 0 0 / 0.25)),
+    var(--cell);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    inset 0 -2px 3px rgb(0 0 0 / 0.55),
+    0 0 0 1px #050506,
+    0 0 14px -3px var(--cell);
+}
+.drift-cell:active {
+  transform: translateY(1px);
+}
+.drift-cell.top,
+.drift-cell.side,
+.drift-cell.logo {
+  transform: scale(0.78);
+  background:
+    radial-gradient(circle at 50% 30%, rgb(255 255 255 / 0.3), transparent 55%),
+    radial-gradient(circle, var(--cell) 0 55%, #2a2c30 58% 100%);
+}
+.drift-cell.side[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px var(--led),
+    0 0 10px var(--led);
+}
+.drift-legend,
+.drift-help summary {
+  color: var(--silk);
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.drift-help {
+  color: #c9cdd3;
+  font-size: 12px;
+}
+.drift-help summary {
+  font-size: 10px;
+}
+.drift-legend {
+  padding: 0 10px;
+}
