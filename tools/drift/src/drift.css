@@ -69,7 +69,7 @@ button {
   grid-template-areas:
     "head surface"
     ". surface"
-    "now badge";
+    "now surface";
   gap: var(--spacing-md);
   padding: var(--spacing-md);
 }
@@ -172,8 +172,9 @@ button {
 }
 
 /* Creator badge, as on terrikus.com and dna.maurice-frank.com. */
+/* Shares the surface's bottom corner, so an open "How to play" overlays it instead of growing the rows. */
 .mf-badge {
-  grid-area: badge;
+  grid-area: 3 / 2;
   align-self: end;
   justify-self: end;
   padding: 4px 12px;
@@ -220,6 +221,7 @@ button {
 .drift-surface {
   grid-area: surface;
   align-self: start;
+  z-index: 1;
   display: grid;
   gap: 8px;
   max-height: calc(100dvh - 2 * var(--spacing-md));
@@ -300,6 +302,9 @@ button {
   }
   .drift-surface {
     max-height: none;
+  }
+  .mf-badge {
+    grid-area: badge;
   }
   .drift-help {
     max-width: none;
