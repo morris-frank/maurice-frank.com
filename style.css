@@ -483,6 +483,12 @@ body {
   line-height: 1.55;
 }
 
+/* The name, where the logo does not carry it. */
+.venture-desc strong {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
 /* Minimal CV Table */
 .cv-compact-section {
   margin-top: var(--space-xl);
@@ -525,9 +531,21 @@ body {
   text-decoration: none;
 }
 
-.cv-title-col a:hover,
-.cv-detail-col a:hover {
+.cv-title-col a:focus-visible,
+.cv-detail-col a:focus-visible {
   text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Each row is one link: the row's link stretches over it, the author toggle stays on top. */
+.cv-table tr {
+  position: relative;
+}
+
+.cv-table td > a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }
 
 .cv-detail-col {
@@ -552,15 +570,6 @@ body {
 }
 
 /* Publications: author line under the title, collapsed to first, self and last until clicked. */
-.pub-table .cv-title-col a {
-  text-decoration: none;
-}
-
-.pub-table .cv-title-col a:focus-visible {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 .pub-authors {
   display: block;
   margin-top: 2px;
@@ -569,6 +578,8 @@ body {
 }
 
 button.pub-authors {
+  position: relative;
+  z-index: 1;
   background: none;
   border: 0;
   padding: 0;
@@ -596,16 +607,16 @@ button.pub-authors .ellip {
 }
 
 /* Row hover: same fill as software rows, bled past the column by the end cells' shadows. */
-.pub-table tr:hover td {
+.cv-table tr:hover td {
   background-color: var(--bg-subtle);
 }
 
-.pub-table tr:hover td:first-child {
+.cv-table tr:hover td:first-child {
   border-radius: 10px 0 0 10px;
   box-shadow: calc(-1 * var(--space-sm)) 0 var(--bg-subtle);
 }
 
-.pub-table tr:hover td:last-child {
+.cv-table tr:hover td:last-child {
   border-radius: 0 10px 10px 0;
   box-shadow: var(--space-sm) 0 var(--bg-subtle);
 }
@@ -625,13 +636,13 @@ button.pub-authors .ellip {
     order: 1;
     flex-basis: 100%;
   }
-  .pub-table tr:hover {
+  .cv-table tr:hover {
     background-color: var(--bg-subtle);
     border-radius: 10px;
     margin: 0 calc(-1 * var(--space-sm));
     padding-inline: var(--space-sm);
   }
-  .pub-table tr:hover td {
+  .cv-table tr:hover td {
     background: none;
     box-shadow: none;
   }

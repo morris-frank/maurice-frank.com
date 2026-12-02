@@ -818,13 +818,22 @@
     };
   }
 
-  /** A row's token-class cells: the figure's own dots, lit up (bigger, darker) by the heat. An absent value is a hole in the grid. */
+  /**
+   * A row's token-class cells: the figure's own dots, lit up (bigger, darker) by the heat.
+   * The dots are inked at the darkest of the cell and its neighbours and masked down, so
+   * each edge meets the neighbour's ink halfway; the strip's ends fade out. An absent
+   * value is a hole in the grid.
+   */
   function heatCells(cells) {
-    return cells.map(([value, label, heat]) => {
+    const ink = (heat) => 0.1 + heat * 0.8;
+    return cells.map(([value, label, heat], index) => {
       if (value == null) return `<td class="r num heat-col void" title="${esc(label)}: not reported">${ABSENT}</td>`;
       const text = `<span>${tableTokens(value)}</span>`;
       if (heat === null) return `<td class="r num heat-col" title="${value.toLocaleString('en-US')}">${text}</td>`;
-      const style = `--hr:${(0.8 + heat * 2.4).toFixed(2)}px;--ha:${(0.1 + heat * 0.8).toFixed(3)}`;
+      const own = ink(heat);
+      const sides = [cells[index - 1]?.[2], cells[index + 1]?.[2]].map((other) => (other == null ? own * 0.25 : (own + ink(other)) / 2));
+      const top = Math.max(own, ...sides);
+      const style = `--hr:${(0.8 + heat * 1.6).toFixed(2)}px;--ha:${top.toFixed(3)};--mc:${(own / top).toFixed(3)};--ml:${(sides[0] / top).toFixed(3)};--mr:${(sides[1] / top).toFixed(3)}`;
       return `<td class="r num heat-col heat" style="${style}" title="${esc(label)}: ${value.toLocaleString('en-US')}">${text}</td>`;
     });
   }
@@ -853,12 +862,30 @@
       return `<span class="models" title="${esc(ids.join(', '))}">${esc(names.slice(0, 2).join(', '))}${names.length > 2 ? ` +${names.length - 2}` : ''}</span>`;
     };
     const heat = TOKEN_CLASSES.map((k) => heatOf(rows.map((row) => row[k.key]).filter((v) => v != null)));
+    // The row's models, largest first, each with its agent's mark and its share of the
+    // row's cost (of its tokens where cost is absent); the agents are on hover.
+    const mixLine = (row) => {
+      const byName = new Map();
+      for (const one of row.modelBreakdowns ?? []) {
+        const name = displayModel(one.modelName);
+        const prev = byName.get(name) ?? { vendor: vendorOf(one.agents?.[0] ?? one.provider), cost: 0, tokens: 0 };
+        prev.cost += one.cost ?? 0;
+        prev.tokens += one.inputTokens + one.outputTokens + one.cacheCreationTokens + one.cacheReadTokens;
+        byName.set(name, prev);
+      }
+      const key = [...byName.values()].some((m) => m.cost > 0) ? 'cost' : 'tokens';
+      const total = [...byName.values()].reduce((sum, m) => sum + m[key], 0);
+      if (total <= 0) return '';
+      const list = [...byName].sort((a, b) => b[1][key] - a[1][key]);
+      const share = (v) => (v / total < 0.01 ? '<1%' : v / total > 0.99 && v < total ? '>99%' : percent(v / total));
+      return list.slice(0, 3).map(([name, m]) => `<span class="model">${mark(m.vendor)}${esc(name)} <span class="share">${share(m[key])}</span></span>`).join('') + (list.length > 3 ? `<span class="share">+${list.length - 3}</span>` : '');
+    };
     const marks = (names) => `<span class="marks" title="${esc(names.map(canonicalName).join(', '))}">${[...new Set(names.map(vendorOf))].map((v) => mark(v)).join('')}</span>`;
     const body = [...rows].reverse().map((row, i) => {
       const sources = row.metadata.agents.length > 0 ? row.metadata.agents : row.metadata.providers;
       return `<tr data-period="${esc(row.period)}">
 <td class="date-col">${esc(row.period)}</td>
-<td class="title-col">${marks(sources)}${esc(sources.map(canonicalName).join(', '))}${models(row.modelsUsed)}</td>
+<td class="title-col" title="${esc(sources.map(canonicalName).join(', '))}">${mixLine(row) || `${marks(sources)}${esc(sources.map(canonicalName).join(', '))}${models(row.modelsUsed)}`}</td>
 ${withCost ? costCell(costOf(row), maxCost, 'API cost', row.metadata.costSource) : ''}${withPaid ? costCell(paidRows[rows.indexOf(row)], maxPaid, 'Paid') : ''}
 <td class="detail-col num" data-label="Tokens" title="${row.totalTokens.toLocaleString('en-US')} tokens">${tableTokens(row.totalTokens)}${mixBar(row)}</td>
 ${heatCells(TOKEN_CLASSES.map((k, c) => [row[k.key], k.label, row[k.key] == null ? null : heat[c](row[k.key])])).join('')}

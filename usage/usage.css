@@ -142,6 +142,9 @@ a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text
     border-right: 1px solid var(--border-hairline);
     padding: var(--space-2xl) var(--side-gutter) var(--space-lg) 0;
   }
+  /* The notes sit at the sidebar's foot. */
+  .site-sidebar { display: flex; flex-direction: column; align-items: flex-start; }
+  .sidebar-back + .sidebar-meta { margin-top: auto; }
   .sidebar-header { display: block; }
   .sidebar-portrait { width: 9rem; height: 9rem; margin-bottom: var(--space-md); }
   .site-title { font-size: 1.65rem; margin-bottom: var(--space-xs); }
@@ -261,6 +264,9 @@ tfoot td {
 /* The curve runs border to border and sits on the bottom border; zero lies just below
    the svg's edge, so it is clipped and a curve only shows where it is above zero. */
 .estimate svg { display: block; width: calc(100% + 28px); height: 64px; margin: auto -14px 0; overflow: hidden; }
+/* Without a sub-line the plot takes its room and whatever the row's height leaves. */
+.estimate .sub:empty { display: none; }
+.estimate .sub:empty + svg { flex: 1 0 auto; min-height: calc(64px + 1.2em + 8px); }
 
 /* "paid ≈" in the Total box opens the per-plan split over what follows. */
 .paid { display: inline-block; position: relative; }
@@ -351,6 +357,9 @@ tfoot td {
 .mix { display: flex; height: 4px; width: 64px; margin: 4px 0 0 auto; }
 .mix span { display: block; height: 100%; }
 
+.title-col .model { margin-right: 10px; }
+.title-col .model .mark { margin-right: 4px; }
+.share { color: var(--text-muted); font-weight: 400; font-size: 0.75rem; }
 .models { display: block; font-weight: 400; font-size: 0.75rem; color: var(--text-muted); }
 
 .badge {
@@ -390,11 +399,22 @@ tfoot td {
 .estimate { background: var(--dots), var(--bg-app); }
 
 /* The heat map: the matrix's dots, grown and inked by value; the count sits on a
-   label of the page colour. An absent value is a hole in the grid, never a faint 0. */
-td.heat { background: radial-gradient(circle, rgb(var(--heat-ink) / var(--ha)) var(--hr), transparent calc(var(--hr) + 0.5px)) fixed 0 0 / 8px 8px; }
-td.heat span { background: var(--bg-app); padding: 0 0.2em; border-radius: 3px; }
+   label of the page colour. An absent value is a hole in the grid, never a faint 0.
+   Across a row the ink eases toward the neighbour's at each shared edge and fades out at
+   the strip's two ends; between rows it switches hard. */
+td.heat { position: relative; }
+td.heat::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgb(var(--heat-ink) / var(--ha)) var(--hr), transparent calc(var(--hr) + 0.5px)) fixed 0 0 / 8px 8px;
+  -webkit-mask: linear-gradient(to right, rgb(0 0 0 / var(--ml)), rgb(0 0 0 / var(--mc)) 30%, rgb(0 0 0 / var(--mc)) 70%, rgb(0 0 0 / var(--mr)));
+  mask: linear-gradient(to right, rgb(0 0 0 / var(--ml)), rgb(0 0 0 / var(--mc)) 30%, rgb(0 0 0 / var(--mc)) 70%, rgb(0 0 0 / var(--mr)));
+}
+td.heat span { position: relative; background: var(--bg-app); padding: 0 0.2em; border-radius: 3px; }
 td.void { background: var(--bg-app); }
 th.heat-col, td.heat-col { white-space: nowrap; }
+.periods :is(th, td).heat-col { padding-left: 0.9rem; }
 
 /* Sources, notices and method */
 .provenance {
@@ -456,6 +476,7 @@ th.heat-col, td.heat-col { white-space: nowrap; }
   #report > * { flex: none; }
   .estimates { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   .estimate svg { height: 40px; }
+  .estimate .sub:empty + svg { min-height: calc(40px + 1.2em + 8px); }
   .block { margin-top: var(--space-xl); }
   #report > .usage { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
   .usage > * { flex: none; }
