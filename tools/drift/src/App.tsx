@@ -245,7 +245,7 @@ export function DriftApp() {
 
       <header className="drift-head">
         <h1>
-          Drift <span>endless downtempo</span>
+          Drift
         </h1>
         <p>
           An endless downtempo set that wanders through six scales of a valley, from the hillside down to a single cell. Inspired by Berlin slow house and

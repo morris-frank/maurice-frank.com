@@ -171,15 +171,16 @@ button {
   color: #b8b8b8;
 }
 
-/* Creator signature, signed into the header's bottom-right corner. */
+/* Creator signature, faint in the header's top-right corner, level with the title. */
 .mf-badge {
-  justify-self: end;
-  margin-top: -4px;
+  position: absolute;
+  top: calc(var(--spacing-md) + 4px);
+  right: calc(var(--spacing-md) + 4px);
   font-size: 12px;
   letter-spacing: 0.02em;
   color: var(--text-muted);
   text-decoration: none;
-  opacity: 0.75;
+  opacity: 0.45;
   transition: opacity 0.2s ease;
 }
 .mf-badge:hover {
