@@ -51,6 +51,10 @@
                  hidden>
                 <figure class="usage"
                         aria-label="Usage over time: estimates, per-period chart and table">
+                    <figcaption class="asof-date"
+                                id="asof"
+                                hidden>AI usage <span class="asof-k">as of</span> <span class="num"
+                              id="asof-day"></span></figcaption>
                     <div class="estimates"
                          id="estimates"
                          role="group"
@@ -61,10 +65,6 @@
                         <div class="block-head">
                             <h2 class="block-title"
                                 id="chart-h">Per day</h2>
-                            <p class="asof-date"
-                               id="asof"
-                               hidden><span class="asof-k">as of</span> <span class="num"
-                                      id="asof-day"></span></p>
                             <div class="tabs"
                                  id="tabs"
                                  role="group"
@@ -85,13 +85,12 @@
                                 id="more"
                                 type="button"
                                 hidden></button>
+                        <details class="provenance">
+                            <summary>Sources, notices and method</summary>
+                            <div id="provenance"></div>
+                        </details>
                     </section>
                 </figure>
-
-                <details class="provenance">
-                    <summary>Sources, notices and method</summary>
-                    <div id="provenance"></div>
-                </details>
             </div>
         </main>
     </div>

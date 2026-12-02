@@ -552,7 +552,7 @@
     }
 
     $('estimates').replaceChildren(...cards);
-    // The one large as-of date, beside the chart's title; its width is reserved in CSS.
+    // The one large as-of date, in the figure's caption; its width is reserved in CSS.
     const date = $('asof-day');
     $('asof').hidden = false;
     return { days, first: Math.max(...firsts), last, paint: (at) => { date.textContent = shortDate(days[at]); for (const p of painters) p(at); } };
@@ -666,10 +666,13 @@
     const legend = () => {
       // Each series' amount summed through the as-of day; the whole window at the end.
       const upTo = rows.filter((row) => asOf === undefined || row.period <= asOf).length;
-      const through = (values) => values.slice(0, upTo).reduce((sum, v) => sum + v, 0);
+      const through = (values, n = upTo) => values.slice(0, n).reduce((sum, v) => sum + v, 0);
+      // One row: the four largest over the whole window, so the set holds still while scrubbing.
+      const of = (s) => (view === 'cost' ? s.cost : s.tokens);
+      const top = series.map((s) => [s, through(of(s), Infinity)]).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([s]) => s);
       $('legend').innerHTML = view === 'mix'
         ? TOKEN_CLASSES.map((k) => `<li><svg class="swatch" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" style="fill:${k.colour}"/></svg><span>${esc(k.label)}</span></li>`).join('')
-        : series.map((s) => `<li>${mark(s.vendor, s.colour)}<span title="${esc(s.label)}">${esc(s.label)}</span><span class="amount">${view === 'cost' ? wholeUsd(through(s.cost)) : compactTokens(through(s.tokens))}</span></li>`).join('');
+        : top.map((s) => `<li>${mark(s.vendor, s.colour)}<span title="${esc(s.label)}">${esc(s.label)}</span><span class="amount">${(view === 'cost' ? wholeUsd : compactTokens)(through(of(s)))}</span></li>`).join('');
     };
     /** The scrub head on the as-of day's bar (the newest at the end); a day without usage sits between its neighbours. */
     const place = () => {
@@ -787,7 +790,7 @@
       parts.push(`<text x="${at.toFixed(1)}" y="${box.bottom + 16}" text-anchor="middle">${esc(row.period)}</text>`);
     });
     const label = `${view === 'mix' ? 'Token mix' : view === 'cost' ? 'Cost' : 'Tokens'} per ${weeks ? 'week' : 'period'}${view === 'mix' ? '' : ', stacked by series'}`;
-    // The plot area keeps the backdrop's full-strength dots; the rest of the figure is fainter.
+    // The plot area carries the dot matrix (as do the boxes and the heat map).
     const plot = `<div class="plot-dots" style="left:${box.left}px;top:${box.top}px;width:${box.right - box.left}px;height:${box.bottom - box.top}px"></div>`;
     return `${plot}<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${esc(label)}">${parts.join('')}</svg>`;
   }
