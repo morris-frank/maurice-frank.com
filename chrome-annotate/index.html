@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme"
+          content="light dark">
+    <title>Annotate · Maurice Frank</title>
+    <meta name="description"
+          content="A bookmarklet to click elements on any web page, attach notes and copy them as Markdown for an issue or an agent.">
+    <link rel="icon"
+          href="../favicon.jpg">
+    <link rel="stylesheet"
+          href="./annotate.css">
+    <script defer src="https://analytics.maurice-frank.com/script.js" data-website-id="da520d47-746b-405f-a4f7-6a01936b1219" data-domains="maurice-frank.com"></script>
+</head>
+
+<body>
+    <div class="site-wrapper">
+        <aside class="site-sidebar">
+            <header class="sidebar-header">
+                <a class="sidebar-portrait-link"
+                   href="../"
+                   tabindex="-1"
+                   aria-hidden="true"><img class="sidebar-portrait"
+                         src="../favicon.jpg"
+                         alt=""
+                         width="144"
+                         height="144"></a>
+                <p class="site-title"><a href="../">Maurice Frank</a></p>
+                <h1 class="site-subtitle">Annotate</h1>
+            </header>
+            <a class="sidebar-back"
+               href="../">← maurice-frank.com</a>
+            <p class="sidebar-meta">Point at it, say what's wrong.</p>
+            <p class="sidebar-meta"><a href="https://github.com/morris-frank/chrome-annotate">Source on GitHub</a></p>
+        </aside>
+
+        <main class="site-main">
+            <p class="lead">Click elements on any web page, attach a note to each, and copy all notes as
+                Markdown, with selector, element and URL, ready for an issue or an agent.</p>
+
+            <section class="block">
+                <h2 class="block-title">Install</h2>
+                <p>Show the bookmarks bar (<kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>B</kbd>), then drag this onto it:</p>
+                <p class="install">
+                    <a class="bookmarklet"
+                       id="bookmarklet"
+                       href="#"
+                       aria-disabled="true">Annotate</a>
+                    <span class="status"
+                          id="status"
+                          role="status">Loading the latest script…</span>
+                </p>
+                <p>If dragging doesn't work, <button class="more"
+                            id="copy"
+                            type="button"
+                            disabled>copy the bookmark URL</button>, right-click the bookmarks bar, choose
+                    <b>Add page…</b>, name it <code>Annotate</code> and paste the copied text as the URL.</p>
+                <p class="note">To update, do the same again and replace the old bookmark.</p>
+            </section>
+
+            <section class="block">
+                <h2 class="block-title">Use</h2>
+                <ol>
+                    <li>Click the <b>Annotate</b> bookmark. A toolbar appears bottom-right.</li>
+                    <li>Click an element, type a note, press <kbd>Enter</kbd>. <kbd>⇧</kbd> <kbd>Enter</kbd> for a
+                        new line, <kbd>Esc</kbd> to cancel.</li>
+                    <li><kbd>⌥</kbd> <kbd>A</kbd>, or the bookmark again, picks the next element.</li>
+                    <li><b>Copy</b> puts every note on the clipboard as Markdown. Notes are kept per site across
+                        reloads until you <b>Clear</b> them.</li>
+                </ol>
+            </section>
+
+            <section class="block">
+                <h2 class="block-title">Try it here</h2>
+                <div class="try">
+                    <button class="more"
+                            id="run"
+                            type="button"
+                            disabled>Start Annotate on this page</button>
+                    <p>Then click this sentence, or <button class="more"
+                                type="button">this button</button>, and leave a note.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // The script itself lives in morris-frank/chrome-annotate; its Pages build publishes the bookmark URL.
+        const SRC = 'https://morris-frank.github.io/chrome-annotate/bookmarklet.txt';
+        const $ = id => document.getElementById(id);
+        fetch(SRC).then(r => r.ok ? r.text() : Promise.reject(r.status)).then(text => {
+            const url = text.trim();
+            $('bookmarklet').href = url;
+            $('bookmarklet').removeAttribute('aria-disabled');
+            $('status').textContent = '';
+            $('copy').disabled = $('run').disabled = false;
+            $('copy').onclick = async e => {
+                await navigator.clipboard.writeText(url);
+                e.target.textContent = 'copied';
+            };
+            $('run').onclick = () => new Function(decodeURIComponent(url.slice('javascript:'.length)))();
+        }).catch(() => {
+            $('status').textContent = 'Could not load the script. Get it from GitHub instead.';
+            $('status').classList.add('error');
+        });
+    </script>
+</body>
+
+</html>
