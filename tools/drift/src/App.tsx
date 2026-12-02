@@ -241,9 +241,6 @@ export function DriftApp() {
       <div className="drift-stage" ref={stageRef} aria-hidden="true" />
 
       <header className="drift-head">
-        <a className="drift-home drift-small" href="/">
-          ← maurice-frank.com
-        </a>
         <h1>
           Drift <span>endless downtempo</span>
         </h1>
@@ -383,6 +380,10 @@ export function DriftApp() {
           </p>
         </details>
       </section>
+
+      <a className="mf-badge" href="https://maurice-frank.com/" rel="author">
+        by <span>Maurice Frank</span>
+      </a>
     </main>
   );
 }
