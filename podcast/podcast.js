@@ -89,7 +89,6 @@ function player(ep) {
   audio.addEventListener('play', () => {
     if (nowPlaying && nowPlaying !== audio) nowPlaying.pause();
     nowPlaying = audio;
-    bar.show(audio, ep);
     playing(true);
   });
   audio.addEventListener('waiting', () => pending(true));
@@ -444,70 +443,6 @@ function initSelection() {
   $('sel-cancel').addEventListener('click', () => selection.busy?.abort());
   selection.sync();
 }
-
-/* The root page's playback bar: what is playing (a link back to it), pause/resume, a scrubber, stop. */
-const bar = (() => {
-  const el = $('playback-bar');
-  const toggle = el.querySelector('[data-bar-toggle]'), seek = el.querySelector('[data-bar-seek]');
-  const track = el.querySelector('.audio-player'), title = el.querySelector('.playback-bar-title');
-  let audio = null, seeking = false, id = null;
-  const sync = () => {
-    const on = Boolean(audio && !audio.paused);
-    el.classList.toggle('is-playing', on);
-    track.classList.toggle('is-playing', on);
-    toggle.setAttribute('aria-label', on ? 'Pause' : 'Resume');
-  };
-  const progress = () => {
-    const d = audio?.duration;
-    if (seeking || !(d > 0)) return;
-    const r = Math.min(1, audio.currentTime / d);
-    track.style.setProperty('--audio-progress', `${r * 100}%`);
-    seek.value = String(Math.round(r * 1000));
-    seek.setAttribute('aria-valuetext', `${clock(audio.currentTime)} of ${clock(d)}`);
-  };
-  const tracked = new WeakSet();
-  seek.addEventListener('pointerdown', () => { seeking = true; });
-  seek.addEventListener('pointerup', () => { seeking = false; });
-  seek.addEventListener('input', () => {
-    const r = Number(seek.value) / 1000;
-    track.style.setProperty('--audio-progress', `${r * 100}%`);
-    if (audio?.duration > 0) audio.currentTime = r * audio.duration;
-  });
-  toggle.addEventListener('click', () => {
-    if (!audio) return;
-    if (audio.paused) audio.play().catch(() => {});
-    else audio.pause();
-  });
-  title.addEventListener('click', (ev) => {
-    if (ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
-    ev.preventDefault();
-    if (id) go(id);
-  });
-  el.querySelector('[data-bar-stop]').addEventListener('click', () => {
-    audio?.pause();
-    audio = null;
-    el.hidden = true;
-  });
-  return {
-    show(a, ep) {
-      audio = a;
-      id = ep.id;
-      title.textContent = ep.title;
-      title.href = hrefOf(ep.id);
-      title.setAttribute('aria-label', `Now playing: ${ep.title}. Open episode`);
-      el.querySelector('.playback-bar-meta').textContent = day(ep.date);
-      el.hidden = false;
-      if (!tracked.has(a)) {
-        tracked.add(a);
-        a.addEventListener('pause', () => { if (a === audio) sync(); });
-        a.addEventListener('play', () => { if (a === audio) sync(); });
-        a.addEventListener('timeupdate', () => { if (a === audio) progress(); });
-      }
-      sync();
-      progress();
-    },
-  };
-})();
 
 async function main() {
   const status = $('status');

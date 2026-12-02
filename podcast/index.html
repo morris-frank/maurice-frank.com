@@ -20,7 +20,6 @@
   <symbol id="i-copy" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="8.5" height="8.5" rx="1"/><path d="M2.5 10.5v-7a1 1 0 0 1 1-1h7"/></symbol>
   <symbol id="i-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></symbol>
   <symbol id="i-download" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8.5M4.5 7l3.5 3.5L11.5 7M2.5 13.5h11"/></symbol>
-  <symbol id="i-x" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
   <symbol id="i-file-pdf" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 1.5H4.5a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-9zM9.5 1.5v3h3M6 6.5h4"/><rect x="1.5" y="9" width="7.5" height="4" rx="1" fill="currentColor" stroke="none"/></symbol>
 </svg>
 <div class="site-wrapper">
@@ -54,20 +53,6 @@
   <div id="episodes"></div>
 </main>
 <section class="detail" id="detail" aria-label="Episode"></section>
-</div>
-<div class="playback-bar" id="playback-bar" hidden>
-  <button type="button" class="playback-bar-toggle" data-bar-toggle aria-label="Pause">
-    <svg class="audio-icon-play" aria-hidden="true"><use href="#i-play"/></svg>
-    <svg class="audio-icon-pause" aria-hidden="true"><use href="#i-pause"/></svg>
-  </button>
-  <span class="playback-bar-info">
-    <a class="playback-bar-title" href="#"></a>
-    <span class="playback-bar-meta"></span>
-  </span>
-  <button type="button" class="playback-bar-stop" data-bar-stop aria-label="Stop playback"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
-  <div class="audio-player">
-    <input type="range" class="audio-player-seek" data-bar-seek min="0" max="1000" value="0" step="1" aria-label="Seek">
-  </div>
 </div>
 <div id="audios" hidden></div>
 <script src="podcast.js"></script>

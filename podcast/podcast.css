@@ -179,9 +179,6 @@ a:hover {
     overscroll-behavior: contain;
     padding-bottom: var(--space-lg);
   }
-  body:has(.playback-bar:not([hidden])) .detail-scroll {
-    padding-bottom: 6rem;
-  }
   .detail-scroll:focus-visible { outline-offset: -2px; }
   /* Rides the transcript's top-right corner, then sticks in the scroller's once the transcript fills it. */
   .detail-transcript > .transcript-copy {
@@ -367,8 +364,7 @@ a:hover {
 }
 
 .ep:has(.ep-link[aria-current]) {
-  background-color: var(--bg-hover);
-  box-shadow: inset 0 0 0 1px var(--border-medium);
+  background-color: var(--bg-subtle);
 }
 
 .ep:has(.ep-link:focus-visible) {
@@ -518,10 +514,10 @@ a:hover {
 .detail-back:hover { text-decoration: underline; }
 
 .detail-title {
-  font-size: 1.35rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.2;
+  font-family: var(--font-hand);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
@@ -547,8 +543,12 @@ a:hover {
 
 .detail-controls {
   padding: var(--space-sm) 0 var(--space-md);
-  margin-bottom: var(--space-md);
   border-bottom: 1px solid var(--border-hairline);
+}
+
+/* The gap under the rule is inside the scroller, so content scrolls up to the rule. */
+.detail-scroll {
+  padding-top: var(--space-md);
 }
 
 .detail-actions {
@@ -664,8 +664,8 @@ a:hover {
   font-size: 0.75rem;
 }
 
-/* Transcript: voice A in full ink with a bold label; voice B set off by a hairline on its left and in
-   secondary ink, so the exchange reads down the left edge without colour. A label shows once per run. */
+/* Transcript: each turn a faint rounded box, voice A filled, voice B outlined in secondary ink.
+   A label shows once per run. */
 .turns {
   max-width: 40rem;
 }
@@ -674,13 +674,13 @@ a:hover {
   display: grid;
   grid-template-columns: 1rem minmax(0, 1fr);
   gap: 0 var(--space-sm);
-  margin-top: 0.85rem;
+  margin-top: 0.6rem;
   font-size: 0.92rem;
   line-height: 1.6;
 }
 
 .who {
-  padding-top: 0.3em;
+  padding-top: 0.75em;
   font-weight: 700;
   color: var(--text-primary);
 }
@@ -690,14 +690,21 @@ a:hover {
   color: var(--text-muted);
 }
 
+.turn p {
+  padding: 0.45rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+}
+
 .turn-b p {
-  padding-left: 0.75rem;
-  border-left: 1px solid var(--border-medium);
+  border-color: var(--border-hairline);
+  background: none;
   color: var(--text-secondary);
 }
 
 .turn-cont {
-  margin-top: 0.35rem;
+  margin-top: 0.3rem;
 }
 
 .turn-cont .who {
@@ -836,99 +843,4 @@ a:hover {
   .is-pending .audio-player-play {
     animation: none;
   }
-}
-
-/* The root page's playback bar (style.css): what is playing, at the bottom of the window. */
-body:has(.playback-bar:not([hidden])) {
-  padding-bottom: 5rem;
-}
-
-.playback-bar {
-  position: fixed;
-  left: 50%;
-  bottom: var(--space-md);
-  z-index: 40;
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  column-gap: var(--space-sm);
-  width: min(380px, calc(100vw - 2rem));
-  transform: translateX(-50%);
-  padding: 0.5rem 0.65rem;
-  border: 1px solid var(--border-medium);
-  border-radius: 10px;
-  background: var(--bg-surface);
-  box-shadow: 0 2px 8px oklch(0 0 0 / 0.08);
-}
-
-.playback-bar[hidden] {
-  display: none;
-}
-
-:where(.playback-bar button) {
-  appearance: none;
-  flex-shrink: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.playback-bar-toggle {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border: 1.5px solid var(--text-primary);
-  border-radius: 50%;
-  color: var(--text-primary);
-}
-
-.playback-bar-toggle svg,
-.playback-bar-stop svg {
-  width: 13px;
-  height: 13px;
-}
-
-.playback-bar-info {
-  display: grid;
-  min-width: 0;
-  line-height: 1.25;
-}
-
-.playback-bar-title {
-  overflow: hidden;
-  font-size: 0.875rem;
-  font-weight: 600;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: var(--text-primary);
-}
-
-.playback-bar-meta {
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.playback-bar .audio-player {
-  grid-column: 1 / -1;
-  margin-top: 0.15rem;
-  min-height: 0;
-}
-
-.playback-bar-stop {
-  display: grid;
-  place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  color: var(--text-muted);
-}
-
-.playback-bar-stop:hover {
-  color: var(--text-primary);
 }

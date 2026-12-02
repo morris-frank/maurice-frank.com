@@ -497,7 +497,9 @@ body {
 }
 
 .cv-table {
-  width: 100%;
+  /* Bled past the column so the end cells' padding lines the text up with it. */
+  width: calc(100% + 2 * var(--space-sm));
+  margin-inline: calc(-1 * var(--space-sm));
   border-collapse: collapse;
   font-size: 0.875rem;
 }
@@ -510,6 +512,14 @@ body {
 .cv-table td {
   padding: 0.6rem 0;
   vertical-align: baseline;
+}
+
+.cv-table td:first-child {
+  padding-left: var(--space-sm);
+}
+
+.cv-table td:last-child {
+  padding-right: var(--space-sm);
 }
 
 .cv-date-col {
@@ -559,9 +569,11 @@ body {
   .cv-table tr {
     display: flex;
     flex-direction: column;
-    padding: 0.5rem 0;
+    padding: 0.5rem var(--space-sm);
   }
-  .cv-table td {
+  .cv-table td,
+  .cv-table td:first-child,
+  .cv-table td:last-child {
     padding: 1px 0;
   }
   .cv-detail-col {
@@ -606,19 +618,17 @@ button.pub-authors .ellip {
   padding-left: var(--space-md);
 }
 
-/* Row hover: same fill as software rows, bled past the column by the end cells' shadows. */
+/* Row hover: same fill as software rows. */
 .cv-table tr:hover td {
   background-color: var(--bg-subtle);
 }
 
 .cv-table tr:hover td:first-child {
   border-radius: 10px 0 0 10px;
-  box-shadow: calc(-1 * var(--space-sm)) 0 var(--bg-subtle);
 }
 
 .cv-table tr:hover td:last-child {
   border-radius: 0 10px 10px 0;
-  box-shadow: var(--space-sm) 0 var(--bg-subtle);
 }
 
 /* Mobile: journal on the date line, right-aligned; title below. */
@@ -639,12 +649,9 @@ button.pub-authors .ellip {
   .cv-table tr:hover {
     background-color: var(--bg-subtle);
     border-radius: 10px;
-    margin: 0 calc(-1 * var(--space-sm));
-    padding-inline: var(--space-sm);
   }
   .cv-table tr:hover td {
     background: none;
-    box-shadow: none;
   }
 }
 
@@ -854,6 +861,7 @@ button.pub-authors .ellip {
 }
 
 .media-cards-grid .media-card {
+  position: relative;
   background-color: transparent;
   border-color: transparent;
   border-radius: 10px;
@@ -888,6 +896,13 @@ button.pub-authors .ellip {
 
 .media-card-link {
   margin-bottom: var(--space-sm);
+}
+
+/* Cards without a player are one link: the pill stretches over the card. */
+.media-cards-grid .media-card:not(:has(.audio-player)) .media-card-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }
 
 /* Horizontal media strips */
