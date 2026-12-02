@@ -242,13 +242,11 @@ tfoot td {
 .estimates {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 1px solid var(--border-hairline);
-  border-left: 1px solid var(--border-hairline);
+  gap: 8px;
 }
 
 .estimate {
-  border-right: 1px solid var(--border-hairline);
-  border-bottom: 1px solid var(--border-hairline);
+  border: 1px solid var(--border-hairline);
   padding: 12px 14px 0;
   display: flex;
   flex-direction: column;
@@ -259,8 +257,10 @@ tfoot td {
 .estimate .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 /* The headline number in the site's handwriting. */
 .estimate .value { font-family: var(--font-hand); font-size: 1.25rem; line-height: 1.6; }
-.estimate .sub { font-size: 0.75rem; color: var(--text-muted); min-height: 1.2em; }
-.estimate svg { display: block; width: 100%; height: 64px; margin-top: 8px; }
+.estimate .sub { font-size: 0.75rem; color: var(--text-muted); min-height: 1.2em; margin-bottom: 8px; }
+/* The curve runs border to border and sits on the bottom border; zero lies just below
+   the svg's edge, so it is clipped and a curve only shows where it is above zero. */
+.estimate svg { display: block; width: calc(100% + 28px); height: 64px; margin: auto -14px 0; overflow: hidden; }
 
 /* "paid ≈" in the Total box opens the per-plan split over what follows. */
 .paid { display: inline-block; position: relative; }

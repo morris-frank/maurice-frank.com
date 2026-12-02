@@ -299,6 +299,10 @@
   const HALF_LIFE_DAYS = 7;
   const BAND_FLOOR = 3;
   const LINE_CLEARANCE = 0.8;
+  // Sparkline zero, below the svg's bottom edge (y = 100) by more than half the stroke, so
+  // a zero run is clipped away; 8 is the top.
+  const SPARK_ZERO = 104;
+  const sparkY = (value, top) => SPARK_ZERO - (value / (top || 1)) * (SPARK_ZERO - 8);
 
   /** The daily series up to the last complete day, or null with under a week of it. */
   function estimateModel(report) {
@@ -344,26 +348,24 @@
     const n = cum.length;
     const total = cum[n - 1] || 1;
     const x = (k) => ((k + 1) / n) * 1000;
-    const y = (value) => 100 - (value / total) * 92;
-    const points = ['0,100'];
-    for (let k = 0; k <= at && k < n; k += 1) points.push(`${x(k).toFixed(2)},${y(cum[k] ?? 0).toFixed(2)}`);
+    const points = [`0,${SPARK_ZERO}`];
+    for (let k = 0; k <= at && k < n; k += 1) points.push(`${x(k).toFixed(2)},${sparkY(cum[k] ?? 0, total).toFixed(2)}`);
     return { line: `M${points.join('L')}`, value: at < 0 ? 0 : (cum[at] ?? 0) };
   }
 
   function levelPath(series, first, top, at) {
     const n = series.length;
-    const x = (k) => ((k + 1) / n) * 1000;
-    const y = (value) => 100 - (value / (top || 1)) * 92;
+    const x = (k) => (k / Math.max(n - 1, 1)) * 1000;
     if (at < first) return { line: '', value: series[first] ?? 0 };
     const points = [];
-    for (let k = first; k <= at && k < n; k += 1) points.push(`${x(k).toFixed(2)},${y(series[k] ?? 0).toFixed(2)}`);
+    for (let k = first; k <= at && k < n; k += 1) points.push(`${x(k).toFixed(2)},${sparkY(series[k] ?? 0, top).toFixed(2)}`);
     return { line: `M${points.join('L')}`, value: series[at] ?? 0 };
   }
 
   function bandPath(lower, upper, first, at) {
     if (at < first) return '';
     const n = upper.length;
-    const x = (k) => ((k + 1) / n) * 1000;
+    const x = (k) => (k / Math.max(n - 1, 1)) * 1000;
     const ks = [];
     for (let k = first; k <= at && k < n; k += 1) ks.push(k);
     const point = (series, k) => `${x(k).toFixed(2)},${(100 - (series[k] ?? 0) * 100).toFixed(2)}`;
@@ -512,7 +514,7 @@
       const top = Math.max(...series.slice(first)) * 1.04;
       const order = [...byVendor.keys()].sort((a, b) => (vendorCost.get(b) ?? 0) - (vendorCost.get(a) ?? 0) || a.localeCompare(b));
       const heights = order.map((vendor) => days.map((_, d) => decay(byVendor.get(vendor), d)));
-      const stackTop = days.map((_, d) => Math.max(0, (series[d] * 0.92) / (top || 1) - LINE_CLEARANCE / 100));
+      const stackTop = days.map((_, d) => Math.max(0, (100 - sparkY(series[d], top) - LINE_CLEARANCE) / 100));
       for (const [d] of days.entries()) {
         const height = stackTop[d] * 100;
         const total = heights.reduce((sum, one) => sum + one[d], 0) || 1;
@@ -544,7 +546,7 @@
         const l = card('Plan leverage', `Cumulative API-rate cost over cumulative actually paid, ${meta.range.since} to ${days[last]}. Modelled from the stated plans; not a bill.`);
         firsts.push(lfirst);
         painters.push((at) => {
-          const path = levelPath(lev, lfirst, ltop, at);
+          const path = levelPath(lev, 0, ltop, at);
           l.svg.innerHTML = line(path.line, 'var(--text-primary)');
           l.value.textContent = `${path.value.toFixed(1)}×`;
         });
