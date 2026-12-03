@@ -407,8 +407,8 @@ tfoot td {
 /* The dot matrix sits only in the boxes and the plot area. */
 .estimate { background: var(--dots), var(--bg-app); }
 
-/* Cost and tokens: each figure over a treemap of its parts (paid against API rates; the four token classes), named on hover. */
-.periods .tm-col { width: 10rem; text-align: right; }
+/* Cost and tokens: each figure over a treemap of its parts (paid by series, in the chart's colours; the four token classes), named on hover. */
+.periods .tm-col { width: 7rem; text-align: right; }
 .periods .tm-col:last-child { width: 12rem; }
 .periods .tm-col + .tm-col { padding-left: 10px; }
 .tm { position: relative; display: flex; align-items: center; justify-content: center; height: 1.7rem; }
