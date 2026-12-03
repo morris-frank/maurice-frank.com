@@ -786,11 +786,12 @@ button.pub-authors .ellip {
   font-family: var(--font-mono);
   font-size: 0.68rem;
   line-height: 1.4;
-  border: 1px solid var(--border-hairline);
-  background: var(--bg-subtle);
-  padding: 1px 5px;
-  border-radius: 3px;
-  color: var(--text-secondary);
+  border: 1px solid transparent;
+  background: var(--btn-bg);
+  padding: 1px 7px;
+  border-radius: 999px;
+  color: var(--btn-text);
+  font-weight: 500;
   text-decoration: none;
   transition: var(--transition-fast);
 }
@@ -802,8 +803,13 @@ button.pub-authors .ellip {
 
 .gh-pill:hover,
 .gh-pill:focus-visible {
-  border-color: var(--text-primary);
-  color: var(--text-primary);
+  background: var(--btn-bg-hover);
+  color: var(--btn-text-hover);
+}
+
+.gh-pill:active {
+  background: var(--btn-bg-active);
+  color: var(--btn-text-active);
 }
 
 .software-summary {

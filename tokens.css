@@ -33,6 +33,14 @@
   --space-2xl: 3.5rem;
   --space-3xl: 5rem;
 
+  /* Buttons (Linear-like): no visible border, a filled step that brightens on hover and press. */
+  --btn-bg: var(--bg-subtle);
+  --btn-bg-hover: var(--bg-hover);
+  --btn-bg-active: oklch(0.945 0.004 248);
+  --btn-text: var(--text-secondary);
+  --btn-text-hover: var(--text-primary);
+  --btn-text-active: var(--text-primary);
+
   --transition-fast: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -55,5 +63,12 @@
     --border-strong: oklch(0.961 0 0);
 
     --shadow-card: 0 2px 12px oklch(0 0 0 / 0.45);
+
+    --btn-bg: var(--bg-subtle);
+    --btn-bg-hover: var(--bg-hover);
+    --btn-bg-active: oklch(0.325 0 0);
+    --btn-text: var(--text-muted);
+    --btn-text-hover: oklch(0.915 0 0);
+    --btn-text-active: oklch(1 0 0);
   }
 }
