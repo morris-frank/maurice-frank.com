@@ -472,7 +472,7 @@
       // instead of jumping; the numbers update at once. Reduced motion snaps.
       c.svg.innerHTML = ticks.map((_, i) => `<rect x="${(((i + 0.5) / BARS) * 1000 - 8.3).toFixed(1)}" width="16.6" y="100" height="0" style="fill:var(--text-primary)"/>`).join('');
       const rects = [...c.svg.children];
-      const TAU = 0.06;
+      const TAU = 0.12;
       const still = matchMedia('(prefers-reduced-motion: reduce)');
       let shown = null;
       let target = [];
