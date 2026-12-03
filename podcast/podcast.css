@@ -347,7 +347,7 @@ a:hover {
   min-height: 2rem;
   padding: 4px 12px;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--btn-radius);
   background: var(--btn-bg);
   color: var(--btn-text);
   font: inherit;
@@ -486,7 +486,7 @@ a:hover {
   height: 2rem;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--btn-radius);
   background: var(--btn-bg);
   color: var(--btn-text);
   font: inherit;

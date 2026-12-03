@@ -33,7 +33,9 @@
   --space-2xl: 3.5rem;
   --space-3xl: 5rem;
 
-  /* Buttons (Linear-like): no visible border, a filled step that brightens on hover and press. */
+  /* Buttons (Linear-like): no visible border, a filled step that brightens on hover and press;
+     fairly rounded, not pills. */
+  --btn-radius: 6px;
   --btn-bg: var(--bg-subtle);
   --btn-bg-hover: var(--bg-hover);
   --btn-bg-active: oklch(0.945 0.004 248);
@@ -72,3 +74,6 @@
     --btn-text-active: oklch(1 0 0);
   }
 }
+
+/* Squircle corners wherever there is a radius (Chromium only; elsewhere it stays round). */
+*, *::before, *::after { corner-shape: squircle; }

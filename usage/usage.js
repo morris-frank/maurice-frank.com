@@ -845,27 +845,21 @@
   /** Token classes, cache read first: it is usually the bulk. */
   const tokenParts = (row) => [...TOKEN_CLASSES].reverse().map((k) => ({ value: row[k.key] ?? 0, label: k.label, style: `fill:${k.colour}` }));
 
-  function renderTable(report, rows, series) {
+  function renderTable(report, rows) {
     const { meta, totals } = report;
     const withCost = meta.costIncluded;
     const paidRows = withCost ? rows.map((row) => paidOf([row], 1, meta.billing)?.usd ?? null) : [];
     const withPaid = paidRows.length > 0 && paidRows.every((one) => one !== null);
     const paidTotal = withPaid ? paidOf(rows, daysBetween(meta.range.since, meta.range.until) + 1, meta.billing) : null;
-    // Cost cells: the figure over its split by series, in the chart's colours (its legend is the key).
-    const costCell = (cost, parts, label, source = '') => (cost === null
-      ? `<td class="tm-col num" data-label="${label}">${ABSENT}</td>`
-      : `<td class="tm-col num" data-label="${label}"${source && ` title="Cost: ${esc(source)}"`}>${treemap(parts, wholeUsd(cost))}</td>`);
-    const byS = (value) => series.map((s) => ({ value: value(s), label: s.label, style: paint(s.colour) }));
-    const apiParts = (i) => byS((s) => s.cost[i]);
-    // Paid: a subscription's share of the days, metered or unplanned series at API rates.
-    const plans = meta.billing ?? {};
-    const paidParts = (cost, days) => [
-      ...byS((s) => (plans[s.key]?.kind === 'subscription' ? 0 : cost(s))),
-      ...Object.entries(plans).filter(([, plan]) => plan.kind === 'subscription').map(([id, plan]) => {
-        const s = series.find((one) => one.key === id);
-        return { value: ((plan.monthlyUsd * 12) / 365) * days, label: s?.label ?? canonicalName(id), style: paint(s?.colour ?? vendorColour(vendorOf(id))) };
-      }),
-    ];
+    // Cost: what was paid (real) and what it would have cost at API rates (virtual), one
+    // treemap of the two, both figures printed over it; API cost alone without plans.
+    const costCell = (api, paid, source = '') => {
+      if (api === null) return `<td class="tm-col num" data-label="Cost">${ABSENT}</td>`;
+      const parts = [{ value: api, label: `API rates ${wholeUsd(api)}`, style: 'fill:var(--tc-3)' }];
+      if (paid != null) parts.unshift({ value: paid, label: `paid ${wholeUsd(paid)}`, style: 'fill:var(--tc-1)' });
+      const text = paid != null ? `${wholeUsd(paid)} / ${wholeUsd(api)}` : wholeUsd(api);
+      return `<td class="tm-col num" data-label="${paid != null ? 'Paid / API cost' : 'API cost'}"${source && ` title="Cost: ${esc(source)}"`}>${treemap(parts, text)}</td>`;
+    };
     const models = (ids) => {
       const byName = new Map();
       for (const id of ids) byName.set(displayModel(id), [...(byName.get(displayModel(id)) ?? []), id]);
@@ -897,14 +891,14 @@
       return `<tr data-period="${esc(row.period)}">
 <td class="date-col">${esc(row.period)}</td>
 <td class="title-col" title="${esc(sources.map(canonicalName).join(', '))}">${mixLine(row) || `${marks(sources)}${esc(sources.map(canonicalName).join(', '))}${models(row.modelsUsed)}`}</td>
-${withCost ? costCell(costOf(row), apiParts(rows.indexOf(row)), 'API cost', row.metadata.costSource) : ''}${withPaid ? costCell(paidRows[rows.indexOf(row)], paidParts((s) => s.cost[rows.indexOf(row)], 1), 'Paid') : ''}
+${withCost ? costCell(costOf(row), withPaid ? paidRows[rows.indexOf(row)] : null, row.metadata.costSource) : ''}
 <td class="tm-col num" data-label="Tokens" title="${row.totalTokens.toLocaleString('en-US')} tokens">${treemap(tokenParts(row), tableTokens(row.totalTokens))}</td>
 </tr>`;
     }).join('');
     $('periods').setAttribute('aria-label', `${periodNoun(report, true)}, newest first`);
-    $('periods').innerHTML = `<thead><tr><th>${periodNoun(report, false)}</th><th>Sources and models</th>${withCost ? '<th class="tm-col">API cost</th>' : ''}${withPaid ? '<th class="tm-col">Paid</th>' : ''}<th class="tm-col">Tokens <span class="tm-key">${[...TOKEN_CLASSES].reverse().map((k) => `<span><i style="background:${k.colour}"></i>${esc(k.label)}</span>`).join('')}</span></th></tr></thead>
+    $('periods').innerHTML = `<thead><tr><th>${periodNoun(report, false)}</th><th>Sources and models</th>${withCost ? `<th class="tm-col">${withPaid ? 'Paid / API cost' : 'API cost'}</th>` : ''}<th class="tm-col">Tokens</th></tr></thead>
 <tbody>${body}</tbody>
-<tfoot><tr><td>Total</td><td></td>${withCost ? costCell(totals.totalCost ?? null, byS((s) => s.costTotal), 'API cost', totals.costSource) : ''}${withPaid ? costCell(paidTotal.usd, paidParts((s) => s.costTotal, daysBetween(meta.range.since, meta.range.until) + 1), 'Paid') : ''}<td class="tm-col num" data-label="Tokens">${treemap(tokenParts(totals), tableTokens(totals.totalTokens))}</td></tr></tfoot>`;
+<tfoot><tr><td>Total</td><td></td>${withCost ? costCell(totals.totalCost ?? null, withPaid ? paidTotal.usd : null, totals.costSource) : ''}<td class="tm-col num" data-label="Tokens">${treemap(tokenParts(totals), tableTokens(totals.totalTokens))}</td></tr></tfoot>`;
     // The table follows the as-of day: it is the top row; at the end every row shows,
     // today's partial one included. Past SHOWN rows, the rest wait behind "Show all".
     const trs = [...$('periods').tBodies[0].rows];
@@ -1011,7 +1005,7 @@ ${withCost ? costCell(costOf(row), apiParts(rows.indexOf(row)), 'API cost', row.
 
     $('report').hidden = false;
     const markChart = setupChart(report, rows, series, noun);
-    const followTable = renderTable(report, rows, series);
+    const followTable = renderTable(report, rows);
     renderProvenance(report, rows, series, noun, url);
     const model = estimateModel(report);
     if (!model) { $('estimates').hidden = true; return; }
