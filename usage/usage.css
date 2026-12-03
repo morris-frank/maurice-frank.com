@@ -362,7 +362,6 @@ tfoot td {
 .marks { display: inline-flex; gap: 4px; margin-right: 6px; vertical-align: -1px; }
 .swatch { width: 10px; height: 10px; flex: none; align-self: center; }
 
-.bar { display: block; height: 2px; margin: 4px 0 0 auto; background: var(--text-primary); }
 
 .title-col .model { margin-right: 10px; }
 .title-col .model .mark { margin-right: 4px; }
@@ -408,8 +407,10 @@ tfoot td {
 /* The dot matrix sits only in the boxes and the plot area. */
 .estimate { background: var(--dots), var(--bg-app); }
 
-/* Tokens: the total over a treemap of its four classes; the key sits once, in the header. */
-.periods .tm-col { width: 12rem; text-align: right; }
+/* Cost, paid and tokens: each figure over a treemap of its parts. Costs split by series (the chart legend is their key); tokens by class, keyed once in the header. */
+.periods .tm-col { width: 7rem; text-align: right; }
+.periods .tm-col:last-child { width: 12rem; }
+.periods .tm-col + .tm-col { padding-left: 10px; }
 .tm { position: relative; display: flex; align-items: center; justify-content: center; height: 1.7rem; }
 .tm svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tm rect { stroke: var(--bg-app); stroke-width: 1px; vector-effect: non-scaling-stroke; }
@@ -453,7 +454,6 @@ tfoot td {
   .periods td.r, .periods td.detail-col.num, .sources td.r { flex: 1 1 0; text-align: left; }
   .sources td:first-child { flex: 1 1 100%; }
   td[data-label]::before { content: attr(data-label); display: block; font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
-  .bar { margin-left: 0; }
   .periods .tm-col { flex: 1 1 100%; }
   tfoot tr { border-top: 1px solid var(--border-medium); }
   tfoot td { border-top: 0; }

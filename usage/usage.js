@@ -819,42 +819,53 @@
   const SHOWN = 31;
 
   /**
-   * A period's token composition as a small treemap: cache read, cache write, output,
-   * input, each slicing the remaining box along its longer side, so even a sliver of
-   * input stays visible beside a large cache read. The total is printed over it.
+   * A figure's composition as a small treemap, the figure printed over it. Parts
+   * ({ value, label, style }) keep their order, each slicing the remaining box along its
+   * longer side, so a sliver beside a large part stays visible.
    */
-  function treemap(row, total) {
-    const sum = TOKEN_CLASSES.reduce((acc, k) => acc + (row[k.key] ?? 0), 0);
-    const label = `<span class="tm-label">${tableTokens(total)}</span>`;
+  function treemap(parts, text) {
+    const label = `<span class="tm-label">${text}</span>`;
+    const shown = parts.filter((part) => part.value > 0);
+    let left = shown.reduce((acc, part) => acc + part.value, 0);
+    const sum = left;
     if (sum <= 0) return `<span class="tm">${label}</span>`;
     let box = { x: 0, y: 0, w: 100, h: 100 };
-    let left = sum;
-    const rects = [];
-    for (const k of [...TOKEN_CLASSES].reverse()) {
-      const v = row[k.key] ?? 0;
-      if (v <= 0) continue;
-      const f = v / left;
-      left -= v;
+    const rects = shown.map((part) => {
+      const f = part.value / left;
+      left -= part.value;
       // A wide box (the cell is ~4:1) is cut into columns; a tall rest into rows.
-      const r = box.w * 4 >= box.h ? { ...box, w: box.w * f } : { ...box, h: box.h * f };
-      if (box.w * 4 >= box.h) box = { ...box, x: box.x + r.w, w: box.w - r.w };
-      else box = { ...box, y: box.y + r.h, h: box.h - r.h };
-      rects.push(`<rect x="${r.x.toFixed(2)}" y="${r.y.toFixed(2)}" width="${r.w.toFixed(2)}" height="${r.h.toFixed(2)}" style="fill:${k.colour}"><title>${esc(`${k.label} ${percent(v / sum)}`)}</title></rect>`);
-    }
-    return `<span class="tm"><svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="${esc(TOKEN_CLASSES.map((k) => `${k.label} ${percent((row[k.key] ?? 0) / sum)}`).join(', '))}">${rects.join('')}</svg>${label}</span>`;
+      const wide = box.w * 4 >= box.h;
+      const r = wide ? { ...box, w: box.w * f } : { ...box, h: box.h * f };
+      box = wide ? { ...box, x: box.x + r.w, w: box.w - r.w } : { ...box, y: box.y + r.h, h: box.h - r.h };
+      return `<rect x="${r.x.toFixed(2)}" y="${r.y.toFixed(2)}" width="${r.w.toFixed(2)}" height="${r.h.toFixed(2)}" style="${part.style}"><title>${esc(`${part.label} ${percent(part.value / sum)}`)}</title></rect>`;
+    });
+    return `<span class="tm"><svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="${esc(shown.map((part) => `${part.label} ${percent(part.value / sum)}`).join(', '))}">${rects.join('')}</svg>${label}</span>`;
   }
 
-  function renderTable(report, rows) {
+  /** Token classes, cache read first: it is usually the bulk. */
+  const tokenParts = (row) => [...TOKEN_CLASSES].reverse().map((k) => ({ value: row[k.key] ?? 0, label: k.label, style: `fill:${k.colour}` }));
+
+  function renderTable(report, rows, series) {
     const { meta, totals } = report;
     const withCost = meta.costIncluded;
-    const maxCost = Math.max(0, ...rows.map((row) => costOf(row) ?? 0));
     const paidRows = withCost ? rows.map((row) => paidOf([row], 1, meta.billing)?.usd ?? null) : [];
     const withPaid = paidRows.length > 0 && paidRows.every((one) => one !== null);
-    const maxPaid = Math.max(0, ...paidRows.filter((v) => v !== null));
     const paidTotal = withPaid ? paidOf(rows, daysBetween(meta.range.since, meta.range.until) + 1, meta.billing) : null;
-    const costCell = (cost, max, label, source = '') => (cost === null
-      ? `<td class="r num" data-label="${label}">${ABSENT}</td>`
-      : `<td class="r num" data-label="${label}"${source && ` title="Cost: ${esc(source)}"`}>${wholeUsd(cost)}<span class="bar" style="width:${(max > 0 ? Math.max(cost / max, 0) * 100 : 0).toFixed(1)}%"></span></td>`);
+    // Cost cells: the figure over its split by series, in the chart's colours (its legend is the key).
+    const costCell = (cost, parts, label, source = '') => (cost === null
+      ? `<td class="tm-col num" data-label="${label}">${ABSENT}</td>`
+      : `<td class="tm-col num" data-label="${label}"${source && ` title="Cost: ${esc(source)}"`}>${treemap(parts, wholeUsd(cost))}</td>`);
+    const byS = (value) => series.map((s) => ({ value: value(s), label: s.label, style: paint(s.colour) }));
+    const apiParts = (i) => byS((s) => s.cost[i]);
+    // Paid: a subscription's share of the days, metered or unplanned series at API rates.
+    const plans = meta.billing ?? {};
+    const paidParts = (cost, days) => [
+      ...byS((s) => (plans[s.key]?.kind === 'subscription' ? 0 : cost(s))),
+      ...Object.entries(plans).filter(([, plan]) => plan.kind === 'subscription').map(([id, plan]) => {
+        const s = series.find((one) => one.key === id);
+        return { value: ((plan.monthlyUsd * 12) / 365) * days, label: s?.label ?? canonicalName(id), style: paint(s?.colour ?? vendorColour(vendorOf(id))) };
+      }),
+    ];
     const models = (ids) => {
       const byName = new Map();
       for (const id of ids) byName.set(displayModel(id), [...(byName.get(displayModel(id)) ?? []), id]);
@@ -886,14 +897,14 @@
       return `<tr data-period="${esc(row.period)}">
 <td class="date-col">${esc(row.period)}</td>
 <td class="title-col" title="${esc(sources.map(canonicalName).join(', '))}">${mixLine(row) || `${marks(sources)}${esc(sources.map(canonicalName).join(', '))}${models(row.modelsUsed)}`}</td>
-${withCost ? costCell(costOf(row), maxCost, 'API cost', row.metadata.costSource) : ''}${withPaid ? costCell(paidRows[rows.indexOf(row)], maxPaid, 'Paid') : ''}
-<td class="tm-col num" data-label="Tokens" title="${row.totalTokens.toLocaleString('en-US')} tokens">${treemap(row, row.totalTokens)}</td>
+${withCost ? costCell(costOf(row), apiParts(rows.indexOf(row)), 'API cost', row.metadata.costSource) : ''}${withPaid ? costCell(paidRows[rows.indexOf(row)], paidParts((s) => s.cost[rows.indexOf(row)], 1), 'Paid') : ''}
+<td class="tm-col num" data-label="Tokens" title="${row.totalTokens.toLocaleString('en-US')} tokens">${treemap(tokenParts(row), tableTokens(row.totalTokens))}</td>
 </tr>`;
     }).join('');
     $('periods').setAttribute('aria-label', `${periodNoun(report, true)}, newest first`);
-    $('periods').innerHTML = `<thead><tr><th>${periodNoun(report, false)}</th><th>Sources and models</th>${withCost ? '<th class="r">API cost</th>' : ''}${withPaid ? '<th class="r">Paid</th>' : ''}<th class="tm-col">Tokens <span class="tm-key">${[...TOKEN_CLASSES].reverse().map((k) => `<span><i style="background:${k.colour}"></i>${esc(k.label)}</span>`).join('')}</span></th></tr></thead>
+    $('periods').innerHTML = `<thead><tr><th>${periodNoun(report, false)}</th><th>Sources and models</th>${withCost ? '<th class="tm-col">API cost</th>' : ''}${withPaid ? '<th class="tm-col">Paid</th>' : ''}<th class="tm-col">Tokens <span class="tm-key">${[...TOKEN_CLASSES].reverse().map((k) => `<span><i style="background:${k.colour}"></i>${esc(k.label)}</span>`).join('')}</span></th></tr></thead>
 <tbody>${body}</tbody>
-<tfoot><tr><td>Total</td><td></td>${withCost ? `<td class="r num" data-label="API cost" title="Cost: ${esc(totals.costSource)}">${totals.totalCost == null ? ABSENT : wholeUsd(totals.totalCost)}</td>` : ''}${withPaid ? `<td class="r num" data-label="Paid">${wholeUsd(paidTotal.usd)}</td>` : ''}<td class="tm-col num" data-label="Tokens">${treemap(totals, totals.totalTokens)}</td></tr></tfoot>`;
+<tfoot><tr><td>Total</td><td></td>${withCost ? costCell(totals.totalCost ?? null, byS((s) => s.costTotal), 'API cost', totals.costSource) : ''}${withPaid ? costCell(paidTotal.usd, paidParts((s) => s.costTotal, daysBetween(meta.range.since, meta.range.until) + 1), 'Paid') : ''}<td class="tm-col num" data-label="Tokens">${treemap(tokenParts(totals), tableTokens(totals.totalTokens))}</td></tr></tfoot>`;
     // The table follows the as-of day: it is the top row; at the end every row shows,
     // today's partial one included. Past SHOWN rows, the rest wait behind "Show all".
     const trs = [...$('periods').tBodies[0].rows];
@@ -1000,7 +1011,7 @@ ${withCost ? costCell(costOf(row), maxCost, 'API cost', row.metadata.costSource)
 
     $('report').hidden = false;
     const markChart = setupChart(report, rows, series, noun);
-    const followTable = renderTable(report, rows);
+    const followTable = renderTable(report, rows, series);
     renderProvenance(report, rows, series, noun, url);
     const model = estimateModel(report);
     if (!model) { $('estimates').hidden = true; return; }
