@@ -809,7 +809,7 @@
       parts.push(`<text x="${at.toFixed(1)}" y="${box.bottom + 16}" text-anchor="middle">${esc(row.period)}</text>`);
     });
     const label = `${view === 'mix' ? 'Token mix' : view === 'cost' ? 'Cost' : 'Tokens'} per ${weeks ? 'week' : 'period'}${view === 'mix' ? '' : ', stacked by series'}`;
-    // The plot area carries the dot matrix (as do the boxes and the heat map).
+    // The plot area carries the dot matrix (as do the boxes).
     const plot = `<div class="plot-dots" style="left:${box.left}px;top:${box.top}px;width:${box.right - box.left}px;height:${box.bottom - box.top}px"></div>`;
     return `${plot}<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${esc(label)}">${parts.join('')}</svg>`;
   }
@@ -819,36 +819,29 @@
   const SHOWN = 31;
 
   /**
-   * A token column's heat, 0…1 (aiusage page.ts heatOf): half its percentile, so one
-   * huge day does not wash the rest out, half its share of the column's maximum.
-   * Under ten periods there is no distribution, so nothing is shaded.
+   * A period's token composition as a small treemap: cache read, cache write, output,
+   * input, each slicing the remaining box along its longer side, so even a sliver of
+   * input stays visible beside a large cache read. The total is printed over it.
    */
-  function heatOf(values) {
-    if (values.length < 10) return () => null;
-    const sorted = [...values].sort((a, b) => a - b);
-    const top = sorted.length - 1;
-    const max = sorted[top] ?? 0;
-    return (value) => {
-      const below = sorted.findIndex((one) => one >= value);
-      const last = sorted.findLastIndex((one) => one <= value);
-      return ((below + last) / 2 / top + (max > 0 ? value / max : 0)) / 2;
-    };
-  }
-
-  /**
-   * A row's token-class cells: the figure's own dots, lit up (bigger, darker) by the heat.
-   * The dots are inked at the darkest of the cell and its neighbours and masked down, so
-   * each edge meets the neighbour's ink halfway; the strip's ends fade out. An absent
-   * value is a hole in the grid.
-   */
-  function heatCells(cells) {
-    return cells.map(([value, label, heat]) => {
-      if (value == null) return `<td class="r num heat-col void" title="${esc(label)}: not reported">${ABSENT}</td>`;
-      const text = `<span>${tableTokens(value)}</span>`;
-      if (heat === null) return `<td class="r num heat-col" title="${value.toLocaleString('en-US')}">${text}</td>`;
-      const style = `--hs:${(8 - heat * 5.5).toFixed(2)}px`;
-      return `<td class="r num heat-col heat" style="${style}" title="${esc(label)}: ${value.toLocaleString('en-US')}">${text}</td>`;
-    });
+  function treemap(row, total) {
+    const sum = TOKEN_CLASSES.reduce((acc, k) => acc + (row[k.key] ?? 0), 0);
+    const label = `<span class="tm-label">${tableTokens(total)}</span>`;
+    if (sum <= 0) return `<span class="tm">${label}</span>`;
+    let box = { x: 0, y: 0, w: 100, h: 100 };
+    let left = sum;
+    const rects = [];
+    for (const k of [...TOKEN_CLASSES].reverse()) {
+      const v = row[k.key] ?? 0;
+      if (v <= 0) continue;
+      const f = v / left;
+      left -= v;
+      // A wide box (the cell is ~4:1) is cut into columns; a tall rest into rows.
+      const r = box.w * 4 >= box.h ? { ...box, w: box.w * f } : { ...box, h: box.h * f };
+      if (box.w * 4 >= box.h) box = { ...box, x: box.x + r.w, w: box.w - r.w };
+      else box = { ...box, y: box.y + r.h, h: box.h - r.h };
+      rects.push(`<rect x="${r.x.toFixed(2)}" y="${r.y.toFixed(2)}" width="${r.w.toFixed(2)}" height="${r.h.toFixed(2)}" style="fill:${k.colour}"><title>${esc(`${k.label} ${percent(v / sum)}`)}</title></rect>`);
+    }
+    return `<span class="tm"><svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="${esc(TOKEN_CLASSES.map((k) => `${k.label} ${percent((row[k.key] ?? 0) / sum)}`).join(', '))}">${rects.join('')}</svg>${label}</span>`;
   }
 
   function renderTable(report, rows) {
@@ -862,11 +855,6 @@
     const costCell = (cost, max, label, source = '') => (cost === null
       ? `<td class="r num" data-label="${label}">${ABSENT}</td>`
       : `<td class="r num" data-label="${label}"${source && ` title="Cost: ${esc(source)}"`}>${wholeUsd(cost)}<span class="bar" style="width:${(max > 0 ? Math.max(cost / max, 0) * 100 : 0).toFixed(1)}%"></span></td>`);
-    const mixBar = (row) => {
-      const total = TOKEN_CLASSES.reduce((sum, k) => sum + row[k.key], 0);
-      if (total <= 0) return '';
-      return `<span class="mix" role="img" aria-label="${esc(TOKEN_CLASSES.map((k) => `${k.label} ${percent(row[k.key] / total)}`).join(', '))}">${TOKEN_CLASSES.map((k) => (row[k.key] > 0 ? `<span style="width:${((row[k.key] / total) * 100).toFixed(1)}%;background:${k.colour}"></span>` : '')).join('')}</span>`;
-    };
     const models = (ids) => {
       const byName = new Map();
       for (const id of ids) byName.set(displayModel(id), [...(byName.get(displayModel(id)) ?? []), id]);
@@ -874,7 +862,6 @@
       if (names.length === 0) return '';
       return `<span class="models" title="${esc(ids.join(', '))}">${esc(names.slice(0, 2).join(', '))}${names.length > 2 ? ` +${names.length - 2}` : ''}</span>`;
     };
-    const heat = TOKEN_CLASSES.map((k) => heatOf(rows.map((row) => row[k.key]).filter((v) => v != null)));
     // The row's models, largest first, each with its agent's mark and its share of the
     // row's cost (of its tokens where cost is absent); the agents are on hover.
     const mixLine = (row) => {
@@ -900,14 +887,13 @@
 <td class="date-col">${esc(row.period)}</td>
 <td class="title-col" title="${esc(sources.map(canonicalName).join(', '))}">${mixLine(row) || `${marks(sources)}${esc(sources.map(canonicalName).join(', '))}${models(row.modelsUsed)}`}</td>
 ${withCost ? costCell(costOf(row), maxCost, 'API cost', row.metadata.costSource) : ''}${withPaid ? costCell(paidRows[rows.indexOf(row)], maxPaid, 'Paid') : ''}
-<td class="detail-col num" data-label="Tokens" title="${row.totalTokens.toLocaleString('en-US')} tokens">${tableTokens(row.totalTokens)}${mixBar(row)}</td>
-${heatCells(TOKEN_CLASSES.map((k, c) => [row[k.key], k.label, row[k.key] == null ? null : heat[c](row[k.key])])).join('')}
+<td class="tm-col num" data-label="Tokens" title="${row.totalTokens.toLocaleString('en-US')} tokens">${treemap(row, row.totalTokens)}</td>
 </tr>`;
     }).join('');
     $('periods').setAttribute('aria-label', `${periodNoun(report, true)}, newest first`);
-    $('periods').innerHTML = `<thead><tr><th>${periodNoun(report, false)}</th><th>Sources and models</th>${withCost ? '<th class="r">API cost</th>' : ''}${withPaid ? '<th class="r">Paid</th>' : ''}<th class="r">Tokens</th>${['Input', 'Output', 'Cache W', 'Cache R'].map((label) => `<th class="r heat-col">${label}</th>`).join('')}</tr></thead>
+    $('periods').innerHTML = `<thead><tr><th>${periodNoun(report, false)}</th><th>Sources and models</th>${withCost ? '<th class="r">API cost</th>' : ''}${withPaid ? '<th class="r">Paid</th>' : ''}<th class="tm-col">Tokens <span class="tm-key">${[...TOKEN_CLASSES].reverse().map((k) => `<span><i style="background:${k.colour}"></i>${esc(k.label)}</span>`).join('')}</span></th></tr></thead>
 <tbody>${body}</tbody>
-<tfoot><tr><td>Total</td><td></td>${withCost ? `<td class="r num" data-label="API cost" title="Cost: ${esc(totals.costSource)}">${totals.totalCost == null ? ABSENT : wholeUsd(totals.totalCost)}</td>` : ''}${withPaid ? `<td class="r num" data-label="Paid">${wholeUsd(paidTotal.usd)}</td>` : ''}<td class="detail-col num" data-label="Tokens">${tableTokens(totals.totalTokens)}</td>${TOKEN_CLASSES.map((k) => `<td class="r num heat-col">${tableTokens(totals[k.key])}</td>`).join('')}</tr></tfoot>`;
+<tfoot><tr><td>Total</td><td></td>${withCost ? `<td class="r num" data-label="API cost" title="Cost: ${esc(totals.costSource)}">${totals.totalCost == null ? ABSENT : wholeUsd(totals.totalCost)}</td>` : ''}${withPaid ? `<td class="r num" data-label="Paid">${wholeUsd(paidTotal.usd)}</td>` : ''}<td class="tm-col num" data-label="Tokens">${treemap(totals, totals.totalTokens)}</td></tr></tfoot>`;
     // The table follows the as-of day: it is the top row; at the end every row shows,
     // today's partial one included. Past SHOWN rows, the rest wait behind "Show all".
     const trs = [...$('periods').tBodies[0].rows];

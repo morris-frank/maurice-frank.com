@@ -6,13 +6,13 @@
 /* Token classes (input → cache read): a monochrome ramp, dark to light on paper. */
 :root { --tc-0: #262626; --tc-1: #5C5C5C; --tc-2: #939393; --tc-3: #CFCFCF; }
 
-/* The dot matrix (boxes, plot area, heat map) and the heat map's ink (r g b). Every layer
+/* The dot matrix (boxes, plot area). Every layer
    that draws dots uses the same 8px tile fixed to the viewport, so they share one pitch and phase. */
-:root { --dot: #0000000f; --heat-ink: 17 17 17; --scrub-col: #1111111f; }
+:root { --dot: #0000000f; --scrub-col: #1111111f; }
 :root { --dots: radial-gradient(circle, var(--dot) 0.8px, transparent 0.9px) fixed 0 0 / 8px 8px; }
 
 @media (prefers-color-scheme: dark) {
-  :root { --tc-0: #EDEDED; --tc-1: #B5B5B5; --tc-2: #7A7A7A; --tc-3: #474747; --dot: #ffffff1a; --heat-ink: 237 237 237; --scrub-col: #ededed29; }
+  :root { --tc-0: #EDEDED; --tc-1: #B5B5B5; --tc-2: #7A7A7A; --tc-3: #474747; --dot: #ffffff1a; --scrub-col: #ededed29; }
 }
 
 *, *::before, *::after {
@@ -361,8 +361,6 @@ tfoot td {
 .swatch { width: 10px; height: 10px; flex: none; align-self: center; }
 
 .bar { display: block; height: 2px; margin: 4px 0 0 auto; background: var(--text-primary); }
-.mix { display: flex; height: 4px; width: 64px; margin: 4px 0 0 auto; }
-.mix span { display: block; height: 100%; }
 
 .title-col .model { margin-right: 10px; }
 .title-col .model .mark { margin-right: 4px; }
@@ -402,22 +400,18 @@ tfoot td {
 .scrub { touch-action: pan-y; cursor: ew-resize; overscroll-behavior-x: contain; }
 .scrub:focus-visible { outline-offset: 4px; }
 
-/* The dot matrix sits only in the boxes, the plot area and the heat map. */
+/* The dot matrix sits only in the boxes and the plot area. */
 .estimate { background: var(--dots), var(--bg-app); }
 
-/* The heat map: dots of one size and ink, packed tighter by value (--hs, the pitch); the
-   count sits on a label of the page colour. An absent value is a hole in the grid, never a faint 0. */
-td.heat { position: relative; }
-td.heat::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle, rgb(var(--heat-ink) / 0.55) 0.9px, transparent 1.3px) fixed 0 0 / var(--hs) var(--hs);
-}
-td.heat span { position: relative; background: var(--bg-app); padding: 0 0.2em; border-radius: 3px; }
-td.void { background: var(--bg-app); }
-th.heat-col, td.heat-col { white-space: nowrap; }
-.periods :is(th, td).heat-col { padding-left: 0.9rem; }
+/* Tokens: the total over a treemap of its four classes; the key sits once, in the header. */
+.periods .tm-col { width: 12rem; text-align: right; }
+.tm { position: relative; display: flex; align-items: center; justify-content: center; height: 1.7rem; }
+.tm svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tm rect { stroke: var(--bg-app); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.tm-label { position: relative; background: var(--bg-app); padding: 0 0.3em; border-radius: 3px; font-size: 0.8rem; }
+.tm-key { display: grid; grid-template-columns: auto auto; justify-content: end; gap: 0 10px; margin-top: 2px; white-space: nowrap; font-weight: 400; text-transform: none; letter-spacing: 0; }
+.tm-key span { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.tm-key i { width: 8px; height: 8px; }
 
 /* Sources, notices and method */
 .provenance {
@@ -437,10 +431,7 @@ th.heat-col, td.heat-col { white-space: nowrap; }
 .facts dt { color: var(--text-muted); }
 .facts dd { margin: 0; overflow-wrap: anywhere; }
 
-/* The token-class columns fold away on narrow screens; the mix bar under Tokens carries their shares. */
-@media (max-width: 700px) { .heat-col { display: none; } }
-
-/* Beside the heat columns, one line per row, so scrubbing never jumps: names shorten
+/* One line per row, so scrubbing never jumps: names shorten
    with an ellipsis (the full list on hover). */
 @media (min-width: 701px) {
   .periods .title-col { width: 34%; max-width: 0; }
@@ -457,7 +448,8 @@ th.heat-col, td.heat-col { white-space: nowrap; }
   .periods td.r, .periods td.detail-col.num, .sources td.r { flex: 1 1 0; text-align: left; }
   .sources td:first-child { flex: 1 1 100%; }
   td[data-label]::before { content: attr(data-label); display: block; font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
-  .bar, .mix { margin-left: 0; }
+  .bar { margin-left: 0; }
+  .periods .tm-col { flex: 1 1 100%; }
   tfoot tr { border-top: 1px solid var(--border-medium); }
   tfoot td { border-top: 0; }
   .estimates { grid-template-columns: minmax(0, 1fr); }
