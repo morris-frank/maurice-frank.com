@@ -383,12 +383,13 @@
     const hasPaid = meta.costIncluded && paidOf(report.daily, 1, meta.billing) !== null;
     const cards = [];
     const card = (label, title) => {
-      const el = document.createElement('div');
-      el.className = 'estimate';
-      el.title = title;
-      el.innerHTML = `<div class="label">${esc(label)}</div><div class="row"><span class="value num"></span></div><div class="sub"></div><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg>`;
-      cards.push(el);
-      return { value: el.querySelector('.value'), sub: el.querySelector('.sub'), svg: el.querySelector('svg') };
+      // Each box with a footnote line under it (empty for most), so the boxes stay level.
+      const cell = document.createElement('div');
+      cell.className = 'estimate-cell';
+      cell.innerHTML = `<div class="estimate"><div class="label">${esc(label)}</div><div class="row"><span class="value num"></span></div><div class="sub"></div><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg></div><div class="foot"></div>`;
+      cell.firstChild.title = title;
+      cards.push(cell);
+      return { value: cell.querySelector('.value'), sub: cell.querySelector('.sub'), svg: cell.querySelector('svg'), foot: cell.querySelector('.foot') };
     };
     const line = (d, ink) => `<path d="${d}" fill="none" style="stroke:${ink}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
     const painters = [];
@@ -415,16 +416,13 @@
         if (!usd) return;
         if (!paidCum) { c.sub.textContent = `${compactTokens(tokenCum[at] ?? 0)} tokens`; return; }
         paidButton.textContent = `paid ≈ ${compactValue('usd', paidCum[at] ?? 0)}`;
-        tokenText.textContent = ` · ${compactTokens(tokenCum[at] ?? 0)} tokens`;
       });
       // "paid ≈" opens the per-plan split: on mouse hover, or pinned by a click, tap or Enter.
       let paidButton;
-      let tokenText;
       if (usd && paidCum) {
-        c.sub.innerHTML = `<div class="paid"><button type="button" class="paid-toggle" aria-expanded="false" aria-controls="plan-pop"></button><div class="plan-pop" id="plan-pop">${plansTable(report.daily, meta.billing, daysBetween(meta.range.since, meta.range.until) + 1)}</div></div><span></span>`;
-        const paid = c.sub.querySelector('.paid');
+        c.foot.innerHTML = `<div class="paid"><button type="button" class="paid-toggle" aria-expanded="false" aria-controls="plan-pop"></button><div class="plan-pop" id="plan-pop">${plansTable(report.daily, meta.billing, daysBetween(meta.range.since, meta.range.until) + 1)}</div></div>`;
+        const paid = c.foot.querySelector('.paid');
         paidButton = paid.querySelector('button');
-        tokenText = c.sub.lastChild;
         let pinned = false;
         let near = false;
         const sync = () => { paid.classList.toggle('is-open', pinned || near); paidButton.setAttribute('aria-expanded', String(pinned || near)); };
@@ -497,7 +495,7 @@
         if (!shown || still.matches) { cancelAnimationFrame(raf); shown = target.slice(); then = 0; step(0); }
         else if (!raf) raf = requestAnimationFrame(step);
         c.value.textContent = `≈ ${compactValue(model.unit, mean[at])}`;
-        c.sub.textContent = model.unit === 'usd' ? `${year} projected ≈ ${compactValue('usd', yearMean[at])}` : '';
+        c.foot.textContent = model.unit === 'usd' ? `${year} ≈ ${compactValue('usd', yearMean[at])}` : '';
       });
     }
 
@@ -711,8 +709,6 @@
       // Under ~4 px per day (phones) the daily bars are unreadable: sum them into calendar weeks.
       const weeks = cadenceOf(report) === 'Daily' && (width - 46) / rows.length < 4;
       const [shown, shownSeries] = weeks ? byWeek(rows, series) : [rows, series];
-      const cadence = weeks ? 'Weekly' : cadenceOf(report);
-      $('chart-h').textContent = view === 'mix' ? `${cadence} token mix` : `${cadence} ${view} by ${noun}`;
       figure.innerHTML = chartSvg(shown, shownSeries, view, width, weeks);
       shownRows = shown;
       place();
@@ -767,7 +763,7 @@
     // The scrub head: a column under the bars, a caret above the plot and one on the axis.
     const mid = (slot / 2).toFixed(2);
     parts.push(`<g class="asof" data-left="${box.left}" data-slot="${slot}"><rect x="0" y="${box.top}" width="${Math.max(slot, 2).toFixed(2)}" height="${box.bottom - box.top}"/><path class="head" d="M${mid} ${box.top - 1}l-4 -6h8zM${mid} ${box.bottom + 1}l-4 6h8z"/></g>`);
-    parts.push('<g class="grid">');
+    parts.push(`<rect class="frame" x="${box.left}" y="${box.top}" width="${box.right - box.left}" height="${box.bottom - box.top}"/>`, '<g class="grid">');
     for (let v = 0; v <= max + step / 2; v += step) {
       const at = y(v).toFixed(1);
       parts.push(`<line x1="${box.left}" y1="${at}" x2="${box.right}" y2="${at}"/><text x="${box.left - 8}" y="${(Number(at) + 3.5).toFixed(1)}" text-anchor="end">${esc(format(v))}</text>`);
@@ -846,15 +842,11 @@
    * value is a hole in the grid.
    */
   function heatCells(cells) {
-    const ink = (heat) => 0.1 + heat * 0.8;
-    return cells.map(([value, label, heat], index) => {
+    return cells.map(([value, label, heat]) => {
       if (value == null) return `<td class="r num heat-col void" title="${esc(label)}: not reported">${ABSENT}</td>`;
       const text = `<span>${tableTokens(value)}</span>`;
       if (heat === null) return `<td class="r num heat-col" title="${value.toLocaleString('en-US')}">${text}</td>`;
-      const own = ink(heat);
-      const sides = [cells[index - 1]?.[2], cells[index + 1]?.[2]].map((other) => (other == null ? own * 0.25 : (own + ink(other)) / 2));
-      const top = Math.max(own, ...sides);
-      const style = `--hr:${(0.8 + heat * 1.6).toFixed(2)}px;--ha:${top.toFixed(3)};--mc:${(own / top).toFixed(3)};--ml:${(sides[0] / top).toFixed(3)};--mr:${(sides[1] / top).toFixed(3)}`;
+      const style = `--hs:${(8 - heat * 5.5).toFixed(2)}px`;
       return `<td class="r num heat-col heat" style="${style}" title="${esc(label)}: ${value.toLocaleString('en-US')}">${text}</td>`;
     });
   }

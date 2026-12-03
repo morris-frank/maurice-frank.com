@@ -250,11 +250,16 @@ tfoot td {
 
 .estimate {
   border: 1px solid var(--border-hairline);
-  padding: 12px 14px 0;
+  padding: 6px 14px 0;
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
+
+/* A box and its footnote, flush with the box's left border. */
+.estimate-cell { display: flex; flex-direction: column; min-width: 0; }
+.estimate-cell .foot { font-size: 0.75rem; color: var(--text-muted); min-height: 1.5em; padding-top: 3px; }
 
 .estimate .label { font-size: 0.75rem; color: var(--text-muted); }
 .estimate .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
@@ -286,7 +291,7 @@ tfoot td {
   position: absolute;
   z-index: 10;
   top: 100%;
-  left: -15px;
+  left: -1px;
   width: max-content;
   max-width: min(26rem, calc(100vw - 32px));
   padding: 8px 14px 10px;
@@ -327,26 +332,28 @@ tfoot td {
 .chart { margin: 0; position: relative; }
 .plot-dots { position: absolute; background: var(--dots), var(--bg-app); }
 .chart svg { position: relative; display: block; width: 100%; height: auto; overflow: visible; }
+/* A hairline frame like the boxes'; grid and frame snap to the same pixel rows. */
+.chart .frame { fill: none; stroke: var(--border-hairline); }
+.chart :is(.frame, .grid line, .axis) { shape-rendering: crispEdges; }
 .chart .grid line { stroke: var(--border-hairline); }
 .chart .axis { stroke: var(--border-medium); }
 .chart .asof rect { fill: var(--scrub-col); }
 .chart .asof .head { fill: var(--text-primary); }
 .chart text { fill: var(--text-muted); font-size: 10.5px; font-family: var(--font-sans); }
 
-/* The four largest series, left-aligned under the chart (mirroring the tabs above it): name,
-   amount below it, the amount column at least 8ch so scrubbing changes digits, not layout. */
+/* The four largest series in one row, right-aligned under the chart: mark, name, amount. */
 .legend {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 28px;
+  justify-content: flex-end;
+  gap: 4px 20px;
   margin-top: var(--space-md);
   font-size: 0.8rem;
 }
 
-.legend li { display: grid; grid-template-columns: 12px minmax(8ch, auto); align-items: baseline; column-gap: 6px; }
-.legend li > span:first-of-type { white-space: nowrap; }
-.legend .amount { grid-column: 2; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.legend li { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.legend .amount { color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* Vendor marks and the small in-cell graphics. */
 .mark { width: 12px; height: 12px; flex: none; align-self: center; vertical-align: -1px; }
@@ -398,18 +405,14 @@ tfoot td {
 /* The dot matrix sits only in the boxes, the plot area and the heat map. */
 .estimate { background: var(--dots), var(--bg-app); }
 
-/* The heat map: the matrix's dots, grown and inked by value; the count sits on a
-   label of the page colour. An absent value is a hole in the grid, never a faint 0.
-   Across a row the ink eases toward the neighbour's at each shared edge and fades out at
-   the strip's two ends; between rows it switches hard. */
+/* The heat map: dots of one size and ink, packed tighter by value (--hs, the pitch); the
+   count sits on a label of the page colour. An absent value is a hole in the grid, never a faint 0. */
 td.heat { position: relative; }
 td.heat::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle, rgb(var(--heat-ink) / var(--ha)) var(--hr), transparent calc(var(--hr) + 0.5px)) fixed 0 0 / 8px 8px;
-  -webkit-mask: linear-gradient(to right, rgb(0 0 0 / var(--ml)), rgb(0 0 0 / var(--mc)) 30%, rgb(0 0 0 / var(--mc)) 70%, rgb(0 0 0 / var(--mr)));
-  mask: linear-gradient(to right, rgb(0 0 0 / var(--ml)), rgb(0 0 0 / var(--mc)) 30%, rgb(0 0 0 / var(--mc)) 70%, rgb(0 0 0 / var(--mr)));
+  background: radial-gradient(circle, rgb(var(--heat-ink) / 0.55) 0.9px, transparent 1.3px) fixed 0 0 / var(--hs) var(--hs);
 }
 td.heat span { position: relative; background: var(--bg-app); padding: 0 0.2em; border-radius: 3px; }
 td.void { background: var(--bg-app); }
