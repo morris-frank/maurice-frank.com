@@ -468,13 +468,34 @@
       const f = frames[last];
       const c = card(model.unit === 'usd' ? 'Daily spend' : 'Daily tokens', `Posterior daily rate ≈ ${compactValue(model.unit, f.mean)} ± ${compactValue(model.unit, 1.96 * f.sd)}; ${f.nEff.toFixed(1)} effective days; flat ${WINDOW_DAYS}-day mean ${compactValue(model.unit, f.flat)}. Days weighted by age (half-life ${HALF_LIFE_DAYS} days). ${year} projected: the year's days in the window plus every other day at that rate. Modelled, not billed.`);
       firsts.push(first);
+      // Bars ease toward each new day's bell (time constant TAU), so the shape glides
+      // instead of jumping; the numbers update at once. Reduced motion snaps.
+      c.svg.innerHTML = ticks.map((_, i) => `<rect x="${(((i + 0.5) / BARS) * 1000 - 8.3).toFixed(1)}" width="16.6" y="100" height="0" style="fill:var(--text-primary)"/>`).join('');
+      const rects = [...c.svg.children];
+      const TAU = 0.06;
+      const still = matchMedia('(prefers-reduced-motion: reduce)');
+      let shown = null;
+      let target = [];
+      let raf = 0;
+      let then = 0;
+      const step = (now) => {
+        const k = 1 - Math.exp(-Math.min(0.05, then ? (now - then) / 1000 : 1 / 60) / TAU);
+        then = now;
+        let moving = false;
+        shown = shown.map((h, i) => {
+          const n = h + (target[i] - h) * k;
+          if (Math.abs(target[i] - n) > 0.05) { moving = true; return n; }
+          return target[i];
+        });
+        rects.forEach((r, i) => { r.setAttribute('height', shown[i].toFixed(2)); r.setAttribute('y', (100 - shown[i]).toFixed(2)); });
+        raf = moving ? requestAnimationFrame(step) : (then = 0);
+      };
       painters.push((time) => {
         const at = Math.max(first, time);
         const s = Math.max(sd[at], floor);
-        c.svg.innerHTML = ticks.map((tick, i) => {
-          const g = Math.exp(-0.5 * ((tick - mean[at]) / s) ** 2) * 100;
-          return `<rect x="${(((i + 0.5) / BARS) * 1000 - 8.3).toFixed(1)}" width="16.6" y="${(100 - g).toFixed(1)}" height="${g.toFixed(1)}" style="fill:var(--text-primary)"/>`;
-        }).join('');
+        target = ticks.map((tick) => Math.exp(-0.5 * ((tick - mean[at]) / s) ** 2) * 100);
+        if (!shown || still.matches) { cancelAnimationFrame(raf); shown = target.slice(); then = 0; step(0); }
+        else if (!raf) raf = requestAnimationFrame(step);
         c.value.textContent = `≈ ${compactValue(model.unit, mean[at])}`;
         c.sub.textContent = model.unit === 'usd' ? `${year} projected ≈ ${compactValue('usd', yearMean[at])}` : '';
       });
