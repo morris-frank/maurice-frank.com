@@ -706,11 +706,8 @@
     const draw = () => {
       for (const button of tabs.children) button.setAttribute('aria-pressed', String(button.dataset.view === view));
       const width = Math.max(260, Math.floor(figure.clientWidth));
-      // Under ~4 px per day (phones) the daily bars are unreadable: sum them into calendar weeks.
-      const weeks = cadenceOf(report) === 'Daily' && (width - 46) / rows.length < 4;
-      const [shown, shownSeries] = weeks ? byWeek(rows, series) : [rows, series];
-      figure.innerHTML = chartSvg(shown, shownSeries, view, width, weeks);
-      shownRows = shown;
+      figure.innerHTML = chartSvg(rows, series, view, width);
+      shownRows = rows;
       place();
       legend();
     };
@@ -729,22 +726,8 @@
     return (day) => { asOf = day; place(); legend(); };
   }
 
-  /** Daily rows and series summed into calendar weeks (Monday start), keyed by the week's first day. */
-  function byWeek(rows, series) {
-    const groups = new Map();
-    rows.forEach((row, i) => {
-      const start = addDays(row.period, -((new Date(`${row.period}T00:00:00Z`).getUTCDay() + 6) % 7));
-      groups.set(start, [...(groups.get(start) ?? []), i]);
-    });
-    const sum = (values, idx) => idx.reduce((total, i) => total + Math.max(0, values[i]), 0);
-    const weeks = [...groups.entries()];
-    const weekRows = weeks.map(([period, idx]) => Object.fromEntries([['period', period], ...TOKEN_CLASSES.map((k) => [k.key, idx.reduce((total, i) => total + rows[i][k.key], 0)])]));
-    const weekSeries = series.map((s) => ({ ...s, cost: weeks.map(([, idx]) => sum(s.cost, idx)), tokens: weeks.map(([, idx]) => sum(s.tokens, idx)) }));
-    return [weekRows, weekSeries];
-  }
-
   /** One stacked bar per period with usage (an ordinal axis, as aiusage's figure draws it). */
-  function chartSvg(rows, series, view, width, weeks = false) {
+  function chartSvg(rows, series, view, width) {
     const height = DASHBOARD.matches ? 160 : 230;
     const box = { left: 44, right: width - 2, top: 8, bottom: height - 24 };
     const slot = (box.right - box.left) / Math.max(1, rows.length);
@@ -795,7 +778,7 @@
       const tip = view === 'mix'
         ? TOKEN_CLASSES.map((k) => `${k.label} ${percent(row[k.key] / total)}`).join(', ')
         : (view === 'cost' ? wholeUsd : compactTokens)(total);
-      parts.push(`<g><title>${esc(`${weeks ? 'Week of ' : ''}${row.period}: ${tip}`)}</title><rect x="${(centre(i) - slot / 2).toFixed(2)}" y="${box.top}" width="${slot.toFixed(2)}" height="${box.bottom - box.top}" fill="transparent"/>${segs.join('')}</g>`);
+      parts.push(`<g><title>${esc(`${row.period}: ${tip}`)}</title><rect x="${(centre(i) - slot / 2).toFixed(2)}" y="${box.top}" width="${slot.toFixed(2)}" height="${box.bottom - box.top}" fill="transparent"/>${segs.join('')}</g>`);
     });
     parts.push(`<line class="axis" x1="${box.left}" y1="${box.bottom}" x2="${box.right}" y2="${box.bottom}"/>`);
     // At most one date per ~85px; the last one only when the stride leaves it room.
@@ -808,7 +791,7 @@
       const at = Math.min(Math.max(centre(i), box.left + 28), box.right - 28);
       parts.push(`<text x="${at.toFixed(1)}" y="${box.bottom + 16}" text-anchor="middle">${esc(row.period)}</text>`);
     });
-    const label = `${view === 'mix' ? 'Token mix' : view === 'cost' ? 'Cost' : 'Tokens'} per ${weeks ? 'week' : 'period'}${view === 'mix' ? '' : ', stacked by series'}`;
+    const label = `${view === 'mix' ? 'Token mix' : view === 'cost' ? 'Cost' : 'Tokens'} per period${view === 'mix' ? '' : ', stacked by series'}`;
     // The plot area carries the dot matrix (as do the boxes).
     const plot = `<div class="plot-dots" style="left:${box.left}px;top:${box.top}px;width:${box.right - box.left}px;height:${box.bottom - box.top}px"></div>`;
     return `${plot}<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${esc(label)}">${parts.join('')}</svg>`;
