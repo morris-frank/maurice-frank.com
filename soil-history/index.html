@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <title>From soil maps to causal models · Maurice Frank</title>
+  <link rel="stylesheet" href="/tokens.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; color: var(--text-primary); background: var(--bg-app); font: 1rem/1.6 var(--font-sans); }
+    main { width: min(100% - 2 * var(--space-md), 1120px); margin-inline: auto; }
+    a { color: inherit; text-decoration-thickness: .5px; text-underline-offset: 3px; }
+    :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    h1, h2, h3, p, figure { margin: 0; }
+    h1, h2 { line-height: 1.1; letter-spacing: -.04em; }
+    h1 { font-size: clamp(2.85rem, 8.5vw, 6rem); max-width: 13ch; }
+    h2 { font-size: clamp(1.7rem, 4vw, 2.7rem); overflow-wrap: break-word; }
+    .intro { padding: var(--space-lg) 0 var(--space-xl); border-bottom: 1px solid; }
+    .intro h1 { margin-block: var(--space-md); }
+    .lead { max-width: 49ch; font-size: clamp(1.06rem, 2.1vw, 1.3rem); color: var(--text-secondary); }
+    .chapter-nav { display: flex; flex-wrap: wrap; gap: .15rem .65rem; margin-top: var(--space-md); font-size: .9rem; }
+    .chapter-nav a { display: inline-flex; min-height: 44px; align-items: center; }
+    .chapter-nav a[aria-current="location"] { text-decoration-thickness: 2px; }
+    .meta { font-size: .75rem; font-weight: 650; color: var(--text-secondary); letter-spacing: .06em; text-transform: uppercase; }
+    .thread-nav { padding-block: var(--space-md); border-bottom: 1px solid var(--border-hairline); }
+    .thread-controls { display: flex; flex-wrap: wrap; gap: .25rem .8rem; align-items: center; margin-bottom: .35rem; }
+    .thread-controls select { font: inherit; min-height: 44px; padding: 0 .55rem; background: var(--bg-subtle); color: inherit; border: 1px solid var(--border-medium); border-radius: 4px; }
+    summary { width: fit-content; padding-block: .4rem; cursor: pointer; }
+    .legend { padding: 0; margin: .25rem 0 0; list-style: none; font-size: .9rem; }
+    .legend li { margin-block: .35rem; }
+    .story { display: grid; align-items: start; gap: var(--space-md); }
+    .plate { margin: 0; padding: .5rem 0; background: var(--bg-app); z-index: 1; }
+    .plate-inner { border: 1px solid var(--border-hairline); border-radius: 4px; background: var(--bg-subtle); }
+    .landscape { padding: .1rem .5rem 0; }
+    .landscape svg { display: block; width: 100%; height: auto; max-height: 128px; }
+    .plate figcaption, .plate-nav { padding-inline: .75rem; }
+    .plate figcaption { font-size: .875rem; line-height: 1.25; min-height: 2.6em; display: flex; align-items: center; }
+    .plate-nav { display: flex; justify-content: space-between; gap: .4rem; border-top: 1px solid var(--border-hairline); font-size: .875rem; }
+    .plate-nav a { min-height: 44px; display: flex; align-items: center; }
+    .plate-nav a[aria-disabled="true"] { visibility: hidden; }
+    .chapter, .closing, #thread-nav { scroll-margin-top: 1rem; }
+    .chapter-heading { padding: var(--space-lg) 0 var(--space-md); border-top: 1px solid; }
+    .chapter-heading h2 { margin: .45rem 0 .7rem; }
+    .chapter-heading > p:last-child { color: var(--text-secondary); }
+    .milestones { padding: 0 0 0 1.15rem; margin: 0 0 var(--space-xl); list-style: none; border-left: 1px solid var(--border-medium); }
+    .milestone { position: relative; padding: .85rem 0 1.2rem; }
+    .milestone + .milestone { border-top: 1px solid var(--border-hairline); }
+    .milestone::before { content: ""; position: absolute; left: calc(-1.15rem - 4.5px); top: 1.46rem; width: 8px; height: 8px; border: 1px solid var(--text-secondary); border-radius: 50%; background: var(--bg-app); }
+    .turning-point::before { background: var(--text-primary); }
+    .record-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: .2rem .65rem; margin-bottom: .35rem; }
+    .record-meta h3 { font-size: 1.08rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
+    .tags { display: inline-flex; flex-wrap: wrap; gap: .25rem; }
+    .tag { display: inline-block; line-height: 1.5; padding: .02rem .3rem; border-radius: 3px; border: 1px solid var(--border-hairline); font-size: .72rem; white-space: nowrap; background: var(--bg-subtle); }
+    .tag::before { content: ""; display: inline-block; vertical-align: .04em; width: .56em; height: .56em; margin-right: .38em; background: var(--thread, currentColor); border: 1px solid color-mix(in srgb, currentColor 25%, transparent); }
+    [data-thread="Map"] { --thread: #6a97cf; }
+    [data-thread="Field"] { --thread: #679b70; }
+    [data-thread="Cause"] { --thread: #db776e; }
+    [data-thread="Bayes"] { --thread: #ab83c3; }
+    [data-thread="Compute"] { --thread: #dc9052; }
+    [data-thread="Apply"] { --thread: #ddb647; }
+    [data-thread="Design"] { --thread: currentColor; }
+    .sources { font-size: .875rem; line-height: 1.55; color: var(--text-secondary); margin-top: .5rem; overflow-wrap: anywhere; }
+    .closing { padding: var(--space-lg) 0; border-top: 1px solid; max-width: 66ch; }
+    .closing p, .closing li { margin-top: .8rem; }
+    footer { border-top: 1px solid var(--border-hairline); padding-block: var(--space-lg) var(--space-xl); }
+
+    .landscape { --tone: var(--text-primary); --base: var(--bg-app); --edge: color-mix(in srgb, var(--tone) 48%, var(--base)); }
+    .landscape .iso-fill, .ff { fill: var(--edge); }
+    .landscape .iso-top { fill: color-mix(in srgb, var(--tone) 13%, var(--base)); }
+    .landscape .iso-shade, .fs { fill: color-mix(in srgb, var(--tone) 34%, var(--base)); }
+    .landscape [data-shade="1"], .landscape [data-shade="3"], .fs:nth-child(odd) { fill: color-mix(in srgb, var(--tone) 25%, var(--base)); }
+    .landscape .iso-edge, .fo { fill: none; stroke: var(--edge); stroke-width: .8; }
+    .landscape .hedge .iso-top { fill: var(--edge); }
+    .landscape .marker .iso-top { fill: var(--tone); }
+    .ft { fill: color-mix(in srgb, var(--tone) 23%, var(--base)); }
+    [data-role="context"] .ft { fill: color-mix(in srgb, var(--tone) 10%, var(--base)); }
+    .fr { fill: none; stroke: var(--edge); stroke-width: .85; }
+    .river { fill: var(--base); stroke: var(--edge); stroke-width: .55; }
+    .lane { fill: var(--base); }
+    .zone { fill: color-mix(in srgb, var(--tone) 32%, var(--base)); }
+    .zone-light { fill: color-mix(in srgb, var(--tone) 5%, var(--base)); }
+    .survey-line, .block { fill: none; stroke: var(--tone); stroke-width: 1; stroke-dasharray: 3 2; }
+    .target { fill: var(--base); stroke: var(--tone); stroke-width: 1.8; }
+    .dose { fill: var(--tone); stroke: var(--base); stroke-width: .8; }
+    .sx-stake-post { fill: none; stroke: var(--tone); stroke-width: 1.3; }
+    .sx-stake-flag { fill: var(--tone); stroke: var(--tone); stroke-width: .85; }
+    .treatment-1 .sx-stake-flag { fill: var(--base); }
+    .treatment-2 .sx-stake-flag { fill: var(--edge); }
+    .scene { opacity: 0; transition: opacity .55s ease; }
+    [data-scene="survey"] .scene-survey,
+    [data-scene="classify"] .scene-classify,
+    [data-scene="compare"] .scene-compare,
+    [data-scene="compute"] .scene-compute,
+    [data-scene="transfer"] .scene-transfer { opacity: 1; }
+
+    @media (max-width: 759px) {
+      .intro { padding-bottom: var(--space-md); }
+    }
+    @media (max-width: 759px) and (min-height: 560px) {
+      .enhanced .plate { position: sticky; top: 0; }
+      .enhanced .chapter, .enhanced .chapter a { scroll-margin-top: 220px; }
+    }
+    @media (min-width: 760px) {
+      main { width: min(100% - 2 * var(--space-xl), 1120px); }
+      .story { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: var(--space-xl); }
+      .plate { grid-column: 2; grid-row: 1; padding-top: var(--space-lg); }
+      .chapters { grid-column: 1; grid-row: 1; margin-top: var(--space-lg); }
+      .landscape svg { max-height: none; }
+      .plate figcaption { font-size: 1rem; }
+    }
+    @media (min-width: 760px) and (min-height: 560px) {
+      .enhanced .plate { position: sticky; top: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { .scene { transition: none; } }
+  </style>
+</head>
+<body>
+<main id="top">
+  <header class="intro">
+    <p class="meta">A history of evidence in the field · 2026-12-05</p>
+    <h1>From soil maps to causal models</h1>
+    <p class="lead">What is where? What changes if we intervene? Follow 54 milestones from early surveys and fertilizer trials to models that help decide what to try at the next site.</p>
+    <nav class="chapter-nav" aria-label="Chapters">
+      <a href="#survey">Measure</a><a href="#classify">Classify</a><a href="#compare">Compare</a><a href="#compute">Compute</a><a href="#transfer">Transfer</a>
+    </nav>
+  </header>
+
+  <section class="thread-nav" id="thread-nav" aria-label="Timeline threads">
+    <div class="thread-controls" hidden>
+      <label for="thread">Follow a thread</label>
+      <select id="thread"><option value="">All threads</option><option>Map</option><option>Field</option><option>Cause</option><option>Bayes</option><option>Compute</option><option>Apply</option><option>Design</option></select>
+      <span class="meta" role="status" id="count">54 milestones</span>
+    </div>
+    <details><summary>Thread guide</summary><ul class="legend"><li><span class="tag" data-thread="Map">Map</span> Surveying, geodesy, soil classification, and spatial prediction</li><li><span class="tag" data-thread="Field">Field</span> Agronomy, fertilizer response, crop trials, and breeding</li><li><span class="tag" data-thread="Cause">Cause</span> Experimental design, confounding, counterfactuals, and transfer between settings</li><li><span class="tag" data-thread="Bayes">Bayes</span> Inverse probability, priors, decision theory, and partial pooling</li><li><span class="tag" data-thread="Compute">Compute</span> Tabulation, simulation, MCMC, and probabilistic programming</li><li><span class="tag" data-thread="Apply">Apply</span> Demography, insurance, health, manufacturing, and engineering</li><li><span class="tag" data-thread="Design">Design</span> Site-specific prescriptions, action, and validation</li></ul></details>
+  </section>
+
+  <div class="story">
+    <figure class="plate" data-scene="survey" aria-label="Changing view of the same landscape">
+      <div class="plate-inner">
+        <div class="landscape"><svg xmlns="http://www.w3.org/2000/svg" class="iso-svg" viewBox="0 0 484 210" role="img" aria-label="Isometric field plots on both banks of a river"><g class="iso-solid ground"><path class="iso-fill" d="M45.5 71.2L216.9 -8.3L438.5 118.5L438.5 138.8L267.1 218.3L45.5 91.5Z"/><path class="iso-shade" data-shade="0" d="M438.5 138.8L267.1 218.3L267.1 198L438.5 118.5Z"/><path class="iso-shade" data-shade="3" d="M267.1 218.3L45.5 91.5L45.5 71.2L267.1 198Z"/><path class="iso-top" d="M438.5 118.5L267.1 198L45.5 71.2L216.9 -8.3Z"/><path class="iso-line iso-edge" data-tone="hi" d="M45.5 71.2L216.9 -8.3L438.5 118.5M438.5 138.8L267.1 218.3L45.5 91.5M438.5 118.5L438.5 138.8M45.5 71.2L45.5 91.5"/></g>
+<path class="river" d="M339.6 61.6L355.4 70.7L330.4 90.5L289 105.6L239.4 120.4L214.3 140.2L197.8 158.1L180 147.9L196.5 130L223.5 111.4L275.4 95.5L314.5 81.5Z"/>
+<path class="lane" d="M133.4 30.2L252.1 98.1L247.7 100.2L129 32.2Z"/>
+<g class="scene scene-classify"><path class="zone" d="M216.9 -8.5L272.3 23.2L245.9 55.9L202.6 69.8L134.9 76.6L94.9 99.3L45.5 71Z"/><path class="zone zone-light" d="M272.3 23.2L339.6 61.6L314.5 81.5L275.4 95.5L223.5 111.4L196.5 130L180 147.9L94.9 99.3L134.9 76.6L202.6 69.8L245.9 55.9Z"/></g>
+<g class="scene scene-compare"><path class="block" d="M319.6 72.8L258.1 101.4L151.2 40.3L212.7 11.7Z"/><path class="block" d="M253.7 103.4L192.1 132L85.3 70.8L146.8 42.3Z"/></g>
+<g class="scene scene-transfer"><path class="target" d="M309.1 135.2L346.7 156.8L285.1 185.3L247.5 163.8Z"/></g>
+<g class="iso-solid hedge"><path class="iso-fill" d="M208.2 -4.8L209.3 -6L211.8 -6.5L214.2 -5.9L215 -4.6L215 2.5L213.9 3.7L211.4 4.1L209.1 3.5L208.2 2.3Z"/><path class="iso-shade" data-shade="0" d="M215 2.5L213.9 3.7L213.9 -3.4L215 -4.6Z"/><path class="iso-shade" data-shade="1" d="M213.9 3.7L211.4 4.1L211.4 -3L213.9 -3.4Z"/><path class="iso-shade" data-shade="2" d="M211.4 4.1L209.1 3.5L209.1 -3.6L211.4 -3Z"/><path class="iso-shade" data-shade="3" d="M209.1 3.5L208.2 2.3L208.2 -4.8L209.1 -3.6Z"/><path class="iso-top" d="M213.9 -3.4L211.4 -3L209.1 -3.6L208.2 -4.8L209.3 -6L211.8 -6.5L214.2 -5.9L215 -4.6Z"/><path class="iso-line iso-edge" data-tone="hi" d="M208.2 -4.8L209.3 -6L211.8 -6.5L214.2 -5.9L215 -4.6M215 2.5L213.9 3.7L211.4 4.1L209.1 3.5L208.2 2.3M208.2 -4.8L208.2 2.3M215 -4.6L215 2.5"/></g><g class="iso-solid hedge"><path class="iso-fill" d="M218.1 -1.7L219.2 -2.9L221.7 -3.4L224 -2.8L224.9 -1.5L224.9 8.1L223.8 9.3L221.3 9.8L219 9.2L218.1 7.9Z"/><path class="iso-shade" data-shade="0" d="M224.9 8.1L223.8 9.3L223.8 -0.3L224.9 -1.5Z"/><path class="iso-shade" data-shade="1" d="M223.8 9.3L221.3 9.8L221.3 0.1L223.8 -0.3Z"/><path class="iso-shade" data-shade="2" d="M221.3 9.8L219 9.2L219 -0.4L221.3 0.1Z"/><path class="iso-shade" data-shade="3" d="M219 9.2L218.1 7.9L218.1 -1.7L219 -0.4Z"/><path class="iso-top" d="M223.8 -0.3L221.3 0.1L219 -0.4L218.1 -1.7L219.2 -2.9L221.7 -3.4L224 -2.8L224.9 -1.5Z"/><path class="iso-line iso-edge" data-tone="hi" d="M218.1 -1.7L219.2 -2.9L221.7 -3.4L224 -2.8L224.9 -1.5M224.9 8.1L223.8 9.3L221.3 9.8L219 9.2L218.1 7.9M218.1 -1.7L218.1 7.9M224.9 -1.5L224.9 8.1"/></g><g class="iso-solid hedge"><path class="iso-fill" d="M228 1.4L229.1 0.2L231.6 -0.2L233.9 0.3L234.8 1.6L234.8 13.8L233.7 15L231.2 15.4L228.9 14.9L228 13.6Z"/><path class="iso-shade" data-shade="0" d="M234.8 13.8L233.7 15L233.7 2.8L234.8 1.6Z"/><path class="iso-shade" data-shade="1" d="M233.7 15L231.2 15.4L231.2 3.3L233.7 2.8Z"/><path class="iso-shade" data-shade="2" d="M231.2 15.4L228.9 14.9L228.9 2.7L231.2 3.3Z"/><path class="iso-shade" data-shade="3" d="M228.9 14.9L228 13.6L228 1.4L228.9 2.7Z"/><path class="iso-top" d="M233.7 2.8L231.2 3.3L228.9 2.7L228 1.4L229.1 0.2L231.6 -0.2L233.9 0.3L234.8 1.6Z"/><path class="iso-line iso-edge" data-tone="hi" d="M228 1.4L229.1 0.2L231.6 -0.2L233.9 0.3L234.8 1.6M234.8 13.8L233.7 15L231.2 15.4L228.9 14.9L228 13.6M228 1.4L228 13.6M234.8 1.6L234.8 13.8"/></g><g class="iso-solid hedge"><path class="iso-fill" d="M237.9 12.2L239 10.9L241.5 10.5L243.8 11.1L244.7 12.3L244.7 19.4L243.6 20.6L241.1 21.1L238.8 20.5L237.9 19.3Z"/><path class="iso-shade" data-shade="0" d="M244.7 19.4L243.6 20.6L243.6 13.5L244.7 12.3Z"/><path class="iso-shade" data-shade="1" d="M243.6 20.6L241.1 21.1L241.1 14L243.6 13.5Z"/><path class="iso-shade" data-shade="2" d="M241.1 21.1L238.8 20.5L238.8 13.4L241.1 14Z"/><path class="iso-shade" data-shade="3" d="M238.8 20.5L237.9 19.3L237.9 12.2L238.8 13.4Z"/><path class="iso-top" d="M243.6 13.5L241.1 14L238.8 13.4L237.9 12.2L239 10.9L241.5 10.5L243.8 11.1L244.7 12.3Z"/><path class="iso-line iso-edge" data-tone="hi" d="M237.9 12.2L239 10.9L241.5 10.5L243.8 11.1L244.7 12.3M244.7 19.4L243.6 20.6L241.1 21.1L238.8 20.5L237.9 19.3M237.9 12.2L237.9 19.3M244.7 12.3L244.7 19.4"/></g><g class="iso-solid hedge"><path class="iso-fill" d="M247.8 15.3L248.9 14.1L251.4 13.6L253.7 14.2L254.6 15.5L254.6 25.1L253.5 26.3L251 26.8L248.7 26.2L247.8 24.9Z"/><path class="iso-shade" data-shade="0" d="M254.6 25.1L253.5 26.3L253.5 16.7L254.6 15.5Z"/><path class="iso-shade" data-shade="1" d="M253.5 26.3L251 26.8L251 17.1L253.5 16.7Z"/><path class="iso-shade" data-shade="2" d="M251 26.8L248.7 26.2L248.7 16.5L251 17.1Z"/><path class="iso-shade" data-shade="3" d="M248.7 26.2L247.8 24.9L247.8 15.3L248.7 16.5Z"/><path class="iso-top" d="M253.5 16.7L251 17.1L248.7 16.5L247.8 15.3L248.9 14.1L251.4 13.6L253.7 14.2L254.6 15.5Z"/><path class="iso-line iso-edge" data-tone="hi" d="M247.8 15.3L248.9 14.1L251.4 13.6L253.7 14.2L254.6 15.5M254.6 25.1L253.5 26.3L251 26.8L248.7 26.2L247.8 24.9M247.8 15.3L247.8 24.9M254.6 15.5L254.6 25.1"/></g><g class="iso-solid hedge"><path class="iso-fill" d="M257.7 18.4L258.8 17.2L261.3 16.7L263.6 17.3L264.5 18.6L264.5 30.8L263.4 32L260.9 32.4L258.6 31.8L257.7 30.6Z"/><path class="iso-shade" data-shade="0" d="M264.5 30.8L263.4 32L263.4 19.8L264.5 18.6Z"/><path class="iso-shade" data-shade="1" d="M263.4 32L260.9 32.4L260.9 20.2L263.4 19.8Z"/><path class="iso-shade" data-shade="2" d="M260.9 32.4L258.6 31.8L258.6 19.7L260.9 20.2Z"/><path class="iso-shade" data-shade="3" d="M258.6 31.8L257.7 30.6L257.7 18.4L258.6 19.7Z"/><path class="iso-top" d="M263.4 19.8L260.9 20.2L258.6 19.7L257.7 18.4L258.8 17.2L261.3 16.7L263.6 17.3L264.5 18.6Z"/><path class="iso-line iso-edge" data-tone="hi" d="M257.7 18.4L258.8 17.2L261.3 16.7L263.6 17.3L264.5 18.6M264.5 30.8L263.4 32L260.9 32.4L258.6 31.8L257.7 30.6M257.7 18.4L257.7 30.6M264.5 18.6L264.5 30.8"/></g><g class="iso-solid hedge"><path class="iso-fill" d="M267.6 29.1L268.7 27.9L271.2 27.5L273.5 28.1L274.4 29.3L274.4 36.4L273.3 37.6L270.8 38.1L268.5 37.5L267.6 36.2Z"/><path class="iso-shade" data-shade="0" d="M274.4 36.4L273.3 37.6L273.3 30.5L274.4 29.3Z"/><path class="iso-shade" data-shade="1" d="M273.3 37.6L270.8 38.1L270.8 31L273.3 30.5Z"/><path class="iso-shade" data-shade="2" d="M270.8 38.1L268.5 37.5L268.5 30.4L270.8 31Z"/><path class="iso-shade" data-shade="3" d="M268.5 37.5L267.6 36.2L267.6 29.1L268.5 30.4Z"/><path class="iso-top" d="M273.3 30.5L270.8 31L268.5 30.4L267.6 29.1L268.7 27.9L271.2 27.5L273.5 28.1L274.4 29.3Z"/><path class="iso-line iso-edge" data-tone="hi" d="M267.6 29.1L268.7 27.9L271.2 27.5L273.5 28.1L274.4 29.3M274.4 36.4L273.3 37.6L270.8 38.1L268.5 37.5L267.6 36.2M267.6 29.1L267.6 36.2M274.4 29.3L274.4 36.4"/></g><g class="iso-solid hedge"><path class="iso-fill" d="M277.5 32.3L278.6 31L281.1 30.6L283.4 31.2L284.3 32.4L284.3 42.1L283.2 43.3L280.7 43.7L278.4 43.2L277.5 41.9Z"/><path class="iso-shade" data-shade="0" d="M284.3 42.1L283.2 43.3L283.2 33.7L284.3 32.4Z"/><path class="iso-shade" data-shade="1" d="M283.2 43.3L280.7 43.7L280.7 34.1L283.2 33.7Z"/><path class="iso-shade" data-shade="2" d="M280.7 43.7L278.4 43.2L278.4 33.5L280.7 34.1Z"/><path class="iso-shade" data-shade="3" d="M278.4 43.2L277.5 41.9L277.5 32.3L278.4 33.5Z"/><path class="iso-top" d="M283.2 33.7L280.7 34.1L278.4 33.5L277.5 32.3L278.6 31L281.1 30.6L283.4 31.2L284.3 32.4Z"/><path class="iso-line iso-edge" data-tone="hi" d="M277.5 32.3L278.6 31L281.1 30.6L283.4 31.2L284.3 32.4M284.3 42.1L283.2 43.3L280.7 43.7L278.4 43.2L277.5 41.9M277.5 32.3L277.5 41.9M284.3 32.4L284.3 42.1"/></g><g class="iso-solid hedge"><path class="iso-fill" d="M287.4 35.4L288.5 34.2L291 33.7L293.3 34.3L294.2 35.6L294.2 47.7L293.1 48.9L290.6 49.4L288.3 48.8L287.4 47.5Z"/><path class="iso-shade" data-shade="0" d="M294.2 47.7L293.1 48.9L293.1 36.8L294.2 35.6Z"/><path class="iso-shade" data-shade="1" d="M293.1 48.9L290.6 49.4L290.6 37.2L293.1 36.8Z"/><path class="iso-shade" data-shade="2" d="M290.6 49.4L288.3 48.8L288.3 36.6L290.6 37.2Z"/><path class="iso-shade" data-shade="3" d="M288.3 48.8L287.4 47.5L287.4 35.4L288.3 36.6Z"/><path class="iso-top" d="M293.1 36.8L290.6 37.2L288.3 36.6L287.4 35.4L288.5 34.2L291 33.7L293.3 34.3L294.2 35.6Z"/><path class="iso-line iso-edge" data-tone="hi" d="M287.4 35.4L288.5 34.2L291 33.7L293.3 34.3L294.2 35.6M294.2 47.7L293.1 48.9L290.6 49.4L288.3 48.8L287.4 47.5M287.4 35.4L287.4 47.5M294.2 35.6L294.2 47.7"/></g><g class="iso-solid hedge"><path class="iso-fill" d="M297.3 46.1L298.4 44.9L300.9 44.5L303.2 45L304.1 46.3L304.1 53.4L303 54.6L300.5 55.1L298.1 54.5L297.3 53.2Z"/><path class="iso-shade" data-shade="0" d="M304.1 53.4L303 54.6L303 47.5L304.1 46.3Z"/><path class="iso-shade" data-shade="1" d="M303 54.6L300.5 55.1L300.5 48L303 47.5Z"/><path class="iso-shade" data-shade="2" d="M300.5 55.1L298.1 54.5L298.1 47.4L300.5 48Z"/><path class="iso-shade" data-shade="3" d="M298.1 54.5L297.3 53.2L297.3 46.1L298.1 47.4Z"/><path class="iso-top" d="M303 47.5L300.5 48L298.1 47.4L297.3 46.1L298.4 44.9L300.9 44.5L303.2 45L304.1 46.3Z"/><path class="iso-line iso-edge" data-tone="hi" d="M297.3 46.1L298.4 44.9L300.9 44.5L303.2 45L304.1 46.3M304.1 53.4L303 54.6L300.5 55.1L298.1 54.5L297.3 53.2M297.3 46.1L297.3 53.2M304.1 46.3L304.1 53.4"/></g><g class="iso-solid hedge"><path class="iso-fill" d="M307.2 49.2L308.3 48L310.7 47.6L313.1 48.2L314 49.4L314 59.1L312.8 60.3L310.4 60.7L308 60.1L307.2 58.9Z"/><path class="iso-shade" data-shade="0" d="M314 59.1L312.8 60.3L312.8 50.6L314 49.4Z"/><path class="iso-shade" data-shade="1" d="M312.8 60.3L310.4 60.7L310.4 51.1L312.8 50.6Z"/><path class="iso-shade" data-shade="2" d="M310.4 60.7L308 60.1L308 50.5L310.4 51.1Z"/><path class="iso-shade" data-shade="3" d="M308 60.1L307.2 58.9L307.2 49.2L308 50.5Z"/><path class="iso-top" d="M312.8 50.6L310.4 51.1L308 50.5L307.2 49.2L308.3 48L310.7 47.6L313.1 48.2L314 49.4Z"/><path class="iso-line iso-edge" data-tone="hi" d="M307.2 49.2L308.3 48L310.7 47.6L313.1 48.2L314 49.4M314 59.1L312.8 60.3L310.4 60.7L308 60.1L307.2 58.9M307.2 49.2L307.2 58.9M314 49.4L314 59.1"/></g>
+<g class="sx-field" data-id="plot-0-0" data-state="canopy" data-role="subject"><path class="ff" d="M163.7 37.7L212.1 15.3L237.8 30L237.8 33.3L189.4 55.7L163.7 41Z"/><path class="fs" d="M237.8 33.3L189.4 55.7L189.4 52.4L237.8 30Z"/><path class="fs" d="M189.4 55.7L163.7 41L163.7 37.7L189.4 52.4Z"/><path class="ft" d="M237.8 30L189.4 52.4L163.7 37.7L212.1 15.3Z"/><path class="fr" d="M215 21.9L176.3 39.9M221.7 25.8L183 43.7M228.4 29.6L189.7 47.6"/><path class="fo" d="M163.7 37.7L212.1 15.3L237.8 30M237.8 33.3L189.4 55.7L163.7 41M237.8 30L237.8 33.3M163.7 37.7L163.7 41"/></g><g class="sx-field" data-id="plot-0-1" data-state="canopy" data-role="subject"><path class="ff" d="M97.8 68.3L146.1 45.8L171.9 60.6L171.9 63.8L123.5 86.3L97.8 71.6Z"/><path class="fs" d="M171.9 63.8L123.5 86.3L123.5 83L171.9 60.6Z"/><path class="fs" d="M123.5 86.3L97.8 71.6L97.8 68.3L123.5 83Z"/><path class="ft" d="M171.9 60.6L123.5 83L97.8 68.3L146.1 45.8Z"/><path class="fr" d="M149 52.5L110.3 70.4M155.7 56.3L117.1 74.3M162.5 60.2L123.8 78.1"/><path class="fo" d="M97.8 68.3L146.1 45.8L171.9 60.6M171.9 63.8L123.5 86.3L97.8 71.6M171.9 60.6L171.9 63.8M97.8 68.3L97.8 71.6"/></g><g class="sx-field" data-id="plot-1-0" data-state="canopy" data-role="subject"><path class="ff" d="M199.3 58.1L247.7 35.6L273.4 50.3L273.4 53.6L225.1 76.1L199.3 61.4Z"/><path class="fs" d="M273.4 53.6L225.1 76.1L225.1 72.8L273.4 50.3Z"/><path class="fs" d="M225.1 76.1L199.3 61.4L199.3 58.1L225.1 72.8Z"/><path class="ft" d="M273.4 50.3L225.1 72.8L199.3 58.1L247.7 35.6Z"/><path class="fr" d="M250.6 42.3L211.9 60.2M257.3 46.1L218.6 64.1M264 50L225.3 67.9"/><path class="fo" d="M199.3 58.1L247.7 35.6L273.4 50.3M273.4 53.6L225.1 76.1L199.3 61.4M273.4 50.3L273.4 53.6M199.3 58.1L199.3 61.4"/></g><g class="sx-field" data-id="plot-1-1" data-state="canopy" data-role="subject"><path class="ff" d="M133.4 88.6L181.8 66.2L207.5 80.9L207.5 84.2L159.1 106.6L133.4 91.9Z"/><path class="fs" d="M207.5 84.2L159.1 106.6L159.1 103.3L207.5 80.9Z"/><path class="fs" d="M159.1 106.6L133.4 91.9L133.4 88.6L159.1 103.3Z"/><path class="ft" d="M207.5 80.9L159.1 103.3L133.4 88.6L181.8 66.2Z"/><path class="fr" d="M184.6 72.9L146 90.8M191.4 76.7L152.7 94.7M198.1 80.6L159.4 98.5"/><path class="fo" d="M133.4 88.6L181.8 66.2L207.5 80.9M207.5 84.2L159.1 106.6L133.4 91.9M207.5 80.9L207.5 84.2M133.4 88.6L133.4 91.9"/></g><g class="sx-field" data-id="plot-2-0" data-state="canopy" data-role="subject"><path class="ff" d="M235 78.4L283.3 56L309 70.7L309 74L260.7 96.4L235 81.7Z"/><path class="fs" d="M309 74L260.7 96.4L260.7 93.1L309 70.7Z"/><path class="fs" d="M260.7 96.4L235 81.7L235 78.4L260.7 93.1Z"/><path class="ft" d="M309 70.7L260.7 93.1L235 78.4L283.3 56Z"/><path class="fr" d="M286.2 62.7L247.5 80.6M292.9 66.5L254.2 84.5M299.7 70.4L261 88.3"/><path class="fo" d="M235 78.4L283.3 56L309 70.7M309 74L260.7 96.4L235 81.7M309 70.7L309 74M235 78.4L235 81.7"/></g><g class="sx-field" data-id="plot-2-1" data-state="canopy" data-role="subject"><path class="ff" d="M169 109L217.4 86.6L243.1 101.3L243.1 104.6L194.8 127L169 112.3Z"/><path class="fs" d="M243.1 104.6L194.8 127L194.8 123.7L243.1 101.3Z"/><path class="fs" d="M194.8 127L169 112.3L169 109L194.8 123.7Z"/><path class="ft" d="M243.1 101.3L194.8 123.7L169 109L217.4 86.6Z"/><path class="fr" d="M220.3 93.2L181.6 111.2M227 97.1L188.3 115M233.7 100.9L195 118.9"/><path class="fo" d="M169 109L217.4 86.6L243.1 101.3M243.1 104.6L194.8 127L169 112.3M243.1 101.3L243.1 104.6M169 109L169 112.3"/></g><g class="sx-field" data-id="plot-3-0" data-state="canopy" data-role="context"><path class="ff" d="M292.3 111.3L340.7 88.8L366.4 103.6L366.4 106.8L318.1 129.3L292.3 114.6Z"/><path class="fs" d="M366.4 106.8L318.1 129.3L318.1 126L366.4 103.6Z"/><path class="fs" d="M318.1 129.3L292.3 114.6L292.3 111.3L318.1 126Z"/><path class="ft" d="M366.4 103.6L318.1 126L292.3 111.3L340.7 88.8Z"/><path class="fr" d="M343.6 95.5L304.9 113.4M350.3 99.3L311.6 117.3M357 103.2L318.4 121.1"/><path class="fo" d="M292.3 111.3L340.7 88.8L366.4 103.6M366.4 106.8L318.1 129.3L292.3 114.6M366.4 103.6L366.4 106.8M292.3 111.3L292.3 114.6"/></g><g class="sx-field" data-id="plot-3-1" data-state="canopy" data-role="context"><path class="ff" d="M226.4 141.8L274.8 119.4L300.5 134.1L300.5 137.4L252.1 159.8L226.4 145.1Z"/><path class="fs" d="M300.5 137.4L252.1 159.8L252.1 156.6L300.5 134.1Z"/><path class="fs" d="M252.1 159.8L226.4 145.1L226.4 141.8L252.1 156.6Z"/><path class="ft" d="M300.5 134.1L252.1 156.6L226.4 141.8L274.8 119.4Z"/><path class="fr" d="M277.6 126.1L239 144M284.4 129.9L245.7 147.9M291.1 133.8L252.4 151.7"/><path class="fo" d="M226.4 141.8L274.8 119.4L300.5 134.1M300.5 137.4L252.1 159.8L226.4 145.1M300.5 134.1L300.5 137.4M226.4 141.8L226.4 145.1"/></g><g class="sx-field" data-id="plot-4-0" data-state="canopy" data-role="context"><path class="ff" d="M326 130.5L374.3 108.1L400.1 122.8L400.1 126.1L351.7 148.5L326 133.8Z"/><path class="fs" d="M400.1 126.1L351.7 148.5L351.7 145.2L400.1 122.8Z"/><path class="fs" d="M351.7 148.5L326 133.8L326 130.5L351.7 145.2Z"/><path class="ft" d="M400.1 122.8L351.7 145.2L326 130.5L374.3 108.1Z"/><path class="fr" d="M377.2 114.7L338.5 132.7M384 118.6L345.3 136.5M390.7 122.4L352 140.4"/><path class="fo" d="M326 130.5L374.3 108.1L400.1 122.8M400.1 126.1L351.7 148.5L326 133.8M400.1 122.8L400.1 126.1M326 130.5L326 133.8"/></g><g class="sx-field" data-id="plot-4-1" data-state="canopy" data-role="context"><path class="ff" d="M260.1 161.1L308.4 138.7L334.1 153.4L334.1 156.7L285.8 179.1L260.1 164.4Z"/><path class="fs" d="M334.1 156.7L285.8 179.1L285.8 175.8L334.1 153.4Z"/><path class="fs" d="M285.8 179.1L260.1 164.4L260.1 161.1L285.8 175.8Z"/><path class="ft" d="M334.1 153.4L285.8 175.8L260.1 161.1L308.4 138.7Z"/><path class="fr" d="M311.3 145.3L272.6 163.3M318 149.2L279.3 167.1M324.7 153L286.1 170.9"/><path class="fo" d="M260.1 161.1L308.4 138.7L334.1 153.4M334.1 156.7L285.8 179.1L260.1 164.4M334.1 153.4L334.1 156.7M260.1 161.1L260.1 164.4"/></g>
+<g class="scene scene-survey"><g class="iso-solid marker"><path class="iso-fill" d="M212.5 -3.8L213.4 -4.8L215.3 -5.1L217.1 -4.7L217.8 -3.7L217.8 9L216.9 9.9L215 10.3L213.2 9.8L212.5 8.9Z"/><path class="iso-shade" data-shade="0" d="M217.8 9L216.9 9.9L216.9 -2.7L217.8 -3.7Z"/><path class="iso-shade" data-shade="1" d="M216.9 9.9L215 10.3L215 -2.4L216.9 -2.7Z"/><path class="iso-shade" data-shade="2" d="M215 10.3L213.2 9.8L213.2 -2.8L215 -2.4Z"/><path class="iso-shade" data-shade="3" d="M213.2 9.8L212.5 8.9L212.5 -3.8L213.2 -2.8Z"/><path class="iso-top" d="M216.9 -2.7L215 -2.4L213.2 -2.8L212.5 -3.8L213.4 -4.8L215.3 -5.1L217.1 -4.7L217.8 -3.7Z"/><path class="iso-line iso-edge" data-tone="hi" d="M212.5 -3.8L213.4 -4.8L215.3 -5.1L217.1 -4.7L217.8 -3.7M217.8 9L216.9 9.9L215 10.3L213.2 9.8L212.5 8.9M212.5 -3.8L212.5 8.9M217.8 -3.7L217.8 9"/></g><g class="iso-solid marker"><path class="iso-fill" d="M311.4 52.8L312.3 51.8L314.2 51.5L316.1 51.9L316.7 52.9L316.7 65.6L315.9 66.5L314 66.9L312.1 66.4L311.4 65.5Z"/><path class="iso-shade" data-shade="0" d="M316.7 65.6L315.9 66.5L315.9 53.9L316.7 52.9Z"/><path class="iso-shade" data-shade="1" d="M315.9 66.5L314 66.9L314 54.2L315.9 53.9Z"/><path class="iso-shade" data-shade="2" d="M314 66.9L312.1 66.4L312.1 53.8L314 54.2Z"/><path class="iso-shade" data-shade="3" d="M312.1 66.4L311.4 65.5L311.4 52.8L312.1 53.8Z"/><path class="iso-top" d="M315.9 53.9L314 54.2L312.1 53.8L311.4 52.8L312.3 51.8L314.2 51.5L316.1 51.9L316.7 52.9Z"/><path class="iso-line iso-edge" data-tone="hi" d="M311.4 52.8L312.3 51.8L314.2 51.5L316.1 51.9L316.7 52.9M316.7 65.6L315.9 66.5L314 66.9L312.1 66.4L311.4 65.5M311.4 52.8L311.4 65.5M316.7 52.9L316.7 65.6"/></g><g class="iso-solid marker"><path class="iso-fill" d="M80.6 57.3L81.5 56.4L83.4 56L85.3 56.5L85.9 57.5L85.9 70.2L85.1 71.1L83.1 71.5L81.3 71L80.6 70Z"/><path class="iso-shade" data-shade="0" d="M85.9 70.2L85.1 71.1L85.1 58.4L85.9 57.5Z"/><path class="iso-shade" data-shade="1" d="M85.1 71.1L83.1 71.5L83.1 58.8L85.1 58.4Z"/><path class="iso-shade" data-shade="2" d="M83.1 71.5L81.3 71L81.3 58.3L83.1 58.8Z"/><path class="iso-shade" data-shade="3" d="M81.3 71L80.6 70L80.6 57.3L81.3 58.3Z"/><path class="iso-top" d="M85.1 58.4L83.1 58.8L81.3 58.3L80.6 57.3L81.5 56.4L83.4 56L85.3 56.5L85.9 57.5Z"/><path class="iso-line iso-edge" data-tone="hi" d="M80.6 57.3L81.5 56.4L83.4 56L85.3 56.5L85.9 57.5M85.9 70.2L85.1 71.1L83.1 71.5L81.3 71L80.6 70M80.6 57.3L80.6 70M85.9 57.5L85.9 70.2"/></g><g class="iso-solid marker"><path class="iso-fill" d="M179.6 113.9L180.4 113L182.4 112.6L184.2 113.1L184.9 114.1L184.9 126.8L184 127.7L182.1 128.1L180.2 127.6L179.6 126.6Z"/><path class="iso-shade" data-shade="0" d="M184.9 126.8L184 127.7L184 115L184.9 114.1Z"/><path class="iso-shade" data-shade="1" d="M184 127.7L182.1 128.1L182.1 115.4L184 115Z"/><path class="iso-shade" data-shade="2" d="M182.1 128.1L180.2 127.6L180.2 114.9L182.1 115.4Z"/><path class="iso-shade" data-shade="3" d="M180.2 127.6L179.6 126.6L179.6 113.9L180.2 114.9Z"/><path class="iso-top" d="M184 115L182.1 115.4L180.2 114.9L179.6 113.9L180.4 113L182.4 112.6L184.2 113.1L184.9 114.1Z"/><path class="iso-line iso-edge" data-tone="hi" d="M179.6 113.9L180.4 113L182.4 112.6L184.2 113.1L184.9 114.1M184.9 126.8L184 127.7L182.1 128.1L180.2 127.6L179.6 126.6M179.6 113.9L179.6 126.6M184.9 114.1L184.9 126.8"/></g><g class="iso-solid marker"><path class="iso-fill" d="M301.3 110.8L302.2 109.8L304.1 109.5L306 109.9L306.7 110.9L306.7 123.6L305.8 124.5L303.9 124.9L302 124.4L301.3 123.4Z"/><path class="iso-shade" data-shade="0" d="M306.7 123.6L305.8 124.5L305.8 111.8L306.7 110.9Z"/><path class="iso-shade" data-shade="1" d="M305.8 124.5L303.9 124.9L303.9 112.2L305.8 111.8Z"/><path class="iso-shade" data-shade="2" d="M303.9 124.9L302 124.4L302 111.7L303.9 112.2Z"/><path class="iso-shade" data-shade="3" d="M302 124.4L301.3 123.4L301.3 110.8L302 111.7Z"/><path class="iso-top" d="M305.8 111.8L303.9 112.2L302 111.7L301.3 110.8L302.2 109.8L304.1 109.5L306 109.9L306.7 110.9Z"/><path class="iso-line iso-edge" data-tone="hi" d="M301.3 110.8L302.2 109.8L304.1 109.5L306 109.9L306.7 110.9M306.7 123.6L305.8 124.5L303.9 124.9L302 124.4L301.3 123.4M301.3 110.8L301.3 123.4M306.7 110.9L306.7 123.6"/></g><g class="iso-solid marker"><path class="iso-fill" d="M282.7 170.6L283.6 169.7L285.5 169.3L287.3 169.8L288 170.8L288 183.5L287.1 184.4L285.2 184.8L283.4 184.3L282.7 183.3Z"/><path class="iso-shade" data-shade="0" d="M288 183.5L287.1 184.4L287.1 171.7L288 170.8Z"/><path class="iso-shade" data-shade="1" d="M287.1 184.4L285.2 184.8L285.2 172.1L287.1 171.7Z"/><path class="iso-shade" data-shade="2" d="M285.2 184.8L283.4 184.3L283.4 171.6L285.2 172.1Z"/><path class="iso-shade" data-shade="3" d="M283.4 184.3L282.7 183.3L282.7 170.6L283.4 171.6Z"/><path class="iso-top" d="M287.1 171.7L285.2 172.1L283.4 171.6L282.7 170.6L283.6 169.7L285.5 169.3L287.3 169.8L288 170.8Z"/><path class="iso-line iso-edge" data-tone="hi" d="M282.7 170.6L283.6 169.7L285.5 169.3L287.3 169.8L288 170.8M288 183.5L287.1 184.4L285.2 184.8L283.4 184.3L282.7 183.3M282.7 170.6L282.7 183.3M288 170.8L288 183.5"/></g><path class="survey-line" d="M215.1 8.5L314.1 65.1L182.2 126.3L83.3 69.7L215.1 8.5"/><path class="survey-line" d="M314.1 65.1L304 123.1L285.3 183"/></g>
+<g class="scene scene-compare"><g class="treatment treatment-0"><g class="sx-stake" data-role="subject"><path class="sx-stake-post" d="M211.1947792622069,23.862396939827434L211.1947792622069,-1.4881515791273996"/><path class="sx-stake-flag" d="M211.1947792622069,-1.4881515791273996L222.0789501101475,9.807788001834965L211.1947792622069,8.652067828454538Z"/></g></g><g class="treatment treatment-1"><g class="sx-stake" data-role="subject"><path class="sx-stake-post" d="M145.25970822259671,54.43928276082078L145.25970822259671,29.088734241865943"/><path class="sx-stake-flag" d="M145.25970822259671,29.088734241865943L156.14387907053728,40.38467382282831L145.25970822259671,39.22895364944788Z"/></g></g><g class="treatment treatment-1"><g class="sx-stake" data-role="subject"><path class="sx-stake-post" d="M246.81570203728518,44.23784017420653L246.81570203728518,18.887291655251698"/><path class="sx-stake-flag" d="M246.81570203728518,18.887291655251698L257.6998728852258,30.18323123621407L246.81570203728518,29.027511062833632Z"/></g></g><g class="treatment treatment-2"><g class="sx-stake" data-role="subject"><path class="sx-stake-post" d="M180.88063099767496,74.8147259951999L180.88063099767496,49.46417747624506"/><path class="sx-stake-flag" d="M180.88063099767496,49.46417747624506L191.76480184561552,60.76011705720741L180.88063099767496,59.60439688382701Z"/></g></g><g class="treatment treatment-2"><g class="sx-stake" data-role="subject"><path class="sx-stake-post" d="M282.43662481236345,64.61328340858566L282.43662481236345,39.262734889630835"/><path class="sx-stake-flag" d="M282.43662481236345,39.262734889630835L293.320795660304,50.558674470593175L282.43662481236345,49.402954297212766Z"/></g></g><g class="treatment treatment-0"><g class="sx-stake" data-role="subject"><path class="sx-stake-post" d="M216.50155377275323,95.190169229579L216.50155377275323,69.83962071062416"/><path class="sx-stake-flag" d="M216.50155377275323,69.83962071062416L227.3857246206938,81.1355602915865L216.50155377275323,79.9798401182061Z"/></g></g></g>
+<g class="scene scene-compute"><circle class="dose" cx="254.4004552642971" cy="45.33767644242926" r="1.0521418320256324"/><circle class="dose" cx="249.45532493632635" cy="47.630942879003754" r="1.379474846433607"/><circle class="dose" cx="244.51019460835556" cy="49.92420931557826" r="1.7068078608415813"/><circle class="dose" cx="239.5650642803848" cy="52.217475752152765" r="2.0341408752495562"/><circle class="dose" cx="234.61993395241404" cy="54.51074218872726" r="2.3614738896575305"/><circle class="dose" cx="229.67480362444326" cy="56.804008625301776" r="2.688806904065505"/><circle class="dose" cx="224.7296732964725" cy="59.097275061876275" r="3.0161399184734794"/><circle class="dose" cx="219.78454296850174" cy="61.39054149845077" r="3.343472932881454"/><circle class="dose" cx="188.4653842246869" cy="75.91456226342261" r="3.343472932881454"/><circle class="dose" cx="183.5202538967161" cy="78.20782869999712" r="3.0161399184734794"/><circle class="dose" cx="178.57512356874537" cy="80.5010951365716" r="2.688806904065505"/><circle class="dose" cx="173.62999324077458" cy="82.79436157314609" r="2.3614738896575305"/><circle class="dose" cx="168.68486291280382" cy="85.08762800972063" r="2.0341408752495562"/><circle class="dose" cx="163.73973258483306" cy="87.38089444629512" r="1.7068078608415813"/><circle class="dose" cx="158.79460225686228" cy="89.67416088286961" r="1.379474846433607"/><circle class="dose" cx="153.84947192889155" cy="91.96742731944411" r="1.0521418320256324"/></g>
+<g class="scene scene-transfer"><g class="sx-stake" data-role="subject"><path class="sx-stake-post" d="M307.53280086461984,147.26074638410338L307.53280086461984,111.76997845756661"/><path class="sx-stake-flag" d="M307.53280086461984,111.76997845756661L318.41697171256044,123.06591803852899L307.53280086461984,121.91019786514855Z"/></g></g></svg></div>
+        <figcaption id="caption">Survey points on a shared grid</figcaption>
+        <nav class="plate-nav" aria-label="Illustration chapters" hidden>
+          <a id="previous" href="#survey">← Previous</a>
+          <a href="#thread-nav">Threads</a>
+          <a id="next" href="#classify">Next →</a>
+        </nav>
+      </div>
+    </figure>
+
+    <div class="chapters">
+<section class="chapter" id="survey" data-caption="Survey points on a shared grid" tabindex="-1">
+  <header class="chapter-heading">
+    <p class="meta">1662–1859 / Count populations, fit measurements, and compare exposures</p>
+    <h2>Where are we measuring?</h2>
+    <p>Survey points tie scattered measurements to shared coordinates. Broadbalk’s strips hold a different kind of record: what was applied to each plot and when.</p>
+  </header>
+  <ol class="milestones">
+    <li class="milestone" data-threads="Apply">
+      <div class="record-meta"><h3>1662</h3><span class="tags"><span class="tag" data-thread="Apply">Apply</span></span></div>
+      <p><strong>John Graunt</strong> analyzed London’s Bills of Mortality. Recurring counts of deaths and christenings revealed patterns at population scale.</p>
+      <p class="sources"><a href="https://wellcomecollection.org/works/dk8v6pxn">Original book</a></p>
+    </li>
+    <li class="milestone" data-threads="Bayes">
+      <div class="record-meta"><h3>1763–1812</h3><span class="tags"><span class="tag" data-thread="Bayes">Bayes</span></span></div>
+      <p><strong>Thomas Bayes</strong>, whose essay was published posthumously by <strong>Richard Price</strong>, worked backward from observed outcomes to an unknown probability. <strong>Pierre-Simon Laplace</strong> developed inverse probability further and included it in his 1812 treatise. The early nineteenth-century date belongs to Laplace’s treatise.</p>
+      <p class="sources"><a href="https://www.gtfp.cs.rhul.ac.uk/pulskamp/Bayes/bayesessay-rjp.pdf">Bayes’s essay</a> · <a href="https://www.e-rara.ch/zut/content/titleinfo/2802935">Laplace’s treatise</a></p>
+    </li>
+    <li class="milestone" data-threads="Map">
+      <div class="record-meta"><h3>1805–1809</h3><span class="tags"><span class="tag" data-thread="Map">Map</span></span></div>
+      <p><strong>Adrien-Marie Legendre</strong> published least squares in 1805. <strong>Carl Friedrich Gauss</strong> connected it to a probability model for observational error in 1809. Astronomers could combine measurements that disagreed into one fitted orbit.</p>
+      <p class="sources"><a href="https://en.wikisource.org/wiki/A_Source_Book_in_Mathematics/Legendre_on_Least_Squares">Legendre’s text</a> · <a href="https://link.springer.com/article/10.1007/s00407-022-00291-w">Gauss’s derivation in context</a></p>
+    </li>
+    <li class="milestone" data-threads="Apply">
+      <div class="record-meta"><h3>1805–1816</h3><span class="tags"><span class="tag" data-thread="Apply">Apply</span></span></div>
+      <p><strong>Prussia</strong> established a statistical office in 1805 and published its first full-scale census in 1816. This made systematic population measurement a state function.</p>
+      <p class="sources"><a href="https://service.destatis.de/eLearning/modul1/lm_pg_1720.html">German Federal Statistical Office</a> · <a href="https://www.ifo.de/en/welcome-ipehd-ifo-prussian-economic-history-database">Prussian census archive</a></p>
+    </li>
+    <li class="milestone" data-threads="Map">
+      <div class="record-meta"><h3>1830s–1841</h3><span class="tags"><span class="tag" data-thread="Map">Map</span></span></div>
+      <p><strong>Friedrich Bessel and Johann Jacob Baeyer</strong> linked East Prussia to a wider triangulation network. Least squares reconciled angle observations so different routes through the network agreed geometrically. The <strong>Bessel 1841 ellipsoid</strong> is the recognizable geodetic namesake.</p>
+      <p class="sources"><a href="https://www.e-rara.ch/zut/content/titleinfo/378251">1838 survey</a> · <a href="https://doi.org/10.1016/j.hm.2010.06.003">Network adjustment history</a> · <a href="https://sg.geodatenzentrum.de/web_registry/crs-gdz/ellipsoid/Bessel_1841.html">Ellipsoid registry</a></p>
+    </li>
+    <li class="milestone" data-threads="Field">
+      <div class="record-meta"><h3>1830s–1860s</h3><span class="tags"><span class="tag" data-thread="Field">Field</span></span></div>
+      <p><strong>Carl Sprengel</strong> described the principle later popularized as <strong>Liebig’s law of the minimum</strong>. An essential nutrient in short supply can constrain growth. The short stave in the familiar barrel illustration represents that limiting nutrient.</p>
+      <p class="sources"><a href="https://doi.org/10.2136/sssaj1999.6351055x">Historical research on Sprengel and Liebig</a></p>
+    </li>
+    <li class="milestone" data-threads="Cause Apply">
+      <div class="record-meta"><h3>1843</h3><span class="tags"><span class="tag" data-thread="Cause">Cause</span><span class="tag" data-thread="Apply">Apply</span></span></div>
+      <p><strong>John Stuart Mill</strong> set out the method of difference and related rules for causal inquiry. The practical ideal is to compare situations that differ in the suspected cause and are otherwise alike in relevant ways.</p>
+      <p class="sources"><a href="https://www.cambridge.org/core/books/abs/system-of-logic-ratiocinative-and-inductive/of-the-four-methods-of-experimental-inquiry/DE059A2A8C852EABD5DAAD0EE6C20875">Mill’s chapter</a></p>
+    </li>
+    <li class="milestone" data-threads="Apply">
+      <div class="record-meta"><h3>1843</h3><span class="tags"><span class="tag" data-thread="Apply">Apply</span></span></div>
+      <p>The <strong>Seventeen Offices’ Table</strong> pooled records from British life insurers. Age-specific mortality estimates supported insurance and annuity pricing. This is mortality estimation from pooled records. Later actuarial credibility methods address how much to adjust for one insured risk’s own experience.</p>
+      <p class="sources"><a href="https://mort.soa.org/ViewTable.aspx?TableIdentity=252">Society of Actuaries table and provenance</a></p>
+    </li>
+    <li class="milestone turning-point" data-threads="Field Cause">
+      <div class="record-meta"><h3>1843–1900</h3><span class="tags"><span class="tag" data-thread="Field">Field</span><span class="tag" data-thread="Cause">Cause</span></span></div>
+      <p><strong>John Bennet Lawes and Joseph Henry Gilbert</strong> started Broadbalk at Rothamsted in 1843, with a first wheat harvest in 1844. They compared untreated strips, manure and mineral nutrients, with multiple nitrogen rates in place by the 1850s. The 1900 crop was the <strong>57th harvest</strong>. A contemporary report records roughly 12–13 bushels per acre on continuously untreated plots and 30–40 on well-manured plots. The 1900 report was a checkpoint in an ongoing experiment.</p>
+      <p class="sources"><a href="https://www.era.rothamsted.ac.uk/Broadbalk">Rothamsted’s experiment record</a> · <a href="https://repository.rothamsted.ac.uk/download/69423d9559b78a2243d42b86d59c094fd4da9859d030b96ea6416eba821c740c/16587691/investi00unit.pdf#page=14">Contemporary yield report</a></p>
+    </li>
+    <li class="milestone" data-threads="Cause Apply">
+      <div class="record-meta"><h3>1854–1856</h3><span class="tags"><span class="tag" data-thread="Cause">Cause</span><span class="tag" data-thread="Apply">Apply</span></span></div>
+      <p><strong>John Snow’s South London cholera comparison</strong> used households supplied by different companies whose customers were intermingled in parts of London. One supplier had moved its intake upstream. The water supply created a comparison that went beyond mapping clusters of cholera deaths.</p>
+      <p class="sources"><a href="https://www.gutenberg.org/files/66507/old/66507-h/66507-h.htm">Snow’s account</a></p>
+    </li>
+  </ol>
+</section>
+<section class="chapter" id="classify" data-caption="Soil zones under the same plots" tabindex="-1">
+  <header class="chapter-heading">
+    <p class="meta">1870s–1910s / Classify environments, measure responses, and pool evidence</p>
+    <h2>Which environments are alike?</h2>
+    <p>Soil profiles become mapped classes. Fertilizer response still depends on where and at what dose you measure it.</p>
+  </header>
+  <ol class="milestones">
+    <li class="milestone" data-threads="Map Field">
+      <div class="record-meta"><h3>1873–1875</h3><span class="tags"><span class="tag" data-thread="Map">Map</span><span class="tag" data-thread="Field">Field</span></span></div>
+      <p><strong>Ernst Beyrich</strong> led the newly founded Prussian Geological Survey. Map sheets published from 1875 included geological and agronomic information. They made the composition and agricultural character of mapped areas comparable.</p>
+      <p class="sources"><a href="https://www.berlin.de/umweltatlas/en/soil/geological-map/1937/introduction/">Berlin Environmental Atlas</a> · <a href="https://leibniz-ifl.de/en/home/research/research-supporting-infrastructures/library/map-collection/geological-map-125000">Leibniz map collection</a></p>
+    </li>
+    <li class="milestone turning-point" data-threads="Map Field">
+      <div class="record-meta"><h3>1883</h3><span class="tags"><span class="tag" data-thread="Map">Map</span><span class="tag" data-thread="Field">Field</span></span></div>
+      <p><strong>Vasily Dokuchaev’s Russian Chernozem</strong> treated black soils as bodies with a history of formation. It gave soil classification a basis in landscape and soil-forming processes. The <strong>Dokuchaev Soil Museum</strong> in St Petersburg bears his name.</p>
+      <p class="sources"><a href="https://rusneb.ru/catalog/000199_000009_003614267/">Original monograph</a> · <a href="https://www.nrcs.usda.gov/sites/default/files/2022-09/SSM-ch1.pdf">USDA history of soil survey</a> · <a href="https://www.soil-museum.ru/">Museum</a></p>
+    </li>
+    <li class="milestone" data-threads="Apply">
+      <div class="record-meta"><h3>1886</h3><span class="tags"><span class="tag" data-thread="Apply">Apply</span></span></div>
+      <p><strong>Francis Galton</strong> used seed and human stature data in his account of regression toward the mean. The human heredity work was part of his eugenics program. The statistical observation is that offspring of extreme parents tend, on average, to be less extreme on the measured trait.</p>
+      <p class="sources"><a href="https://zenodo.org/records/1449548">Original paper</a></p>
+    </li>
+    <li class="milestone" data-threads="Apply Compute">
+      <div class="record-meta"><h3>1890</h3><span class="tags"><span class="tag" data-thread="Apply">Apply</span><span class="tag" data-thread="Compute">Compute</span></span></div>
+      <p><strong>Herman Hollerith’s punched-card tabulation</strong> processed US census answers mechanically. This increased the scale and speed of administrative statistics.</p>
+      <p class="sources"><a href="https://www.census.gov/about/history/bureau-history/census-innovations/technology/tabulation-and-processing.html">US Census Bureau</a></p>
+    </li>
+    <li class="milestone" data-threads="Map">
+      <div class="record-meta"><h3>1899</h3><span class="tags"><span class="tag" data-thread="Map">Map</span></span></div>
+      <p><strong>Milton Whitney and the USDA</strong> began a federal soil survey program. Soil profiles and categories could be recorded and mapped systematically for use across regions.</p>
+      <p class="sources"><a href="https://www.nrcs.usda.gov/news/exploration-invention-and-evolution-still-abound-after-125-years-of-soil-surveys">USDA survey history</a> · <a href="https://blogs.loc.gov/maps/2024/09/unearthing-the-20th-centurys-ground-breaking-soil-surveys/">Library of Congress</a></p>
+    </li>
+    <li class="milestone" data-threads="Apply Field">
+      <div class="record-meta"><h3>1908</h3><span class="tags"><span class="tag" data-thread="Apply">Apply</span><span class="tag" data-thread="Field">Field</span></span></div>
+      <p><strong>William Sealy Gosset</strong>, a Guinness brewer working with small samples, published under the name <strong>Student</strong>. His sampling distribution made inference about a mean possible when its variability had to be estimated from a small sample.</p>
+      <p class="sources"><a href="https://doi.org/10.1093/biomet/6.1.1">Original paper</a> · <a href="https://www.dib.ie/biography/gosset-william-sealy-student-a3543">Gosset at Guinness</a></p>
+    </li>
+    <li class="milestone" data-threads="Field Design">
+      <div class="record-meta"><h3>1909</h3><span class="tags"><span class="tag" data-thread="Field">Field</span><span class="tag" data-thread="Design">Design</span></span></div>
+      <p><strong>Eilhard Alfred Mitscherlich</strong> proposed a curve in which each additional increment of fertilizer adds less yield as the crop approaches a plateau. It made the expected gain from the <em>next</em> dose a quantity to estimate.</p>
+      <p class="sources"><a href="https://ageconsearch.umn.edu/record/164366/files/tb414.pdf#page=21">Historical USDA treatment</a> · <a href="https://www.cambridge.org/core/journals/experimental-agriculture/article/doseresponse-models-to-guide-sitespecific-nutrient-management-and-lessons-for-fertiliser-trial-design-in-subsaharan-africa/A3F21310A8A5C5A4B16706B9C75BAF0D">Application to site-specific fertilizer trials</a></p>
+    </li>
+    <li class="milestone" data-threads="Map Field">
+      <div class="record-meta"><h3>1911</h3><span class="tags"><span class="tag" data-thread="Map">Map</span><span class="tag" data-thread="Field">Field</span></span></div>
+      <p><strong>Mercer and Hall’s uniformity trials</strong> measured yields across plots under uniform management. They made variation within a field an object of study and examined how the choice of plot size affects experimental error.</p>
+      <p class="sources"><a href="https://www.cambridge.org/core/journals/journal-of-agricultural-science/article/abs/experimental-error-of-field-trials/209A7960B81EEDA7233191FCD8C2A194">Original paper</a></p>
+    </li>
+    <li class="milestone" data-threads="Bayes Apply">
+      <div class="record-meta"><h3>1914 onward</h3><span class="tags"><span class="tag" data-thread="Bayes">Bayes</span><span class="tag" data-thread="Apply">Apply</span></span></div>
+      <p><strong>Albert Mowbray and early actuarial credibility</strong> addressed how much insurers should rely on a risk’s own claims history versus experience from comparable risks. The historical rules predate the Bayesian derivation of Bühlmann credibility.</p>
+      <p class="sources"><a href="https://www.actuarialstandardsboard.org/asops/credibility-procedures/">Actuarial Standards Board</a></p>
+    </li>
+  </ol>
+</section>
+<section class="chapter" id="compare" data-caption="Treatment markers inside two blocks" tabindex="-1">
+  <header class="chapter-heading">
+    <p class="meta">1920s–1940s / Design comparisons and argue over what they establish</p>
+    <h2>What changed because of treatment?</h2>
+    <p>Randomized blocks spread comparisons across field variation. The potato trials, Neyman’s pea example and the Venus dispute ask what a comparison can establish.</p>
+  </header>
+  <ol class="milestones">
+    <li class="milestone" data-threads="Cause Field">
+      <div class="record-meta"><h3>1918–1921</h3><span class="tags"><span class="tag" data-thread="Cause">Cause</span><span class="tag" data-thread="Field">Field</span></span></div>
+      <p><strong>Sewall Wright</strong> developed path analysis while working in animal genetics. The method relates observed correlations to pathways specified by a scientific model. His USDA work included extensive guinea-pig breeding records.</p>
+      <p class="sources"><a href="https://gwern.net/doc/statistics/1934-wright.pdf">Wright’s explanation of path coefficients</a> · <a href="https://www.nal.usda.gov/collections/special-collections/usda-bureau-animal-industry-guinea-pig-records">USDA breeding records</a></p>
+    </li>
+    <li class="milestone turning-point" data-threads="Field Cause">
+      <div class="record-meta"><h3>1922–1923</h3><span class="tags"><span class="tag" data-thread="Field">Field</span><span class="tag" data-thread="Cause">Cause</span></span></div>
+      <p><strong>Thomas Eden</strong> ran a potato trial at Rothamsted. <strong>Ronald Fisher and Winifred Mackenzie</strong> published the analysis of whether varieties responded differently to fertilizers. In Fisher’s worked example, twelve varieties differed clearly in yield, while apparent differences in their response to potash were comparable to plot-to-plot variation.</p>
+      <p class="sources"><a href="https://www.era.rothamsted.ac.uk/eradoc/scans/Conf13/PDF/Conf13.searchable.pdf#page=6">Rothamsted’s account</a> · <a href="https://doi.org/10.1017/S0021859600003592">1923 paper</a> · <a href="https://www.yorku.ca/pclassic/Fisher/Methods/chap7.htm">Worked analysis</a></p>
+    </li>
+    <li class="milestone" data-threads="Field Cause">
+      <div class="record-meta"><h3>1923</h3><span class="tags"><span class="tag" data-thread="Field">Field</span><span class="tag" data-thread="Cause">Cause</span></span></div>
+      <p><strong>Jerzy Neyman</strong> defined the possible yields of each variety on each plot, although a trial exposes only one of those yields per plot. Random assignment supports inference about the difference in average potential yields.</p>
+      <p class="sources"><a href="https://doi.org/10.1214/ss/1177012031">English translation of the original Polish paper</a></p>
+    </li>
+    <li class="milestone" data-threads="Apply">
+      <div class="record-meta"><h3>1924–1931</h3><span class="tags"><span class="tag" data-thread="Apply">Apply</span></span></div>
+      <p><strong>Walter Shewhart at Bell Labs</strong> introduced the control chart. Routine factory measurements could flag variation unusual enough to investigate. The action was deciding when to intervene in a production process.</p>
+      <p class="sources"><a href="https://itl.nist.gov/div898/handbook/pmc/section1/pmc11.htm">NIST history</a> · <a href="https://doi.org/10.1002/j.1538-7305.1930.tb00373.x">Shewhart’s paper</a></p>
+    </li>
+    <li class="milestone" data-threads="Field">
+      <div class="record-meta"><h3>1925–1927</h3><span class="tags"><span class="tag" data-thread="Field">Field</span></span></div>
+      <p><strong>Eden and Fisher</strong> varied nitrogen and potassium rates and compared potassium sources in potatoes. A yield depression attributed to chloride became clearer after they combined two experiments in 1927. The change in design improved what they could learn from the crops.</p>
+      <p class="sources"><a href="https://www.cambridge.org/core/journals/journal-of-agricultural-science/article/abs/studies-in-crop-variation-vi-experiments-on-the-response-of-the-potato-to-potash-and-nitrogen/3D858B32BEDB50DBE2341A9559C86319">Original report</a></p>
+    </li>
+    <li class="milestone" data-threads="Field Cause">
+      <div class="record-meta"><h3>1926–1935</h3><span class="tags"><span class="tag" data-thread="Field">Field</span><span class="tag" data-thread="Cause">Cause</span></span></div>
+      <p><strong>Fisher’s randomized field designs</strong> used replication and blocks to handle differences in growing conditions. Under a sharp no-effect hypothesis, the possible assignments give a reference distribution for a randomization test. ANOVA breaks down variation into components such as treatment, block and residual variation.</p>
+      <p class="sources"><a href="https://digital.library.adelaide.edu.au/items/218bf1e2-9ed8-418e-a2b8-f8c41aadda46">Field experiments paper</a> · <a href="https://web.ma.utexas.edu/users/mcudina/m358k-lady-tasting-tea-original.pdf">Fisher’s randomization example</a></p>
+    </li>
+    <li class="milestone" data-threads="Field Map">
+      <div class="record-meta"><h3>1926–1968</h3><span class="tags"><span class="tag" data-thread="Field">Field</span><span class="tag" data-thread="Map">Map</span></span></div>
+      <p><strong>Broadbalk changed its cropping design</strong>. From the 1930s, staggered bare fallow generally took one year in five to control weeds. From 1968, continuous wheat and crop rotations ran side by side. The five-year rotation introduced in 2018 includes winter wheat, oats and winter beans. A long-running trial can preserve treatment histories while updating other parts of its design.</p>
+      <p class="sources"><a href="https://www.era.rothamsted.ac.uk/dataset/rbk1/03-OAWWYields">Rothamsted cropping and yield records</a></p>
+    </li>
+    <li class="milestone turning-point" data-threads="Bayes Cause">
+      <div class="record-meta"><h3>1930–1937</h3><span class="tags"><span class="tag" data-thread="Bayes">Bayes</span><span class="tag" data-thread="Cause">Cause</span></span></div>
+      <p><strong>Fisher and Harold Jeffreys</strong> disputed what justified turning a likelihood into probabilities over possible explanations. Their 1937 correspondence discussed the <strong>orbit of Venus</strong>, where a conventional significance calculation and Jeffreys’s Bayesian treatment could lead to different readings of a small discrepancy. Jeffreys thought real cases of disagreement were uncommon.</p>
+      <p class="sources"><a href="https://www.cambridge.org/core/journals/mathematical-proceedings-of-the-cambridge-philosophical-society/article/abs/inverse-probability/C9AB0A7C4566A3F9FCCEC489CA854814">Fisher on inverse probability</a> · <a href="https://link.springer.com/article/10.1007/s00407-022-00298-3">Letters reproduced in historical research</a></p>
+    </li>
+    <li class="milestone" data-threads="Apply Cause">
+      <div class="record-meta"><h3>1933–1934</h3><span class="tags"><span class="tag" data-thread="Apply">Apply</span><span class="tag" data-thread="Cause">Cause</span></span></div>
+      <p><strong>Neyman and Egon Pearson</strong> framed tests in terms of repeated-decision error rates and power. <strong>Neyman’s survey-sampling paper</strong> used known sampling designs to quantify uncertainty about a population. Random selection helps answer who was measured. Random assignment helps answer what the treatment changed.</p>
+      <p class="sources"><a href="https://doi.org/10.1098/rsta.1933.0009">Tests of hypotheses</a> · <a href="https://doi.org/10.1111/j.2397-2335.1934.tb04184.x">Stratified sampling</a></p>
+    </li>
+    <li class="milestone turning-point" data-threads="Field Cause">
+      <div class="record-meta"><h3>1935</h3><span class="tags"><span class="tag" data-thread="Field">Field</span><span class="tag" data-thread="Cause">Cause</span></span></div>
+      <p><strong>Fisher and Neyman’s agricultural dispute</strong> asked what equality means when varieties have equal <em>average</em> potential yields and differ plot by plot. Page 175 presents Neyman’s hypothetical three-variety Latin square. Page 176 describes an actual pea trial. Two pea varieties had a negative, statistically inconclusive correlation of yields on neighboring plots. See the citation note below. <a href="#pea-citation">Pea data citation note</a>.</p>
+      <p class="sources"><a href="https://academic.oup.com/jrsssb/article-pdf/2/2/154/49093182/jrsssb_2_2_154.pdf#page=22">Debate, p. 175</a> · <a href="https://academic.oup.com/jrsssb/article-pdf/2/2/154/49093182/jrsssb_2_2_154.pdf#page=23">Pea experiment, p. 176</a></p>
+    </li>
+    <li class="milestone" data-threads="Map Field">
+      <div class="record-meta"><h3>1937–1938</h3><span class="tags"><span class="tag" data-thread="Map">Map</span><span class="tag" data-thread="Field">Field</span></span></div>
+      <p><strong>Jean Papadakis</strong> used neighboring plots to help account for local growing conditions. <strong>Fairfield Smith</strong> modeled how yield variability changed with plot size. These were footholds for treating field variation as spatial structure.</p>
+      <p class="sources"><a href="https://doi.org/10.2134/agronj2011.0100">Primary study of spatial methods and their lineage</a> · <a href="https://cir.nii.ac.jp/crid/1362544420096329728">Smith’s paper record</a></p>
+    </li>
+    <li class="milestone" data-threads="Bayes Map">
+      <div class="record-meta"><h3>1939–1941</h3><span class="tags"><span class="tag" data-thread="Bayes">Bayes</span><span class="tag" data-thread="Map">Map</span></span></div>
+      <p><strong>Jeffreys’s Theory of Probability</strong> sought principled defaults for priors in scientific inference. In a separate development, <strong>Hans Jenny</strong> formalized soil as a function of climate, organisms, relief, parent material and time. Jenny’s framework specifies explanatory factors and leaves the functional form to be worked out.</p>
+      <p class="sources"><a href="https://academic.oup.com/book/52862">Jeffreys’s book</a> · <a href="https://soils.landcareresearch.co.nz/topics/understanding-soils/how-do-soils-form/factors-affecting-soil-formation">Soil-forming factors</a></p>
+    </li>
+    <li class="milestone" data-threads="Cause Apply">
+      <div class="record-meta"><h3>1948</h3><span class="tags"><span class="tag" data-thread="Cause">Cause</span><span class="tag" data-thread="Apply">Apply</span></span></div>
+      <p>The British <strong>Medical Research Council’s streptomycin trial</strong>, associated with <strong>Austin Bradford Hill</strong>, randomized treatment for pulmonary tuberculosis and guarded against foreknowledge of assignments. It is a landmark transfer of experimental logic into medicine.</p>
+      <p class="sources"><a href="https://www.bmj.com/content/2/4582/769">Original trial report</a> · <a href="https://www.jameslindlibrary.org/medical-research-council-1948b/">Trial design account</a></p>
+    </li>
+  </ol>
+</section>
+<section class="chapter" id="compute" data-caption="Opposing dose ramps across two strips" tabindex="-1">
+  <header class="chapter-heading">
+    <p class="meta">1949–1979 / Simulate distributions and formalize causal evidence</p>
+    <h2>What can we learn across plots?</h2>
+    <p>Opposing fertilizer ramps probe a dose gradient. Actuarial credibility shares evidence across risks, and Monte Carlo opens a route to calculating uncertainty in richer models.</p>
+  </header>
+  <ol class="milestones">
+    <li class="milestone turning-point" data-threads="Compute">
+      <div class="record-meta"><h3>1949–1953</h3><span class="tags"><span class="tag" data-thread="Compute">Compute</span></span></div>
+      <p><strong>Nicholas Metropolis and Stanisław Ulam</strong> described Monte Carlo for mathematical physics. In 1953, <strong>Metropolis, Arianna and Marshall Rosenbluth, and Augusta and Edward Teller</strong> demonstrated a sampling algorithm on the MANIAC computer for a simulated two-dimensional particle system. A chain of moves could sample a complicated target distribution and approximate averages.</p>
+      <p class="sources"><a href="https://doi.org/10.1080/01621459.1949.10483310">Monte Carlo paper</a> · <a href="https://doi.org/10.1063/1.1699114">MANIAC study</a></p>
+    </li>
+    <li class="milestone" data-threads="Cause Apply">
+      <div class="record-meta"><h3>1950s–1965</h3><span class="tags"><span class="tag" data-thread="Cause">Cause</span><span class="tag" data-thread="Apply">Apply</span></span></div>
+      <p><strong>Richard Doll and Bradford Hill</strong> studied smoking and lung cancer. <strong>Fisher</strong> raised common causes and other explanations for the association. Hill’s 1965 lecture set out viewpoints such as temporality, dose response and consistency to help judge evidence when random assignment was unavailable.</p>
+      <p class="sources"><a href="https://www.bmj.com/content/2/5035/43.1">Fisher’s letter</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1898525/">Hill’s lecture</a></p>
+    </li>
+    <li class="milestone" data-threads="Bayes">
+      <div class="record-meta"><h3>1954–1961</h3><span class="tags"><span class="tag" data-thread="Bayes">Bayes</span></span></div>
+      <p><strong>Leonard Savage</strong> grounded personal probabilities in coherent choices under uncertainty. <strong>Herbert Robbins</strong> formalized empirical Bayes, learning about a distribution from related cases. <strong>Howard Raiffa and Robert Schlaifer</strong> developed practical Bayesian decision analysis. The debate concerned what justifies a prior as well as how to calculate with one.</p>
+      <p class="sources"><a href="https://openlibrary.org/books/OL46971356M/The_Foundations_of_Statistics">Savage</a> · <a href="https://digicoll.lib.berkeley.edu/record/112828?ln=en">Robbins</a> · <a href="https://openlibrary.org/books/OL5798532M/Applied_statistical_decision_theory">Raiffa and Schlaifer</a></p>
+    </li>
+    <li class="milestone" data-threads="Field Design">
+      <div class="record-meta"><h3>1963</h3><span class="tags"><span class="tag" data-thread="Field">Field</span><span class="tag" data-thread="Design">Design</span></span></div>
+      <p><strong>K. W. Finlay and G. N. Wilkinson</strong> measured yields of 277 barley varieties at three South Australian sites over several seasons. Their regression measured how sensitive each variety was to the overall productivity of an environment. This helped distinguish broad adaptation from responsiveness to favorable growing conditions.</p>
+      <p class="sources"><a href="https://doi.org/10.1071/AR9630742">Original study</a></p>
+    </li>
+    <li class="milestone" data-threads="Map">
+      <div class="record-meta"><h3>1963</h3><span class="tags"><span class="tag" data-thread="Map">Map</span></span></div>
+      <p><strong>Georges Matheron</strong> formalized geostatistics in the context of mineral deposits. Modeling how observations co-vary across space allowed predictions at unsampled locations with uncertainty under the spatial model. Soil mapping later used the same mathematical tools.</p>
+      <p class="sources"><a href="https://doi.org/10.2113/gsecongeo.58.8.1246">Matheron’s paper</a> · <a href="https://www.sciencedirect.com/science/article/pii/S0016706103002234">Digital soil mapping</a></p>
+    </li>
+    <li class="milestone turning-point" data-threads="Field Map">
+      <div class="record-meta"><h3>1960s</h3><span class="tags"><span class="tag" data-thread="Field">Field</span><span class="tag" data-thread="Map">Map</span></span></div>
+      <p><strong>Canadian grassland trials</strong> applied fertilizer at an increasing rate along 45-metre strips. In a trial started in 1967, the dose increased in opposite directions on successive replicated strips to reduce confounding with pre-existing fertility gradients. This is a documented literal fertilizer ramp. Broadbalk’s nineteenth-century fertilizer rates were separate strip treatments.</p>
+      <p class="sources"><a href="https://harvest.usask.ca/server/api/core/bitstreams/528dd8b8-9c6d-4e84-9459-f81e63e80015/content#page=1">Original grassland report</a></p>
+    </li>
+    <li class="milestone turning-point" data-threads="Bayes Apply">
+      <div class="record-meta"><h3>1967</h3><span class="tags"><span class="tag" data-thread="Bayes">Bayes</span><span class="tag" data-thread="Apply">Apply</span></span></div>
+      <p><strong>Hans Bühlmann</strong> formalized the Bayesian connection in actuarial credibility. The best linear estimate in his framework balances an insured risk’s record with pooled experience. This is the insurance example of partial pooling discussed alongside sparse field trials.</p>
+      <p class="sources"><a href="https://www.casact.org/abstract/experience-rating-and-credibility">Bühlmann’s paper</a></p>
+    </li>
+    <li class="milestone" data-threads="Compute">
+      <div class="record-meta"><h3>1970</h3><span class="tags"><span class="tag" data-thread="Compute">Compute</span></span></div>
+      <p><strong>W. K. Hastings</strong> generalized the Metropolis acceptance rule to handle a broader class of proposals. A worked application generated random orthogonal matrices. The methodological advance applied independently of any one empirical domain.</p>
+      <p class="sources"><a href="https://doi.org/10.1093/biomet/57.1.97">Original paper</a></p>
+    </li>
+    <li class="milestone" data-threads="Cause">
+      <div class="record-meta"><h3>1974</h3><span class="tags"><span class="tag" data-thread="Cause">Cause</span></span></div>
+      <p><strong>Donald Rubin</strong> formulated treatment effects in the potential-outcomes framework for randomized and nonrandomized studies. In observational data, comparability requires substantive assumptions about how treatment was assigned.</p>
+      <p class="sources"><a href="https://dash.harvard.edu/entities/publication/73120378-82c0-6bd4-e053-0100007fdf3b">Original paper</a></p>
+    </li>
+    <li class="milestone" data-threads="Field Compute">
+      <div class="record-meta"><h3>1978–1979</h3><span class="tags"><span class="tag" data-thread="Field">Field</span><span class="tag" data-thread="Compute">Compute</span></span></div>
+      <p><strong>Martin Crowder</strong> published counts of seeds germinating on 21 plates, with two seed types and two extracts. The data later became a BUGS example for plate-level variation. <strong>Bradley Efron</strong> separately introduced the bootstrap, which estimates sampling uncertainty by resampling observed data. MCMC samples from a specified target distribution.</p>
+      <p class="sources"><a href="https://doi.org/10.2307/2346223">Seed data paper</a> · <a href="https://chjackson.github.io/openbugsdoc/Examples/Seeds.html">BUGS example</a> · <a href="https://doi.org/10.1214/aos/1176344552">Efron’s paper</a></p>
+    </li>
+  </ol>
+</section>
+<section class="chapter" id="transfer" data-caption="Trial plots and a candidate site across the river" tabindex="-1">
+  <header class="chapter-heading">
+    <p class="meta">1984 onward / Fit richer models, act by location, and ask what transfers</p>
+    <h2>What should we try at the next site?</h2>
+    <p>Spatial models recover patterns between measurements. Envirotyping describes the next field, where a prescription can be tested under local conditions.</p>
+  </header>
+  <ol class="milestones">
+    <li class="milestone" data-threads="Compute Bayes Map">
+      <div class="record-meta"><h3>1984</h3><span class="tags"><span class="tag" data-thread="Compute">Compute</span><span class="tag" data-thread="Bayes">Bayes</span><span class="tag" data-thread="Map">Map</span></span></div>
+      <p><strong>Stuart and Donald Geman</strong> used Gibbs updates and a spatial model to restore degraded images. Neighboring pixels informed each other. Imaging exposed a problem familiar from fields: locality carries information about what is unobserved.</p>
+      <p class="sources"><a href="https://doi.org/10.1109/TPAMI.1984.4767596">Original image restoration paper</a></p>
+    </li>
+    <li class="milestone" data-threads="Cause Apply">
+      <div class="record-meta"><h3>1986–1987</h3><span class="tags"><span class="tag" data-thread="Cause">Cause</span><span class="tag" data-thread="Apply">Apply</span></span></div>
+      <p><strong>James Robins</strong> developed methods for sustained exposures. In a copper-smelter study, changing health could affect whether workers stayed employed and remained exposed to arsenic. This made treatment or exposure history part of the causal problem.</p>
+      <p class="sources"><a href="https://doi.org/10.1016/0270-0255%2886%2990088-6">Robins’s 1986 paper</a> · <a href="https://stacks.cdc.gov/view/cdc/185485/cdc_185485_DS1.pdf">Application and explanation</a></p>
+    </li>
+    <li class="milestone" data-threads="Compute">
+      <div class="record-meta"><h3>1987</h3><span class="tags"><span class="tag" data-thread="Compute">Compute</span></span></div>
+      <p><strong>Simon Duane and colleagues</strong> introduced Hybrid Monte Carlo in computational physics. Simulated dynamics guided long proposals through the target distribution. The approach is now also called Hamiltonian Monte Carlo.</p>
+      <p class="sources"><a href="https://doi.org/10.1016/0370-2693%2887%2991197-X">Original paper</a></p>
+    </li>
+    <li class="milestone" data-threads="Bayes Compute Apply">
+      <div class="record-meta"><h3>1990–1992</h3><span class="tags"><span class="tag" data-thread="Bayes">Bayes</span><span class="tag" data-thread="Compute">Compute</span><span class="tag" data-thread="Apply">Apply</span></span></div>
+      <p><strong>Alan Gelfand and Adrian Smith</strong> showed how simulation could calculate Bayesian marginal distributions, using examples including pump failures. A separate 1990 paper with <strong>Susan Hills and Amy Racine-Poon</strong> used repeated weights from 30 rats to model individual growth. <strong>BUGS</strong> demonstrated a PC prototype in 1991 and made it possible to specify a model and have software run Gibbs sampling.</p>
+      <p class="sources"><a href="https://hedibert.org/wp-content/uploads/2013/12/1990GelfandSmith.pdf#page=11">Pump example, §4.2</a> · <a href="https://doi.org/10.1080/01621459.1990.10474968">Rat growth paper</a> · <a href="https://doi.org/10.1002/sim.3680">BUGS project history</a></p>
+    </li>
+    <li class="milestone" data-threads="Map Design Field">
+      <div class="record-meta"><h3>1990s</h3><span class="tags"><span class="tag" data-thread="Map">Map</span><span class="tag" data-thread="Design">Design</span><span class="tag" data-thread="Field">Field</span></span></div>
+      <p><strong>Precision agriculture</strong> combined GPS-linked yield measurements and variable-rate equipment so growers could prescribe and apply different fertilizer rates within a field. Georeferencing linked the map, the treatment and the next yield measurement. An observational yield map can suggest where to test a change.</p>
+      <p class="sources"><a href="https://www.nationalacademies.org/read/5491/chapter/3">Contemporary National Academies report</a></p>
+    </li>
+    <li class="milestone" data-threads="Cause">
+      <div class="record-meta"><h3>1995–1996</h3><span class="tags"><span class="tag" data-thread="Cause">Cause</span></span></div>
+      <p><strong>Judea Pearl’s causal diagrams</strong> allowed researchers to ask whether explicit assumptions identify an intervention’s effect from observational data. <strong>Joshua Angrist, Guido Imbens and Donald Rubin</strong> clarified whose effect an instrumental variable identifies under specific assumptions. These methods separate the quantity we want from the conditions under which the evidence can recover it.</p>
+      <p class="sources"><a href="https://doi.org/10.1093/biomet/82.4.669">Pearl</a> · <a href="https://dash.harvard.edu/entities/publication/73120378-82c1-6bd4-e053-0100007fdf3b">Angrist, Imbens and Rubin</a></p>
+    </li>
+    <li class="milestone turning-point" data-threads="Field Map Bayes Compute">
+      <div class="record-meta"><h3>1999</h3><span class="tags"><span class="tag" data-thread="Field">Field</span><span class="tag" data-thread="Map">Map</span><span class="tag" data-thread="Bayes">Bayes</span><span class="tag" data-thread="Compute">Compute</span></span></div>
+      <p><strong>Julian Besag and David Higdon</strong> used Bayesian spatial models and MCMC for agricultural field experiments, including yields of 50 wheat varieties at El Batán, Mexico. The model represented variation in growing conditions as a spatial process while estimating variety effects. This brought computational Bayesian methods back to a problem Fisher faced at Rothamsted.</p>
+      <p class="sources"><a href="https://doi.org/10.1111/1467-9868.00201">Original paper</a> · <a href="https://cran.r-universe.dev/agridat/agridat.pdf#page=66">El Batán dataset documentation</a></p>
+    </li>
+    <li class="milestone" data-threads="Compute">
+      <div class="record-meta"><h3>2001</h3><span class="tags"><span class="tag" data-thread="Compute">Compute</span></span></div>
+      <p><strong>Leo Breiman’s Two Cultures</strong> argued for evaluating algorithmic models by their predictions on unseen observations. Predictive validation answers how well a fitted model forecasts new cases. A causal analysis additionally needs evidence or assumptions about how outcomes respond to an intervention.</p>
+      <p class="sources"><a href="https://doi.org/10.1214/ss/1009213726">Breiman’s paper</a> · <a href="https://doi.org/10.1093/biomet/82.4.669">Pearl’s causal diagrams</a></p>
+    </li>
+    <li class="milestone" data-threads="Map Compute">
+      <div class="record-meta"><h3>2003 onward</h3><span class="tags"><span class="tag" data-thread="Map">Map</span><span class="tag" data-thread="Compute">Compute</span></span></div>
+      <p><strong>Alex McBratney, Maria de Lourdes Mendonça Santos and Budiman Minasny</strong> described digital soil mapping from sampled profiles, environmental covariates and spatial or statistical models. Products such as <strong>SoilGrids</strong> estimate continuous soil properties across a grid and publish prediction uncertainty. Historical soil classes and property gradients can both inform the description of a site.</p>
+      <p class="sources"><a href="https://www.sciencedirect.com/science/article/pii/S0016706103002234">Digital soil mapping paper</a> · <a href="https://isric.org/explore/soilgrids/">ISRIC SoilGrids</a></p>
+    </li>
+    <li class="milestone" data-threads="Field Design">
+      <div class="record-meta"><h3>Late 2000s onward</h3><span class="tags"><span class="tag" data-thread="Field">Field</span><span class="tag" data-thread="Design">Design</span></span></div>
+      <p><strong>IRRI’s Nutrient Manager for Rice and Rice Crop Manager</strong> used field-specific conditions to recommend fertilizer amounts, timing and sources. This is an established instance of designing a prescription for a field. Formulating a new blend is a further product-development step.</p>
+      <p class="sources"><a href="https://webapps.irri.org/in/od/rcm/">IRRI Rice Crop Manager</a></p>
+    </li>
+    <li class="milestone" data-threads="Compute Bayes">
+      <div class="record-meta"><h3>2014–2017</h3><span class="tags"><span class="tag" data-thread="Compute">Compute</span><span class="tag" data-thread="Bayes">Bayes</span></span></div>
+      <p><strong>Matthew Hoffman and Andrew Gelman’s No-U-Turn Sampler</strong> adapted the length of Hamiltonian Monte Carlo trajectories. <strong>Stan</strong> brought this and automatic differentiation into a general modeling language for many continuous-variable models. Researchers could write the model and run a reusable sampler with diagnostics.</p>
+      <p class="sources"><a href="https://jmlr.csail.mit.edu/papers/v15/hoffman14a.html">No-U-Turn Sampler paper</a> · <a href="https://doi.org/10.18637/jss.v076.i01">Stan paper</a></p>
+    </li>
+    <li class="milestone turning-point" data-threads="Cause Map Field Design">
+      <div class="record-meta"><h3>2014–2016</h3><span class="tags"><span class="tag" data-thread="Cause">Cause</span><span class="tag" data-thread="Map">Map</span><span class="tag" data-thread="Field">Field</span><span class="tag" data-thread="Design">Design</span></span></div>
+      <p><strong>Judea Pearl and Elias Bareinboim</strong> formalized when effects can be transported between populations under stated assumptions. <strong>Yunbi Xu</strong> proposed <strong>envirotyping</strong>, bringing soil, weather and other plot-level conditions into the description of a crop experiment alongside genotype and phenotype. Together they frame the question of what must be measured to judge whether a trial result will carry over.</p>
+      <p class="sources"><a href="https://bpb-us-w2.wpmucdn.com/u.osu.edu/dist/7/36891/files/2017/07/PearlBareinboimStatSci2014ExternalValidityDoCalculus-10csxyf.pdf">Transportability paper</a> · <a href="https://doi.org/10.1007/s00122-016-2691-5">Envirotyping proposal</a></p>
+    </li>
+  </ol>
+</section>
+    </div>
+  </div>
+
+  <section class="closing" id="design"><h2>What changes when the goal becomes design?</h2><ul><li><strong>Locate and describe.</strong> A survey aligns imperfect measurements in a common geometry. Soil classification groups profiles. Digital soil mapping estimates continuous properties between sampling points and gives uncertainty about those estimates.</li><li><strong>Test and estimate.</strong> Suppose growers put more fertilizer on their poorest ground. Even an accurately fitted association between fertilizer and yield blends the response to fertilizer with the reasons those plots received it. A randomized comparison, or an observational design with defensible causal assumptions, gives the estimate an intervention interpretation.</li><li><strong>Pool and compute.</strong> A Bayesian model can share information across comparable fields and update as local trials come in. MCMC helps calculate the joint uncertainty in those estimates. Whether the effect is identifiable depends on the evidence and assumptions about treatment and outcomes.</li><li><strong>Transfer and design.</strong> Use measured conditions to ask whether a response will carry over, then work backward from the crop outcome and constraints to a dose, blend or crop trait worth testing. A prescription is already an intervention design. A newly formulated input needs its own validation. The next trial feeds evidence back into the response model.</li></ul></section>
+  <section class="closing" id="pea-citation"><h2>Citation note on Neyman’s pea data</h2><p>Neyman’s <a href="https://academic.oup.com/jrsssb/article-pdf/2/2/154/49093182/jrsssb_2_2_154.pdf#page=22">1935 reply, p. 175</a>, is the hypothetical three-variety comparison. His <a href="https://academic.oup.com/jrsssb/article-pdf/2/2/154/49093182/jrsssb_2_2_154.pdf#page=23">p. 176 footnote</a> points to his own article in <em>Polish Agric. Forest Journal</em>, vol. XII (1924), for the real pea data. The likely match is <strong>Jerzy Spława-Neyman, “O wzmożonej wydajności niektórych mieszanek,” <em>Roczniki Nauk Rolniczych</em>, 12, 58–63 (1924)</strong>. The title and pagination are corroborated by the Polish bibliography. The original data table could not be inspected, so the article identification remains provisional. The adjacent 1923 citation in the discussion is attached to a different footnote. <a href="https://ws.stat.gov.pl/WS/2021/12/gus_ws_2021_12_czeslaw_domanski_poczatki_tworczosci_naukowej_jerzego_splawy-neymana.pdf#page=14">Polish bibliography</a> · <a href="https://wbc.poznan.pl/dlibra/publication/240556/edition/206043/content">Digitized volume</a></p></section>
+  <footer><a href="#top">Back to top ↑</a></footer>
+</main>
+<script>
+  const plate = document.querySelector('.plate');
+  const caption = document.querySelector('#caption');
+  const chapters = [...document.querySelectorAll('.chapter')];
+  const entries = [...document.querySelectorAll('.milestone')];
+  const chapterLinks = [...document.querySelectorAll('.chapter-nav a')];
+  const thread = document.querySelector('#thread');
+  const count = document.querySelector('#count');
+  const previous = document.querySelector('#previous');
+  const next = document.querySelector('#next');
+  let visible = chapters;
+  let frame;
+
+  function setLink(link, chapter) {
+    link.href = chapter ? '#' + chapter.id : '#top';
+    link.setAttribute('aria-disabled', String(!chapter));
+    link.tabIndex = chapter ? 0 : -1;
+  }
+
+  function updateChapter() {
+    frame = undefined;
+    const plateBottom = plate.getBoundingClientRect().bottom;
+    const mobile = matchMedia('(max-width: 759px)').matches;
+    const trigger = mobile ? Math.max(innerHeight * .42, plateBottom + 32) : innerHeight * .42;
+    const active = visible.findLastIndex(chapter => chapter.getBoundingClientRect().top <= trigger);
+    const index = Math.max(0, active);
+    const chapter = visible[index];
+    if (plate.dataset.scene === chapter.id && plate.dataset.thread === thread.value) return;
+    plate.dataset.thread = thread.value;
+    if (plate.dataset.scene !== chapter.id) {
+      plate.dataset.scene = chapter.id;
+      caption.textContent = chapter.dataset.caption;
+    }
+    setLink(previous, visible[index - 1]);
+    setLink(next, visible[index + 1]);
+    chapterLinks.forEach(link => {
+      link.setAttribute('aria-current', link.hash === '#' + chapter.id ? 'location' : 'false');
+    });
+  }
+
+  function queueChapter() {
+    if (frame === undefined) frame = requestAnimationFrame(updateChapter);
+  }
+
+  function applyFilter() {
+    let matches = 0;
+    for (const entry of entries) {
+      entry.hidden = Boolean(thread.value) && !entry.dataset.threads.split(' ').includes(thread.value);
+      matches += Number(!entry.hidden);
+    }
+    visible = chapters.filter(chapter => {
+      chapter.hidden = !chapter.querySelector('.milestone:not([hidden])');
+      return !chapter.hidden;
+    });
+    for (const link of chapterLinks) {
+      link.hidden = document.querySelector(link.hash).hidden;
+    }
+    count.textContent = matches + ' milestones';
+    queueChapter();
+  }
+
+  document.querySelector('.thread-controls').hidden = false;
+  document.querySelector('.plate-nav').hidden = false;
+  document.documentElement.classList.add('enhanced');
+  thread.addEventListener('change', applyFilter);
+  window.addEventListener('scroll', queueChapter, { passive: true });
+  window.addEventListener('resize', queueChapter);
+  applyFilter();
+</script>
+</body>
+</html>
