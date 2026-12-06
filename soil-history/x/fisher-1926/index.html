@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fisher 1926 · Randomize, and the error bar tells the truth</title>
+<link rel="stylesheet" href="/tokens.css">
+<style>
+  html, body { margin: 0; background: var(--bg-app); color: var(--text-primary); font-family: var(--font-sans); }
+  body { padding: var(--space-md); }
+  .card { max-width: 880px; margin: 0 auto; border: 1px solid var(--border-hairline); border-radius: 10px; background: var(--bg-surface); padding: var(--space-md) var(--space-lg); box-sizing: border-box; }
+  .eyebrow { font-size: 0.75rem; color: var(--text-muted); letter-spacing: 0.04em; text-transform: uppercase; margin: 0; }
+  h1 { font-size: 1.25rem; font-weight: 600; margin: 0.15rem 0 0.2rem; line-height: 1.25; }
+  .hint { margin: 0 0 var(--space-sm); color: var(--text-secondary); font-size: 0.9rem; }
+  .steps { display: flex; flex-wrap: wrap; gap: 4px; margin: var(--space-sm) 0 4px; }
+  button { font: inherit; font-size: 0.85rem; border: 0; border-radius: var(--btn-radius); background: var(--btn-bg); color: var(--btn-text); padding: 0.35rem 0.65rem; cursor: pointer; transition: var(--transition-fast); }
+  button:hover { background: var(--btn-bg-hover); color: var(--btn-text-hover); }
+  button:active { background: var(--btn-bg-active); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+  .steps button[aria-pressed="true"] { background: var(--text-primary); color: var(--bg-app); }
+  .caption { min-height: 2.6em; margin: 4px 0 var(--space-sm); font-size: 0.85rem; color: var(--text-secondary); }
+  .caption q { color: var(--text-primary); }
+  .main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-md); align-items: start; }
+  @media (max-width: 640px) { .main { grid-template-columns: 1fr; } body { padding: var(--space-sm); } .card { padding: var(--space-sm) var(--space-md); } }
+  svg { display: block; width: 100%; height: auto; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 6px; font-size: 0.85rem; color: var(--text-secondary); }
+  .controls label { display: flex; align-items: center; gap: 6px; }
+  input[type=range] { accent-color: var(--text-primary); width: 110px; }
+  .panel-title { font-size: 0.8rem; color: var(--text-muted); margin: 0 0 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.8rem; font-variant-numeric: tabular-nums; margin: 2px 0 var(--space-sm); }
+  th, td { text-align: right; padding: 2px 4px; border-bottom: 1px solid var(--border-hairline); }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-weight: 500; color: var(--text-muted); }
+  tr.on td { color: var(--text-primary); font-weight: 600; }
+  tr:not(.on) td { color: var(--text-secondary); }
+  .foot { margin-top: var(--space-sm); padding-top: 6px; border-top: 1px solid var(--border-hairline); font-size: 0.75rem; color: var(--text-muted); line-height: 1.45; }
+  .foot a { color: var(--text-secondary); }
+  .ink { fill: var(--text-primary); } .inks { stroke: var(--text-primary); }
+  .paper { fill: var(--bg-surface); } .muted { fill: var(--text-muted); } .mutes { stroke: var(--text-muted); }
+  .hair { stroke: var(--border-medium); }
+  .lbl { font: 11px var(--font-sans); fill: var(--text-secondary); }
+  .lbl.strong { fill: var(--text-primary); font-weight: 600; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <p class="eyebrow">Fisher 1926 · The Arrangement of Field Experiments · simulated field</p>
+  <h1>Randomize, and the error bar tells the truth</h1>
+  <p class="hint">Pick a layout, then harvest. Darker soil is more fertile; the experimenter cannot see it.</p>
+
+  <div class="steps" role="group" aria-label="Plot layout">
+    <button data-d="sys" aria-pressed="true">1 · Systematic ABBA</button>
+    <button data-d="crd" aria-pressed="false">2 · Completely random</button>
+    <button data-d="rcb" aria-pressed="false">3 · Randomized blocks</button>
+    <button data-d="lsq" aria-pressed="false">4 · Latin square</button>
+  </div>
+  <p class="caption" id="caption" aria-live="polite"></p>
+
+  <div class="main">
+    <div>
+      <svg id="field" viewBox="0 0 400 300" role="img" aria-label="Isometric field of 16 plots; bars show each plot's harvest"></svg>
+      <div class="controls">
+        <button id="harvest">Harvest</button>
+        <button id="harvest20">Harvest ×20</button>
+        <label>True effect <input id="effect" type="range" min="0" max="10" step="1" value="5"> <span id="effectv">+5</span></label>
+      </div>
+    </div>
+    <div>
+      <p class="panel-title">Each harvest: estimated effect ± 95% error bar · line = true effect</p>
+      <svg id="strip" viewBox="0 0 400 120" role="img" aria-label="Recent estimates with error bars"></svg>
+      <table aria-label="Real versus estimated error by layout">
+        <thead><tr><th>Layout</th><th>Real error</th><th>Estimated</th><th>Bars catch truth</th></tr></thead>
+        <tbody id="tbl"></tbody>
+      </table>
+      <p class="panel-title" id="permtitle">No-effect hypothesis: every arrangement the layout could have drawn</p>
+      <svg id="perm" viewBox="0 0 400 96" role="img" aria-label="Randomization distribution of the difference"></svg>
+    </div>
+  </div>
+
+  <p class="foot">
+    <strong>What's simplified:</strong> simulated field and yields, not Rothamsted data. Two treatments (manured A, unmanured B) on 16 plots; a true Latin square has as many treatments as rows, so here it is the two-treatment version of its row-and-column balance. Each harvest re-draws the layout on the same field with fresh plot noise. The randomization test in the lower panel is the form Fisher made explicit later, in <em>The Design of Experiments</em> (1935).
+    Source: R. A. Fisher (1926), <a href="https://doi.org/10.23637/ROTHAMSTED.8V61Q" target="_blank" rel="noopener">The Arrangement of Field Experiments</a>, <em>J. Ministry of Agriculture</em> 33.
+  </p>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const N = 4, NP = N * N;
+  const designs = {
+    sys: { name: 'Systematic ABBA', df: 14, t: 2.145,
+      cap: 'Every row ABBA: unlike plots side by side, like plots far apart. Fisher: such layouts <q>provide altogether false estimates of error</q>.' },
+    crd: { name: 'Completely random', df: 14, t: 2.145,
+      cap: 'Eight plots drawn at random, so <q>no distinction can creep in between pairs of plots treated alike and pairs treated differently</q>.' },
+    rcb: { name: 'Randomized blocks', df: 11, t: 2.201,
+      cap: 'Four compact blocks, A and B at random inside each: between-block differences <q>completely eliminated</q>, within-block ones <q>completely randomized</q>.' },
+    lsq: { name: 'Latin square', df: 8, t: 2.306,
+      cap: 'Every row and every column balanced, chosen at random from all such layouts. Fisher found the Latin square <q>by far the most efficient</q> on uniformity-trial data.' },
+  };
+  const order = ['sys', 'crd', 'rcb', 'lsq'];
+
+  // Seeded RNG (mulberry32) and normal draws.
+  function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  let rand = rng(1926);
+  const normal = (r) => { let u = 0; while (!u) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); };
+
+  // Simulated fixed field: east-west gradient, one rich patch, one poor patch, plot-to-plot texture.
+  const fr = rng(7);
+  const fert = [];
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const cx = c + 0.5, cy = r + 0.5;
+    const g = 8 * (cx - 2) / 1.5;
+    const p1 = 7 * Math.exp(-((cx - 3.2) ** 2 + (cy - 0.8) ** 2) / 1.2);
+    const p2 = -6 * Math.exp(-((cx - 0.8) ** 2 + (cy - 3.2) ** 2) / 1.2);
+    fert.push(100 + g + p1 + p2 + 2 * normal(fr));
+  }
+  const fmin = Math.min(...fert), fmax = Math.max(...fert);
+  const PLOT_NOISE = 3;
+  const idx = (r, c) => r * N + c;
+
+  // All arrangements each layout can produce (assignment = array of 16 booleans, true = A).
+  function combos(n, k) { const out = []; const rec = (s, acc) => { if (acc.length === k) { out.push(acc.slice()); return; } for (let i = s; i < n; i++) { acc.push(i); rec(i + 1, acc); acc.pop(); } }; rec(0, []); return out; }
+  const sets = {};
+  sets.sys = [Array.from({ length: NP }, (_, i) => [0, 3].includes(i % N))];
+  sets.crd = combos(NP, 8).map(cs => { const a = Array(NP).fill(false); cs.forEach(i => a[i] = true); return a; });
+  const blocks = [0, 1, 2, 3].map(b => { const r0 = (b >> 1) * 2, c0 = (b & 1) * 2; return [idx(r0, c0), idx(r0, c0 + 1), idx(r0 + 1, c0), idx(r0 + 1, c0 + 1)]; });
+  const blockOf = Array(NP); blocks.forEach((bl, b) => bl.forEach(i => blockOf[i] = b));
+  const pairs = combos(4, 2);
+  sets.rcb = [];
+  for (const a of pairs) for (const b of pairs) for (const c of pairs) for (const d of pairs) {
+    const x = Array(NP).fill(false); [a, b, c, d].forEach((p, k) => p.forEach(j => x[blocks[k][j]] = true)); sets.rcb.push(x);
+  }
+  sets.lsq = [];
+  for (const a of pairs) for (const b of pairs) for (const c of pairs) for (const d of pairs) {
+    const rows = [a, b, c, d]; const colSum = [0, 0, 0, 0]; rows.forEach(p => p.forEach(j => colSum[j]++));
+    if (colSum.every(s => s === 2)) { const x = Array(NP).fill(false); rows.forEach((p, r) => p.forEach(j => x[idx(r, j)] = true)); sets.lsq.push(x); }
+  }
+
+  // Estimate and its error, with the analysis matched to the layout (Fisher's point (b)).
+  const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+  function diff(y, x) { let sa = 0, sb = 0; for (let i = 0; i < NP; i++) x[i] ? sa += y[i] : sb += y[i]; return (sa - sb) / 8; }
+  function ss(groups, y, gm) { let s = 0; for (const g of groups) { const m = mean(g.map(i => y[i])); s += g.length * (m - gm) ** 2; } return s; }
+  function analyse(y, x, d) {
+    const gm = mean(y), est = diff(y, x);
+    const tot = y.reduce((s, v) => s + (v - gm) ** 2, 0);
+    const trt = 16 * (est / 2) ** 2;
+    let res = tot - trt;
+    if (d === 'rcb') res -= ss(blocks, y, gm);
+    if (d === 'lsq') {
+      res -= ss([0, 1, 2, 3].map(r => [0, 1, 2, 3].map(c => idx(r, c))), y, gm);
+      res -= ss([0, 1, 2, 3].map(c => [0, 1, 2, 3].map(r => idx(r, c))), y, gm);
+    }
+    const se = Math.sqrt(Math.max(res, 0) / designs[d].df * (1 / 8 + 1 / 8));
+    return { est, se };
+  }
+
+  // State.
+  const S = { d: 'sys', effect: 5, x: sets.sys[0], y: null, hist: { sys: [], crd: [], rcb: [], lsq: [] }, grow: 1 };
+  function harvestOnce(d) {
+    const set = sets[d], x = set[Math.floor(rand() * set.length)];
+    const y = fert.map((f, i) => f + (x[i] ? S.effect : 0) + PLOT_NOISE * normal(rand));
+    const a = analyse(y, x, d);
+    S.hist[d].push({ ...a, truth: S.effect, t: designs[d].t });
+    return { x, y };
+  }
+  function prefill() { for (const d of order) { S.hist[d] = []; for (let k = 0; k < 100; k++) harvestOnce(d); } }
+
+  // Isometric field.
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const U = 46, OX = 200, OY = 58;
+  const P = (c, r, z) => [OX + (c - r) * 0.866 * U, OY + (c + r) * 0.5 * U - z * U];
+  const pts = a => a.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ');
+  function box(g, c0, r0, c1, r1, z0, z1, cls) {
+    // left-front face (r = r1), right-front face (c = c1), top
+    el('polygon', { points: pts([P(c0, r1, z0), P(c1, r1, z0), P(c1, r1, z1), P(c0, r1, z1)]), class: cls.l }, g);
+    el('polygon', { points: pts([P(c1, r0, z0), P(c1, r1, z0), P(c1, r1, z1), P(c1, r0, z1)]), class: cls.r }, g);
+    return el('polygon', { points: pts([P(c0, r0, z1), P(c1, r0, z1), P(c1, r1, z1), P(c0, r1, z1)]), class: cls.t }, g);
+  }
+  const fieldSvg = document.getElementById('field');
+  const yH = v => Math.max(0.05, (v - 70) / 55 * 1.35);
+  function drawField() {
+    fieldSvg.textContent = '';
+    const g = el('g', {}, fieldSvg);
+    // Sheet the plots stand on.
+    box(g, -0.25, -0.25, N + 0.25, N + 0.25, -0.22, 0, { l: 'sheetL', r: 'sheetR', t: 'sheetT' });
+    const plots = [];
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) plots.push([r, c]);
+    plots.sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]));
+    // Soil tops first (flat), then layout guides, then bars back to front.
+    for (const [r, c] of plots) {
+      const i = idx(r, c), f = (fert[i] - fmin) / (fmax - fmin);
+      const top = box(g, c + 0.06, r + 0.06, c + 0.94, r + 0.94, 0, 0.07, { l: 'soilL', r: 'soilR', t: 'soilT' });
+      el('polygon', { points: top.getAttribute('points'), class: 'ink', 'fill-opacity': (0.04 + 0.55 * f).toFixed(3) }, g);
+    }
+    if (S.d === 'rcb') for (const bl of [[0, 0], [0, 2], [2, 0], [2, 2]]) {
+      const [r0, c0] = bl;
+      el('polygon', { points: pts([P(c0 + 0.02, r0 + 0.02, 0.08), P(c0 + 1.98, r0 + 0.02, 0.08), P(c0 + 1.98, r0 + 1.98, 0.08), P(c0 + 0.02, r0 + 1.98, 0.08)]), fill: 'none', class: 'inks', 'stroke-width': 1.2, 'stroke-dasharray': '4 3' }, g);
+    }
+    for (const [r, c] of plots) {
+      const i = idx(r, c), A = S.x[i];
+      const h = S.y ? yH(S.y[i]) * S.grow : 0.04;
+      box(g, c + 0.34, r + 0.34, c + 0.66, r + 0.66, 0.07, 0.07 + h, A ? { l: 'aL', r: 'aR', t: 'aT' } : { l: 'bL', r: 'bR', t: 'bT' });
+    }
+    // Direct labels.
+    const legend = el('g', { transform: 'translate(8 270)' }, g);
+    el('rect', { x: 0, y: -9, width: 10, height: 10, class: 'ink' }, legend);
+    el('text', { x: 15, y: 0, class: 'lbl' }, legend).textContent = 'A manured';
+    el('rect', { x: 92, y: -9, width: 10, height: 10, class: 'paper inks', 'stroke-width': 1 }, legend);
+    el('text', { x: 107, y: 0, class: 'lbl' }, legend).textContent = 'B unmanured';
+    el('text', { x: 392, y: 270, class: 'lbl', 'text-anchor': 'end' }, g).textContent = 'Simulated field';
+  }
+
+  // Strip of recent estimates.
+  const stripSvg = document.getElementById('strip');
+  const permSvg = document.getElementById('perm');
+  function drawStrip() {
+    stripSvg.textContent = '';
+    const h = S.hist[S.d].slice(-24), lo = -8, hi = 18;
+    const Y = v => 8 + (hi - Math.max(lo, Math.min(hi, v))) / (hi - lo) * 100, X = k => 30 + k * 15;
+    el('line', { x1: 24, x2: 396, y1: Y(0), y2: Y(0), class: 'hair', 'stroke-width': 1 }, stripSvg);
+    el('text', { x: 20, y: Y(0) + 4, class: 'lbl', 'text-anchor': 'end' }, stripSvg).textContent = '0';
+    el('line', { x1: 24, x2: 396, y1: Y(S.effect), y2: Y(S.effect), class: 'inks', 'stroke-width': 1, 'stroke-dasharray': '3 3' }, stripSvg);
+    el('text', { x: 20, y: Y(S.effect) + 4, class: 'lbl strong', 'text-anchor': 'end' }, stripSvg).textContent = '+' + S.effect;
+    h.forEach((o, k) => {
+      const w = o.t * o.se, miss = Math.abs(o.est - o.truth) > w;
+      el('line', { x1: X(k), x2: X(k), y1: Y(o.est - w), y2: Y(o.est + w), class: miss ? 'inks' : 'mutes', 'stroke-width': miss ? 2 : 1 }, stripSvg);
+      el('circle', { cx: X(k), cy: Y(o.est), r: 2.8, class: miss ? 'paper inks' : 'ink', 'stroke-width': 1.5 }, stripSvg);
+    });
+  }
+  function stats(d) {
+    const h = S.hist[d]; if (!h.length) return null;
+    const rms = Math.sqrt(mean(h.map(o => (o.est - o.truth) ** 2)));
+    const se = Math.sqrt(mean(h.map(o => o.se ** 2)));
+    const cov = mean(h.map(o => Math.abs(o.est - o.truth) <= o.t * o.se ? 1 : 0));
+    return { rms, se, cov, n: h.length };
+  }
+  function drawTable() {
+    const tb = document.getElementById('tbl'); tb.textContent = '';
+    for (const d of order) {
+      const s = stats(d), tr = document.createElement('tr'); if (d === S.d) tr.className = 'on';
+      tr.innerHTML = `<td>${designs[d].name}</td><td>${s.rms.toFixed(1)}</td><td>${s.se.toFixed(1)}</td><td>${Math.round(s.cov * 100)}%</td>`;
+      tb.appendChild(tr);
+    }
+  }
+  function drawPerm() {
+    permSvg.textContent = '';
+    if (!S.y) return;
+    const obs = diff(S.y, S.x), set = sets[S.d];
+    const ds = set.map(x => diff(S.y, x));
+    const p = mean(ds.map(v => Math.abs(v) >= Math.abs(obs) - 1e-9 ? 1 : 0));
+    const lo = -16, hi = 16, nb = 40, bw = (hi - lo) / nb, X = v => 10 + (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * 380;
+    const counts = Array(nb).fill(0); ds.forEach(v => counts[Math.min(nb - 1, Math.max(0, Math.floor((v - lo) / bw)))]++);
+    const cmax = Math.max(...counts);
+    counts.forEach((n, k) => { if (!n) return; const hh = Math.max(1.5, n / cmax * 48); el('rect', { x: X(lo + k * bw) + 0.5, y: 70 - hh, width: 380 / nb - 1, height: hh, class: 'muted', 'fill-opacity': 0.55 }, permSvg); });
+    el('line', { x1: 10, x2: 390, y1: 70, y2: 70, class: 'hair' }, permSvg);
+    el('line', { x1: X(obs), x2: X(obs), y1: 8, y2: 72, class: 'inks', 'stroke-width': 2 }, permSvg);
+    const right = X(obs) > 260;
+    el('text', { x: X(obs) + (right ? -5 : 5), y: 18, class: 'lbl strong', 'text-anchor': right ? 'end' : 'start' }, permSvg).textContent = 'observed ' + (obs >= 0 ? '+' : '') + obs.toFixed(1);
+    el('text', { x: X(0), y: 86, class: 'lbl', 'text-anchor': 'middle' }, permSvg).textContent = '0';
+    document.getElementById('permtitle').textContent = 'No-effect hypothesis: ' + (set.length === 1
+      ? 'only 1 possible arrangement, so no reference distribution'
+      : `all ${set.length.toLocaleString('en')} arrangements the layout could have drawn · p = ${p < 0.001 ? '<0.001' : p.toFixed(3)}`);
+  }
+  function render() { drawField(); drawStrip(); drawTable(); drawPerm(); post(); }
+
+  // Motion: bars grow on harvest; idle tour until the first touch; still under reduced motion.
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let anim = 0;
+  function harvest(n = 1) {
+    let last; for (let k = 0; k < n; k++) last = harvestOnce(S.d);
+    S.x = last.x; S.y = last.y;
+    cancelAnimationFrame(anim);
+    if (reduce) { S.grow = 1; render(); return; }
+    const t0 = performance.now(), dur = 900;
+    drawStrip(); drawTable(); drawPerm(); post();
+    const step = now => { const u = Math.min(1, (now - t0) / dur); S.grow = 1 - (1 - u) ** 3; drawField(); if (u < 1) anim = requestAnimationFrame(step); };
+    anim = requestAnimationFrame(step);
+  }
+  function setDesign(d) {
+    S.d = d;
+    document.querySelectorAll('.steps button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.d === d)));
+    document.getElementById('caption').innerHTML = designs[d].cap;
+    harvest(1);
+  }
+
+  let tour = null, visible = true, tourK = 0;
+  function stopTour() { if (tour) { clearInterval(tour); tour = null; } }
+  function startTour() {
+    if (reduce) return;
+    tour = setInterval(() => { if (!visible) return; tourK++; if (tourK % 4 === 0) setDesign(order[(order.indexOf(S.d) + 1) % 4]); else harvest(1); }, 1800);
+  }
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(document.getElementById('card'));
+  const user = fn => e => { stopTour(); fn(e); };
+  document.querySelectorAll('.steps button').forEach(b => b.addEventListener('click', user(() => setDesign(b.dataset.d))));
+  document.getElementById('harvest').addEventListener('click', user(() => harvest(1)));
+  document.getElementById('harvest20').addEventListener('click', user(() => harvest(20)));
+  document.getElementById('effect').addEventListener('input', user(e => {
+    S.effect = +e.target.value; document.getElementById('effectv').textContent = '+' + S.effect;
+    prefill(); harvest(1);
+  }));
+
+  // Embed contract.
+  function post() { if (parent !== window) parent.postMessage({ type: 'explorable:height', slug: 'fisher-1926', height: document.documentElement.scrollHeight }, '*'); }
+  new ResizeObserver(post).observe(document.documentElement);
+  addEventListener('load', post);
+
+  prefill();
+  setDesign('sys');
+  startTour();
+})();
+</script>
+<style>
+  /* Four-tone solids on the site's monochrome tokens. */
+  .sheetT { fill: var(--bg-subtle); stroke: var(--border-medium); stroke-width: 0.8; }
+  .sheetL { fill: var(--border-hairline); } .sheetR { fill: var(--border-medium); }
+  .soilT { fill: var(--bg-surface); stroke: var(--border-medium); stroke-width: 0.6; }
+  .soilL { fill: var(--border-medium); } .soilR { fill: var(--text-muted); }
+  .aT { fill: var(--text-primary); } .aL { fill: var(--text-secondary); } .aR { fill: var(--text-muted); }
+  .aT, .aL, .aR { stroke: var(--text-primary); stroke-width: 0.6; stroke-linejoin: round; }
+  .bT { fill: var(--bg-surface); } .bL { fill: var(--bg-subtle); } .bR { fill: var(--border-hairline); }
+  .bT, .bL, .bR { stroke: var(--text-primary); stroke-width: 0.9; stroke-linejoin: round; }
+</style>
+</body>
+</html>
