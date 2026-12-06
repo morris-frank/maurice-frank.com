@@ -7,13 +7,12 @@
 <link rel="stylesheet" href="/tokens.css">
 <style>
   html, body { margin: 0; background: var(--bg-app); color: var(--text-primary); font-family: var(--font-sans); }
-  body { padding: var(--space-md); }
-  .card { max-width: 880px; margin: 0 auto; border: 1px solid var(--border-hairline); border-radius: 10px; background: var(--bg-surface); padding: var(--space-md) var(--space-lg); box-sizing: border-box; }
-  .eyebrow { font-size: 0.75rem; color: var(--text-muted); letter-spacing: 0.04em; text-transform: uppercase; margin: 0; }
-  h1 { font-size: 1.25rem; font-weight: 600; margin: 0.15rem 0 0.2rem; line-height: 1.25; }
-  .hint { margin: 0 0 var(--space-sm); color: var(--text-secondary); font-size: 0.9rem; }
+  .card { max-width: 880px; margin: 0 auto; padding: var(--space-md); box-sizing: border-box; }
+  .eyebrow { font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); margin: 0; }
+  h1 { font-size: 1.25rem; font-weight: 600; line-height: 1.25; margin: 0.15rem 0 0.25rem; }
+  .hint { font-size: 0.875rem; color: var(--text-secondary); margin: 0 0 var(--space-sm); }
   .steps { display: flex; flex-wrap: wrap; gap: 4px; margin: var(--space-sm) 0 4px; }
-  button { font: inherit; font-size: 0.85rem; border: 0; border-radius: var(--btn-radius); background: var(--btn-bg); color: var(--btn-text); padding: 0.35rem 0.65rem; cursor: pointer; transition: var(--transition-fast); }
+  button { font: inherit; font-size: 0.8125rem; border: 0; border-radius: var(--btn-radius); background: var(--btn-bg); color: var(--btn-text); padding: 0.3rem 0.65rem; cursor: pointer; transition: var(--transition-fast); }
   button:hover { background: var(--btn-bg-hover); color: var(--btn-text-hover); }
   button:active { background: var(--btn-bg-active); }
   button:focus-visible, input:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
@@ -21,7 +20,7 @@
   .caption { min-height: 2.6em; margin: 4px 0 var(--space-sm); font-size: 0.85rem; color: var(--text-secondary); }
   .caption q { color: var(--text-primary); }
   .main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-md); align-items: start; }
-  @media (max-width: 640px) { .main { grid-template-columns: 1fr; } body { padding: var(--space-sm); } .card { padding: var(--space-sm) var(--space-md); } }
+  @media (max-width: 640px) { .main { grid-template-columns: 1fr; } .card { padding: var(--space-sm); } }
   svg { display: block; width: 100%; height: auto; }
   .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 6px; font-size: 0.85rem; color: var(--text-secondary); }
   .controls label { display: flex; align-items: center; gap: 6px; }
@@ -33,10 +32,10 @@
   th { font-weight: 500; color: var(--text-muted); }
   tr.on td { color: var(--text-primary); font-weight: 600; }
   tr:not(.on) td { color: var(--text-secondary); }
-  .foot { margin-top: var(--space-sm); padding-top: 6px; border-top: 1px solid var(--border-hairline); font-size: 0.75rem; color: var(--text-muted); line-height: 1.45; }
+  .foot { font-size: 0.75rem; color: var(--text-muted); line-height: 1.45; margin-top: var(--space-sm); padding-top: var(--space-xs); border-top: 1px solid var(--border-hairline); }
   .foot a { color: var(--text-secondary); }
   .ink { fill: var(--text-primary); } .inks { stroke: var(--text-primary); }
-  .paper { fill: var(--bg-surface); } .muted { fill: var(--text-muted); } .mutes { stroke: var(--text-muted); }
+  .paper { fill: var(--bg-app); } .muted { fill: var(--text-muted); } .mutes { stroke: var(--text-muted); }
   .hair { stroke: var(--border-medium); }
   .lbl { font: 11px var(--font-sans); fill: var(--text-secondary); }
   .lbl.strong { fill: var(--text-primary); font-weight: 600; }
@@ -302,8 +301,8 @@
   }));
 
   // Embed contract.
-  function post() { if (parent !== window) parent.postMessage({ type: 'explorable:height', slug: 'fisher-1926', height: document.documentElement.scrollHeight }, '*'); }
-  new ResizeObserver(post).observe(document.documentElement);
+  function post() { if (parent !== window) parent.postMessage({ type: 'explorable:height', slug: 'fisher-1926', height: Math.ceil(document.querySelector(".card").getBoundingClientRect().bottom + scrollY) }, '*'); }
+  new ResizeObserver(post).observe(document.querySelector('.card'));
   addEventListener('load', post);
 
   prefill();

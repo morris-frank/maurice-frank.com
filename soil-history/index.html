@@ -303,7 +303,7 @@
     if (!data || data.type !== 'explorable:height') return;
     const frame = frames.find((f) => f.contentWindow === event.source);
     const height = Number(data.height);
-    if (frame && height > 0 && height < 5000) frame.style.height = Math.ceil(height) + 'px';
+    if (frame && height > 0 && height < 5000) frame.style.height = Math.ceil(height) + frame.offsetHeight - frame.clientHeight + 'px'; // + border
   });
 
   // Timeline appendix: filter by thread, collapse by period.
