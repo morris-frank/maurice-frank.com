@@ -8,20 +8,19 @@
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--bg-app); color: var(--text-primary); font-family: var(--font-sans); }
-  body { padding: var(--space-sm); }
-  .card { max-width: 800px; margin: 0 auto; border: 1px solid var(--border-hairline); border-radius: 10px; padding: var(--space-md) var(--space-md) var(--space-sm); background: var(--bg-surface); }
-  .fig { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin: 0; }
-  h1 { font-size: 1.15rem; font-weight: 600; line-height: 1.3; margin: 0.2rem 0 0.15rem; }
-  .hint { font-size: 0.85rem; color: var(--text-secondary); margin: 0 0 var(--space-sm); }
+  .card { max-width: 800px; margin: 0 auto; padding: var(--space-md); }
+  .eyebrow { font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); margin: 0; }
+  h1 { font-size: 1.25rem; font-weight: 600; line-height: 1.25; margin: 0.15rem 0 0.25rem; }
+  .hint { font-size: 0.875rem; color: var(--text-secondary); margin: 0 0 var(--space-sm); }
   .controls { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); align-items: center; justify-content: space-between; margin-bottom: var(--space-xs); }
-  .seg { display: flex; gap: 2px; flex-wrap: wrap; }
-  button { font: inherit; font-size: 0.8rem; border: 0; border-radius: var(--btn-radius); background: var(--btn-bg); color: var(--btn-text); padding: 0.3rem 0.6rem; cursor: pointer; transition: var(--transition-fast); }
+  .seg { display: flex; gap: 4px; flex-wrap: wrap; }
+  button { font: inherit; font-size: 0.8125rem; border: 0; border-radius: var(--btn-radius); background: var(--btn-bg); color: var(--btn-text); padding: 0.3rem 0.65rem; cursor: pointer; transition: var(--transition-fast); }
   button:hover { background: var(--btn-bg-hover); color: var(--btn-text-hover); }
   button[aria-pressed="true"] { background: var(--text-primary); color: var(--bg-app); }
   button:focus-visible, svg:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
   #field { width: 100%; height: auto; display: block; cursor: pointer; }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); align-items: start; }
-  @media (max-width: 560px) { .row { grid-template-columns: 1fr; } body { padding: var(--space-sm); } .card { padding: var(--space-sm); } }
+  @media (max-width: 560px) { .row { grid-template-columns: 1fr; } .card { padding: var(--space-sm); } }
   .panel h2 { font-size: 0.78rem; font-weight: 600; margin: 0 0 0.2rem; color: var(--text-secondary); }
   #chart { width: 100%; height: auto; display: block; }
   .readout { font-size: 0.88rem; margin: var(--space-xs) 0; min-height: 2.6em; }
@@ -35,7 +34,7 @@
   tr.on td.bar span { background: var(--text-primary); }
   th { font-size: 0.68rem; font-weight: 400; color: var(--text-muted); text-align: right; padding: 0 0.2rem 0.1rem; }
   th:first-child { text-align: left; }
-  .foot { font-size: 0.72rem; color: var(--text-muted); margin: var(--space-sm) 0 0; line-height: 1.45; }
+  .foot { font-size: 0.75rem; color: var(--text-muted); line-height: 1.45; margin-top: var(--space-sm); padding-top: var(--space-xs); border-top: 1px solid var(--border-hairline); }
   .foot a { color: var(--text-secondary); }
   /* iso solids: tone level × face */
   .top.l0 { fill: color-mix(in oklch, var(--text-primary) 14%, var(--bg-app)); }
@@ -47,7 +46,7 @@
   .top.l2 { fill: color-mix(in oklch, var(--text-primary) 66%, var(--bg-app)); }
   .lf.l2 { fill: color-mix(in oklch, var(--text-primary) 80%, var(--bg-app)); }
   .rt.l2 { fill: var(--text-primary); }
-  .box polygon { stroke: var(--bg-surface); stroke-width: 0.6; stroke-linejoin: round; }
+  .box polygon { stroke: var(--bg-app); stroke-width: 0.6; stroke-linejoin: round; }
   .sheet-top { fill: var(--bg-subtle); stroke: var(--border-medium); stroke-width: 1; }
   .sheet-side { fill: var(--border-hairline); stroke: var(--border-medium); stroke-width: 1; }
   .patch { fill: color-mix(in oklch, var(--text-primary) 7%, var(--bg-subtle)); }
@@ -64,7 +63,7 @@
 </head>
 <body>
 <div class="card">
-  <p class="fig">Rothamsted 1922 · Fisher &amp; Mackenzie 1923</p>
+  <p class="eyebrow">Rothamsted 1922 · Fisher &amp; Mackenzie 1923</p>
   <h1>Twelve potato varieties differed a lot; their response to potash did not</h1>
   <p class="hint">Pick a step. Click a variety or use ← → on the field.</p>
 
@@ -343,8 +342,9 @@
   render();
 
   // ---- embed contract ----
-  function post() { if (parent !== window) parent.postMessage({ type: "explorable:height", slug: SLUG, height: document.documentElement.scrollHeight }, "*"); }
+  function post() { if (parent !== window) parent.postMessage({ type: "explorable:height", slug: SLUG, height: Math.ceil(document.querySelector(".card").getBoundingClientRect().bottom + scrollY) }, "*"); }
   addEventListener("load", post); addEventListener("resize", post);
+  new ResizeObserver(post).observe(document.querySelector(".card"));
   if (document.fonts) document.fonts.ready.then(post);
 })();
 </script>
