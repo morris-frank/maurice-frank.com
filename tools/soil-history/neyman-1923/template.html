@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neyman 1923: one yield per plot is seen</title>
+<link rel="stylesheet" href="/tokens.css">
+<style>
+  /* The anatomy iso kit's CSS (MIT, Copyright (c) 2026 Ryan; see tools/soil-history/neyman-1923/kit/LICENSE-anatomy). */
+/*@ISO_CSS@*/
+  /* Kit roles mapped onto the site tokens, so the drawing follows light and dark. */
+  :root { --ink: var(--text-primary); }
+  .stage.iso {
+    --anatomy-card: var(--bg-app); --anatomy-paper: var(--bg-app); --anatomy-face: var(--bg-app);
+    --anatomy-top: color-mix(in oklch, var(--bg-app) 97%, var(--ink));
+    --anatomy-shade-0: color-mix(in oklch, var(--bg-app) 72%, black);
+    --anatomy-shade-1: color-mix(in oklch, var(--bg-app) 79%, black);
+    --anatomy-shade-2: color-mix(in oklch, var(--bg-app) 86%, black);
+    --anatomy-shade-3: color-mix(in oklch, var(--bg-app) 92%, black);
+    --anatomy-hi: var(--ink); --anatomy-mid: var(--text-muted);
+    --anatomy-lo: color-mix(in oklch, var(--ink) 42%, var(--bg-app)); --anatomy-faint: var(--border-hairline);
+    --anatomy-dot: var(--ink); --anatomy-halo: black; --anatomy-halo-opacity: .22;
+    --anatomy-mono: var(--font-sans); --anatomy-weight: .6px;
+  }
+  @media (prefers-color-scheme: dark) { .stage.iso { --anatomy-halo-opacity: .7; } }
+  /* Varieties: two accents from the Soilytix categorical palette (data register A): azure and gold. */
+  .va { --acc: #2998ed; --acc-ink: #1a67a3; }
+  .vb { --acc: #ca8407; --acc-ink: #8c5a01; }
+  @media (prefers-color-scheme: dark) { .va { --acc-ink: #5fb2f2; } .vb { --acc-ink: #e0a133; } }
+  .soil { --anatomy-top: color-mix(in oklch, var(--bg-app) 88%, var(--ink)); }
+  .grown .stem { fill: none; stroke: color-mix(in oklch, var(--acc) 70%, black); stroke-width: .9; stroke-linecap: round; }
+  .grown .ear { fill: var(--acc); }
+  .grown .ear-s { fill: color-mix(in oklch, var(--acc) 72%, black); }
+  .ghost .iso-fill { fill: var(--acc); fill-opacity: .07; }
+  .ghost .iso-line { stroke: var(--acc-ink); stroke-dasharray: 2 2; stroke-width: .9; }
+  .cover { --anatomy-top: color-mix(in oklch, var(--bg-app) 93%, var(--ink)); }
+  .bed > g { opacity: 0; transition: opacity .55s cubic-bezier(.32,.72,0,1), transform .65s cubic-bezier(.32,.72,0,1); }
+  .bed > .grown { transform: translateY(5px); }
+  .bed[data-s="grown"] > .grown, .bed[data-s="ghost"] > .ghost, .bed[data-s="cover"] > .cover { opacity: 1; transform: none; }
+  .bed[data-s="ghost"] > .grown { opacity: .2; transform: none; }
+  #field .lab { font-size: 12px; font-weight: 700; fill: var(--acc-ink); }
+  #field .q { font-size: 9px; font-weight: 700; fill: var(--text-muted); }
+  @media (prefers-reduced-motion: reduce) { .bed > g { transition: none; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg-app); color: var(--text-primary); font-family: var(--font-sans); }
+  .card { max-width: 820px; margin: 0 auto; padding: var(--space-md); }
+  @media (max-width: 560px) { .card { padding: var(--space-sm); } }
+  .eyebrow { font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); margin: 0; }
+  h1 { font-size: 1.25rem; font-weight: 600; line-height: 1.25; margin: 0.15rem 0 0.25rem; }
+  .hint { font-size: 0.875rem; color: var(--text-secondary); margin: 0 0 var(--space-sm); }
+  .steps { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  button { font: inherit; font-size: 0.8125rem; border: 0; border-radius: var(--btn-radius); background: var(--btn-bg); color: var(--btn-text); padding: 0.3rem 0.65rem; cursor: pointer; transition: var(--transition-fast); }
+  button:hover { background: var(--btn-bg-hover); color: var(--btn-text-hover); }
+  button:active { background: var(--btn-bg-active); }
+  button[aria-pressed="true"] { background: var(--text-primary); color: var(--bg-app); }
+  button:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+  .stage { display: grid; grid-template-columns: 1.7fr 1fr; gap: 8px; align-items: end; }
+  @media (max-width: 600px) { .stage { grid-template-columns: 1fr; } }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { font-family: var(--font-sans); fill: var(--text-muted); font-size: 11px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 6px; }
+  .readout { font-size: .88rem; color: var(--text-secondary); min-height: 2.6em; font-variant-numeric: tabular-nums; }
+  .readout b { color: var(--text-primary); font-weight: 600; }
+  .note { font-size: 0.75rem; color: var(--text-muted); line-height: 1.45; margin-top: var(--space-sm); padding-top: var(--space-xs); border-top: 1px solid var(--border-hairline); }
+  .note a { color: var(--text-secondary); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .fieldwrap { min-width: 0; }
+  .key { margin: 2px 0 0; font-size: .75rem; color: var(--text-muted); display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; }
+  .key span { white-space: nowrap; }
+  #hist .bar { fill: color-mix(in oklch, var(--ink) 30%, var(--bg-app)); }
+  @media (max-width: 600px) { #hist { max-height: 200px; } }
+  .sw { display: inline-block; width: 11px; height: 9px; border-radius: 2px; vertical-align: -1px; margin-right: 5px; }
+  .sw.va, .sw.vb { background: var(--acc); }
+  .sw.ghostk { border: 1px dashed var(--text-muted); }
+  .sw.tarpk { background: color-mix(in oklch, var(--bg-app) 80%, black); }
+  svg text.lab-t, svg tspan.lab-t { fill: var(--acc-ink); font-weight: 700; }
+</style>
+</head>
+<body>
+<main class="card" id="card">
+  <p class="eyebrow">Neyman 1923 · simulated field</p>
+  <h1>Each plot has a yield under every variety. A trial sees only one.</h1>
+  <p class="hint" id="hint">Assign the varieties at random, again and again. Lift the veil to see what a real trial never shows.</p>
+
+  <div class="steps" role="group" aria-label="Story steps">
+    <button data-step="1">1 · Two yields per plot</button>
+    <button data-step="2">2 · A trial sees one</button>
+    <button data-step="3">3 · Draw again</button>
+    <button data-step="4">4 · Lift the veil</button>
+  </div>
+
+  <div class="stage iso">
+    <div class="fieldwrap">
+<!--@FIELD@-->
+      <p class="key"><span><i class="sw va"></i>variety A</span><span><i class="sw vb"></i>variety B</span><span><i class="sw ghostk"></i>not planted</span><span><i class="sw tarpk"></i>veiled</span><span>crop height = potential yield</span></p>
+    </div>
+    <svg id="hist" viewBox="0 0 300 220" role="img" aria-labelledby="histDesc">
+      <desc id="histDesc">Histogram of estimated differences B minus A, one per random assignment, with the true average difference as a dashed line.</desc>
+      <g id="histG"></g>
+    </svg>
+  </div>
+
+  <div class="controls">
+    <button id="assign">Assign at random</button>
+    <button id="many">×50</button>
+    <button id="veil" aria-pressed="true">Veil lifted</button>
+    <button id="reset">Clear draws</button>
+  </div>
+  <div class="readout" id="readout" aria-live="polite"></div>
+
+  <div class="note">
+    <b>Simulated</b> yields, not Neyman's data. What's simplified: 12 plots, 6 per variety, yields measured without error (as in Neyman's §9); Neyman drew plot labels from urns without replacement and did not yet speak of randomization; the exact spread uses all 924 possible assignments.
+    Source: Splawa-Neyman (1923), §9, transl. Dąbrowska &amp; Speed, <i>Statistical Science</i> 5(4), 1990.
+    <a href="https://doi.org/10.1214/ss/1177012031" target="_blank" rel="noopener">doi:10.1214/ss/1177012031</a>
+  </div>
+</main>
+<script>
+(() => {
+  "use strict";
+  const NS = "http://www.w3.org/2000/svg";
+  const M = 12, K = 6;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Seeded RNG for the opening draws; the simulated yields themselves are built into the page.
+  let seed = 1923;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+
+  // Potential yields (simulated): a fertility gradient plus plot noise (A); B adds an effect that varies by plot.
+  const plots = /*@PLOTS@*/;
+  const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
+  const trueDiff = mean(plots.map(p => p.B - p.A));
+
+  // Every possible assignment of 6 plots to A (924) gives the exact distribution of the estimate.
+  const est = setA => {
+    let sa = 0, sb = 0;
+    for (const p of plots) setA & (1 << p.k) ? (sa += p.A) : (sb += p.B);
+    return sb / K - sa / K;
+  };
+  const all = [];
+  for (let s = 0; s < (1 << M); s++) {
+    let c = 0; for (let t = s; t; t &= t - 1) c++;
+    if (c === K) all.push(est(s));
+  }
+  const exactMean = mean(all);
+  const exactSD = Math.sqrt(mean(all.map(d => (d - exactMean) ** 2)));
+  // Expected value of the usual variance estimate s_A^2/K + s_B^2/K (finite-population S^2, m-1 denominator).
+  const S2 = xs => { const m = mean(xs); return xs.reduce((s, x) => s + (x - m) ** 2, 0) / (xs.length - 1); };
+  const usualSD = Math.sqrt(S2(plots.map(p => p.A)) / K + S2(plots.map(p => p.B)) / K);
+
+  const drawSet = () => {
+    const idx = plots.map(p => p.k);
+    for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    return idx.slice(0, K).reduce((s, k) => s | (1 << k), 0);
+  };
+
+  const state = { step: 4, veil: true, draws: [], current: null };
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+
+  // ---------- the field: drawn at build time; each bed shows its crop, a ghost, or a tarp ----------
+  const beds = [...document.querySelectorAll(".bed")];
+  const applyField = () => {
+    const cur = state.current;
+    for (const b of beds) {
+      const kk = +b.dataset.k, v = b.dataset.v;
+      const planted = cur === null || state.step === 1 ? true : ((cur & (1 << kk)) ? v === "A" : v === "B");
+      b.dataset.s = planted ? "grown" : state.veil ? "ghost" : "cover";
+    }
+  };
+
+  // ---------- histogram ----------
+  const histG = document.getElementById("histG");
+  const lo = Math.min(...all), hi = Math.max(...all), NB = 22, bw = (hi - lo) / NB;
+  const HX0 = 16, HX1 = 290, HY0 = 180, HYT = 24;
+  const xOf = d => HX0 + (d - lo) / (hi - lo) * (HX1 - HX0);
+  const bin = d => Math.min(NB - 1, Math.floor((d - lo) / bw));
+  const exactCounts = Array(NB).fill(0); all.forEach(d => exactCounts[bin(d)]++);
+  el("line", { x1: HX0, y1: HY0, x2: HX1, y2: HY0, stroke: "var(--text-muted)", "stroke-width": 0.8 }, histG);
+  const zero = xOf(0);
+  if (zero > HX0 && zero < HX1) {
+    el("line", { x1: zero, y1: HY0, x2: zero, y2: HY0 + 4, stroke: "var(--text-muted)" }, histG);
+    el("text", { x: zero, y: HY0 + 15, "text-anchor": "middle" }, histG).textContent = "0";
+  }
+  { const t = el("text", { x: HX1, y: HY0 + 15, "text-anchor": "end" }, histG);
+    t.innerHTML = 'estimate: mean <tspan class="vb lab-t">B</tspan> − mean <tspan class="va lab-t">A</tspan>'; }
+  const exactPath = el("path", { fill: "none", stroke: "var(--text-muted)", "stroke-width": 1, "stroke-dasharray": "1 2" }, histG);
+  const bars = []; for (let i = 0; i < NB; i++) bars.push(el("rect", { x: HX0 + i * (HX1 - HX0) / NB + 0.5, width: (HX1 - HX0) / NB - 1, y: HY0, height: 0, rx: 1, class: "bar" }, histG));
+  const curMark = el("path", { fill: "var(--ink)" }, histG);
+  const trueLine = el("line", { y1: HYT - 6, y2: HY0, stroke: "var(--ink)", "stroke-width": 1.2, "stroke-dasharray": "4 3" }, histG);
+  const trueLbl = el("text", { y: HYT - 10, "text-anchor": "middle", style: "fill: var(--text-primary)" }, histG);
+  const meanLbl = el("text", { x: HX0, y: 12 }, histG);
+
+  const renderHist = () => {
+    const counts = Array(NB).fill(0); state.draws.forEach(d => counts[bin(d)]++);
+    const n = state.draws.length;
+    const scaleN = Math.max(n, 30);
+    const peakExact = Math.max(...exactCounts) / all.length * scaleN;
+    const top = Math.max(...counts, peakExact, 4);
+    const hOf = c => c / top * (HY0 - HYT);
+    counts.forEach((c, i) => { const h = hOf(c); bars[i].setAttribute("y", HY0 - h); bars[i].setAttribute("height", h); });
+    const showTruth = state.veil && state.step !== 2;
+    let d = `M${HX0},${HY0}`;
+    exactCounts.forEach((c, i) => { const y = HY0 - hOf(c / all.length * scaleN); d += `V${y.toFixed(1)}H${(HX0 + (i + 1) * (HX1 - HX0) / NB).toFixed(1)}`; });
+    exactPath.setAttribute("d", d + `V${HY0}`);
+    exactPath.style.opacity = showTruth ? 1 : 0;
+    const tx = xOf(trueDiff);
+    trueLine.setAttribute("x1", tx); trueLine.setAttribute("x2", tx);
+    trueLbl.setAttribute("x", tx); trueLbl.textContent = `true average difference ${fmt(trueDiff)}`;
+    trueLine.style.opacity = trueLbl.style.opacity = showTruth ? 1 : 0;
+    if (state.current !== null && state.step !== 1) {
+      const cx = xOf(est(state.current));
+      curMark.setAttribute("d", `M${cx - 5},${HY0 + 9}L${cx + 5},${HY0 + 9}L${cx},${HY0 + 2}Z`);
+      curMark.style.opacity = 1;
+    } else curMark.style.opacity = 0;
+    meanLbl.textContent = n ? `${n} draw${n > 1 ? "s" : ""}` : "no draws yet";
+  };
+
+  const fmt = d => (d >= 0 ? "+" : "−") + Math.abs(d).toFixed(2);
+  const readout = document.getElementById("readout");
+  const renderReadout = () => {
+    const n = state.draws.length, parts = [];
+    if (state.current !== null && state.step !== 1) parts.push(`This draw <b>${fmt(est(state.current))}</b>`);
+    if (n) parts.push(`mean of ${n} draws <b>${fmt(mean(state.draws))}</b>`);
+    parts.push(state.veil ? `true <b>${fmt(trueDiff)}</b>` : `true: hidden`);
+    let s = parts.join(" · ");
+    if (state.veil && state.step === 4) s += `<br>Spread over all 924 draws <b>${exactSD.toFixed(2)}</b>; the usual formula expects <b>${usualSD.toFixed(2)}</b>. Exact would need the plot-level correlation of A and B, and no plot shows both.`;
+    readout.innerHTML = s;
+  };
+
+  const stepBtns = [...document.querySelectorAll("[data-step]")];
+  const veilBtn = document.getElementById("veil");
+  const render = () => {
+    stepBtns.forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.step === state.step)));
+    veilBtn.setAttribute("aria-pressed", String(state.veil));
+    veilBtn.textContent = state.veil ? "Veil lifted" : "Veil down";
+    applyField(); renderHist(); renderReadout(); postHeight();
+  };
+  const set = (patch) => { Object.assign(state, patch); render(); };
+  const assign = (n = 1) => {
+    let s = null;
+    for (let i = 0; i < n; i++) { s = drawSet(); state.draws.push(est(s)); }
+    set({ current: s, step: state.step === 1 ? 2 : state.step });
+  };
+
+  // ---------- idle tour: one draw every 1.6 s until the first touch, paused off screen ----------
+  let touched = false, visible = true, tour = null;
+  const stopTour = () => { touched = true; clearInterval(tour); };
+  if (!reduce) tour = setInterval(() => { if (!touched && visible && !document.hidden && state.draws.length < 400) assign(1); }, 1600);
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(document.getElementById("card"));
+
+  stepBtns.forEach(b => b.addEventListener("click", () => {
+    stopTour();
+    const st = +b.dataset.step;
+    const patch = { step: st, veil: st === 1 || st === 4 };
+    if (st >= 2 && state.current === null) { const s = drawSet(); state.draws.push(est(s)); patch.current = s; }
+    set(patch);
+  }));
+  document.getElementById("assign").addEventListener("click", () => { stopTour(); assign(1); });
+  document.getElementById("many").addEventListener("click", () => { stopTour(); assign(50); });
+  veilBtn.addEventListener("click", () => { stopTour(); set({ veil: !state.veil }); });
+  document.getElementById("reset").addEventListener("click", () => { stopTour(); set({ draws: [], current: null }); });
+
+  // ---------- embed contract ----------
+  function postHeight() {
+    if (parent !== window) parent.postMessage({ type: "explorable:height", slug: "neyman-1923", height: Math.ceil(document.querySelector(".card").getBoundingClientRect().bottom + scrollY) }, "*");
+  }
+  addEventListener("load", postHeight);
+  addEventListener("resize", postHeight);
+  if ("ResizeObserver" in window) new ResizeObserver(postHeight).observe(document.querySelector(".card"));
+
+  // First frame: 60 draws already taken, so the histogram shows the claim before any touch.
+  seed = 6;
+  const pre = () => { const idx = plots.map(p => p.k); for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; } return idx.slice(0, K).reduce((s, k) => s | (1 << k), 0); };
+  let last = null; for (let i = 0; i < 60; i++) { last = pre(); state.draws.push(est(last)); }
+  state.current = last;
+  render();
+})();
+</script>
+</body>
+</html>
