@@ -80,7 +80,7 @@ a:hover {
 /* The page's kicker, in root's subtitle handwriting. */
 .site-subtitle {
   font-family: var(--font-hand);
-  font-size: 0.9rem;
+  font-size: 1.3rem;
   font-weight: 400;
   line-height: 1.6;
   color: var(--text-secondary);
