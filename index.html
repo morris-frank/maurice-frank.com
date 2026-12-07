@@ -3262,8 +3262,9 @@
                 video.addEventListener('ended', () => { video.controls = false; });
             });
 
-            /* One item plays at a time. A playing track lifts its own card out of the grid into a floating
-               player at the bottom of the window, leaving a placeholder so nothing reflows; × puts it back. */
+            /* One item plays at a time. The playing track's card stays in the grid until scrolling pushes it
+               off the window; it then hangs at that edge and glides to a floating player at the bottom, leaving
+               a placeholder so nothing reflows. Scrolling back to its place, or ×, puts it back. */
             const media = Array.from(document.querySelectorAll('.media-card audio, .video-card video'));
             const placeholder = document.createElement('div');
             const dock = document.createElement('button');
@@ -3271,38 +3272,72 @@
             dock.className = 'media-card-dock';
             dock.setAttribute('aria-label', 'Stop playback');
             dock.innerHTML = '<svg aria-hidden="true"><use href="#i-x" /></svg>';
-            let floating = null;
+            let track = null;
+            let floating = false;
 
             function land() {
                 if (!floating) return;
-                floating.classList.remove('is-floating');
-                placeholder.replaceWith(floating);
+                track.classList.remove('is-floating');
+                track.style.translate = '';
+                placeholder.replaceWith(track);
                 dock.remove();
-                floating = null;
+                floating = false;
+                watch.observe(track);
             }
 
-            function lift(card) {
-                if (floating === card) return;
+            function lift() {
+                const from = track.getBoundingClientRect();
+                placeholder.style.height = `${from.height}px`;
+                track.before(placeholder);
+                watch.unobserve(track);
+                watch.observe(placeholder);
+                track.classList.add('is-floating');
+                track.append(dock);
+                floating = true;
+                if (reduceMotion()) return;
+                const to = track.getBoundingClientRect();
+                const top = Math.min(Math.max(from.top, 0), innerHeight - to.height);
+                track.style.transition = 'none';
+                track.style.translate = `${from.left - to.left}px ${top - to.top}px`;
+                track.offsetWidth;
+                track.style.transition = 'translate 0.4s cubic-bezier(0.2, 0.8, 0.2, 1)';
+                track.style.translate = '0 0';
+            }
+
+            const watch = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (!track) return;
+                    if (entry.target === track && !entry.isIntersecting && !track.querySelector('audio').paused) lift();
+                    if (entry.target === placeholder && entry.intersectionRatio >= 0.99) {
+                        watch.unobserve(placeholder);
+                        land();
+                    }
+                });
+            }, { threshold: [0, 0.99] });
+
+            function release() {
+                if (!track) return;
                 land();
-                placeholder.style.height = `${card.offsetHeight}px`;
-                card.before(placeholder);
-                card.classList.add('is-floating');
-                card.append(dock);
-                floating = card;
+                watch.unobserve(track);
+                track = null;
             }
 
             dock.addEventListener('click', () => {
-                floating?.querySelector('audio').pause();
-                land();
+                track?.querySelector('audio').pause();
+                release();
             });
 
             media.forEach((el) => {
                 el.addEventListener('play', () => {
                     media.forEach((other) => { if (other !== el && !other.paused) other.pause(); });
-                    if (el.tagName === 'AUDIO') lift(el.closest('.media-card'));
-                    else land();
+                    const card = el.tagName === 'AUDIO' ? el.closest('.media-card') : null;
+                    if (card === track) return;
+                    release();
+                    if (!card) return;
+                    track = card;
+                    watch.observe(card);
                 });
-                if (el.tagName === 'AUDIO') el.addEventListener('ended', land);
+                if (el.tagName === 'AUDIO') el.addEventListener('ended', release);
             });
         });
     </script>
