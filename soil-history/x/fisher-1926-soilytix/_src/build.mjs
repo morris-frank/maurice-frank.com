@@ -30,7 +30,7 @@ const steps = [
 const p = FIG.permSvg();
 const plate = k.plateHtml({
   fig: "Fig 1", title: "Simulated field", hint: "Tap the field to harvest", readout: FIG.readout(),
-  body: k.figureSvg({ width: FIG.W, height: FIG.H, label: "Sixteen soil beds on a map sheet; darker soil is more fertile; crop height is each plot's yield, lime manured, gold unmanured", body: `<g id="field">${FIG.fieldSvg()}</g>` }),
+  body: k.figureSvg({ width: FIG.W, height: FIG.H, label: "Sixteen soil beds on a map sheet; darker soil is more fertile; denser crop is higher yield, lime-edged manured, gold-edged unmanured; the measure shows this harvest’s estimate and interval against the true effect", body: `<g id="field">${FIG.fieldSvg()}</g>` }),
 }).replace('<div class="iso-plate">', '<div class="iso-plate" tabindex="0" role="button" aria-label="Harvest the field again">');
 
 const body = `
@@ -70,7 +70,7 @@ const body = `
     <svg id="perm" viewBox="0 0 400 92" role="img" aria-label="Randomization distribution of the difference">${p.svg}</svg></div>
   </div>
 </div>
-<p class="foot"><strong>What's simplified:</strong> illustrative data, a simulated field and yields, not Rothamsted data. Two treatments (manured A, unmanured B) on 16 plots; a true Latin square has as many treatments as rows, so here it is the two-treatment version of its row-and-column balance. Each harvest re-draws the layout on the same field with fresh plot noise; crop height is drawn in proportion to plot yield. The randomization test in the lower panel is the form Fisher made explicit later, in <em>The Design of Experiments</em> (1935).
+<p class="foot"><strong>What's simplified:</strong> illustrative data, a simulated field and yields, not Rothamsted data. Two treatments (manured A, unmanured B) on 16 plots; a true Latin square has as many treatments as rows, so here it is the two-treatment version of its row-and-column balance. Each harvest re-draws the layout on the same field with fresh plot noise; crop density is drawn in proportion to plot yield. The randomization test in the lower panel is the form Fisher made explicit later, in <em>The Design of Experiments</em> (1935).
 Source: R. A. Fisher (1926), <a href="https://doi.org/10.23637/ROTHAMSTED.8V61Q" target="_blank" rel="noopener">The Arrangement of Field Experiments</a>, <em>J. Ministry of Agriculture</em> 33.</p>`;
 
 const css = `<style>
@@ -85,7 +85,7 @@ const css = `<style>
 .keys{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;font-size:12px;color:#6D7471}
 .key{display:inline-flex;align-items:center;gap:6px}
 .sw{display:inline-block;width:14px;height:10px;border-radius:2px}
-.sw.a{background:#8EDE3D;box-shadow:inset 0 0 0 1px #5C9A26}.sw.b{background:#D2AE78;box-shadow:inset 0 0 0 1px #8F6430}
+.sw.a{background:#8EDE3D;box-shadow:inset 0 0 0 2px #5C9A26}.sw.b{background:#B7C79A;box-shadow:inset 0 0 0 2px #B48240}
 .sw.soil{width:30px;background:linear-gradient(90deg,#EEE8DF,#9A7853);box-shadow:inset 0 0 0 1px #B8956A}
 .controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:8px;font-size:12.5px;color:#6D7471}
 .controls label{display:flex;align-items:center;gap:6px}
