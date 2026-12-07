@@ -534,7 +534,7 @@ a:hover {
 
 .detail-title {
   font-family: var(--font-hand);
-  font-size: 1rem;
+  font-size: 1.2rem;
   font-weight: 600;
   line-height: 1.4;
   overflow-wrap: anywhere;
