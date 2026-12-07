@@ -33,6 +33,16 @@ const svgIcon = (id, cls) => {
   return svg;
 };
 
+// The build's loudness bars, drawn twice: a hairline copy and an ink copy clipped to the progress.
+function wave(peaks) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', `0 0 ${peaks.length} 2`);
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.innerHTML = peaks.map((p, i) => `<rect x="${i + 0.2}" y="${1 - p}" width="0.6" height="${2 * p}"/>`).join('');
+  return svg;
+}
+
 /* One player per episode, made when the episode is first opened and kept, so it survives switching the
    detail column to another episode. The <audio> lives in a hidden pool (a detached element would pause);
    one plays at a time. */
@@ -49,7 +59,7 @@ function player(ep) {
   const cur = h('span', {}, '0:00');
   const dur = h('span', {}, clock(duration));
   const time = h('span', { class: 'audio-player-time' }, cur, h('span', { class: 'audio-player-sep' }, '/'), dur);
-  const el = h('div', { class: 'audio-player' }, btn, seek, time);
+  const el = h('div', { class: 'audio-player' }, btn, ep.peaks ? h('div', { class: 'audio-player-wave' }, wave(ep.peaks), wave(ep.peaks), seek) : seek, time);
   let seeking = false;
 
   const pending = (on) => el.classList.toggle('is-pending', on);

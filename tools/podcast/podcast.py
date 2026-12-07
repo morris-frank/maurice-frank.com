@@ -8,6 +8,7 @@ nblm writes its own episode files and runs `build`; other tools never know about
 """
 
 import argparse
+import array
 import html
 import json
 import os
@@ -37,6 +38,16 @@ def duration(a: Path) -> int:
     return round(float(m.group(1))) if (m := re.search(r"estimated duration: ([\d.]+)", out)) else 0
 
 
+def peaks(a: Path, n: int = 120) -> list[float]:
+    """n loudness bars (RMS per slice, stretched to 0.1..1 since speech is evenly loud) for the player's waveform."""
+    pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", str(a), "-ac", "1", "-ar", "4000", "-f", "s16le", "-"], check=True, capture_output=True).stdout
+    x = array.array("h", pcm[: len(pcm) // 2 * 2])
+    k = max(1, len(x) // n)
+    rms = [(sum(v * v for v in x[i * k : (i + 1) * k]) / k) ** 0.5 for i in range(n)]
+    lo, hi = min(rms), max(rms)
+    return [round(0.1 + 0.9 * (r - lo) / ((hi - lo) or 1), 2) for r in rms]
+
+
 def turns(md: Path) -> list[dict]:
     """Speaker turns of a cappy transcript, frontmatter and comments dropped."""
     body = re.sub(r"\A---\n.*?\n---\n|<!--.*?-->", "", md.read_text(), flags=re.S)
@@ -48,6 +59,10 @@ def build() -> None:
     for p in MEDIA.glob("*/*.episode.json"):
         ep = json.loads(p.read_text())
         ep.setdefault("notebook", {"id": None, "title": ""})
+        a = p.parent / ep["audio"]["url"].rsplit("/", 1)[-1]
+        if "peaks" not in ep and ep["audio"].get("type", "").startswith("audio/") and a.exists():
+            ep["peaks"] = peaks(a)  # cached in the episode file, so each is computed once
+            p.write_text(json.dumps(ep, indent=1, ensure_ascii=False) + "\n")
         eps.append(ep)
     eps.sort(key=lambda ep: ep["date"], reverse=True)
     e = html.escape
