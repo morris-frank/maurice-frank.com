@@ -882,3 +882,49 @@ a:hover {
     animation: none;
   }
 }
+
+/* The playing episode's player, floating once its episode is closed or left (podcast.js dock). */
+.player-float {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-md);
+  z-index: 40;
+  width: min(380px, calc(100vw - 2rem));
+  transform: translateX(-50%);
+  padding: 0.65rem 2.25rem 0.5rem 0.75rem;
+  border: 1px solid var(--border-medium);
+  background: var(--bg-surface);
+  box-shadow: 0 2px 8px oklch(0 0 0 / 0.08);
+}
+
+.player-float-title {
+  display: block;
+  overflow: hidden;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-decoration: none;
+}
+
+.player-float-title:hover { text-decoration: underline; }
+.player-float .audio-player { margin-top: 0.25rem; }
+
+.player-float-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.player-float-close:hover { color: var(--text-primary); }
+.player-float-close:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+.player-float-close svg { width: 13px; height: 13px; }

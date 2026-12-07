@@ -98,6 +98,7 @@ function player(ep) {
   });
   audio.addEventListener('play', () => {
     if (nowPlaying && nowPlaying !== audio) nowPlaying.pause();
+    if (docked && docked !== p) undock();
     nowPlaying = audio;
     playing(true);
   });
@@ -108,9 +109,40 @@ function player(ep) {
   audio.addEventListener('error', () => { pending(false); time.textContent = 'unavailable'; });
   audio.addEventListener('timeupdate', sync);
   audio.addEventListener('loadedmetadata', sync);
-  const p = { el, btn };
+  const p = { el, btn, audio, ep };
   players.set(ep.id, p);
   return p;
+}
+
+/* Closing or leaving the playing episode moves its player into a card floating at the bottom of the
+   window, gliding from where it sat, as on the home page. Its title reopens the episode, which takes the
+   player back; × stops playback. */
+let docked = null;
+const dockTitle = h('a', { class: 'player-float-title' });
+const dockClose = h('button', { type: 'button', class: 'player-float-close', 'aria-label': 'Stop playback' }, svgIcon('#i-x'));
+const dockEl = h('div', { class: 'player-float', role: 'region', 'aria-label': 'Now playing' }, dockTitle, dockClose);
+dockTitle.addEventListener('click', (ev) => {
+  if (ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+  ev.preventDefault();
+  go(docked.ep.id);
+});
+dockClose.addEventListener('click', () => { docked?.audio.pause(); undock(); });
+function undock() {
+  dockEl.remove();
+  docked = null;
+}
+const playingPlayer = () => [...players.values()].find((p) => !p.audio.paused && p.ep.id !== openId);
+function dock(p, from) {
+  dockTitle.textContent = p.ep.title;
+  dockTitle.href = hrefOf(p.ep.id);
+  dockEl.insertBefore(p.el, dockClose);
+  document.body.append(dockEl);
+  docked = p;
+  if (!from || still.matches) return;
+  const to = dockEl.getBoundingClientRect();
+  const top = Math.min(Math.max(from.top, 0), innerHeight - to.height);
+  dockEl.animate({ translate: [`${from.left - to.left}px ${top - to.top}px`, '0 0'] },
+    { duration: 400, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
 }
 
 const mb = (bytes) => `${Math.max(1, Math.round(bytes / 1e6))} MB`;
@@ -295,7 +327,11 @@ function show(ep, focus) {
   const row = rows.get(ep.id);
   row.querySelector('.ep-link').setAttribute('aria-current', 'page');
   const d = $('detail');
+  const leaving = !docked && playingPlayer();
+  const from = leaving?.el.getBoundingClientRect();
   d.replaceChildren(...detail(ep));
+  if (docked?.ep.id === ep.id) undock();
+  if (leaving) dock(leaving, from);
   d.scrollTop = 0;
   // The column slides in once (CSS, on first show); switching episodes only cross-fades its content.
   if (switching && !narrow.matches && !still.matches) for (const c of d.children) c.animate({ opacity: [0, 1] }, { duration: 150, easing: 'ease-out' });
@@ -310,7 +346,10 @@ function hide(focus, missing) {
   const was = openId;
   if (was) rows.get(was)?.querySelector('.ep-link').removeAttribute('aria-current');
   openId = null;
+  const leaving = !docked && playingPlayer();
+  const from = leaving?.el.getBoundingClientRect();
   $('detail').replaceChildren();
+  if (leaving) dock(leaving, from);
   if (missing) announce('No episode at this link. Pick one from the list.');
   document.body.classList.remove('is-detail');
   document.title = TITLE;
