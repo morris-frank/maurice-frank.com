@@ -81,17 +81,11 @@ const FIG = (() => {
   const at = k => k * (PS + GAP) + (k >= 2 ? MID - GAP : 0);
   const F = at(3) + PS, CL = at(2) - MID / 2; // field width, centre line of the central alleys
   const SHEET = { x: -M, y: -M, w: F + 2 * M, d: F + 2 * M, r: 3 };
-  const W = 560, H = 330;
+  const W = 560, H = 330, MP = [408, 20]; // MP: where the measure sits, in the empty top-right corner
   const PJ = fitProjection([...boxCorners(SHEET, -1.6, 0), ...boxCorners({ x: 0, y: 0, w: F, d: F }, 0, BED + HMAX)], W, H, { pad: 10, azimuth: 40 });
   const fx = v => v.toFixed(1);
   const SOIL_POOR = '#EEE8DF', SOIL_RICH = '#9A7853';
   const mix = (a, b, f) => { const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * f).toString(16).padStart(2, '0')).join(''); };
-  const ROLE = {
-    A: { top: LIME, paper: '#77C22E', 'shade-0': '#5C9A26', 'shade-1': '#66A92A', 'shade-2': '#6FB62C', 'shade-3': '#77C22E', lo: LIME_DEEP, row: LIME_DEEP },
-    B: { top: GOLD, paper: GOLD_DEEP, 'shade-0': '#8F6430', 'shade-1': '#9C6E36', 'shade-2': '#A8783B', 'shade-3': GOLD_DEEP, lo: '#8F6430', row: '#8F6430' },
-  };
-  const tone = o => Object.entries(o).filter(([k]) => k !== 'row').map(([a, b]) => `--anatomy-${a}:${b}`).join(';');
-
   const ground = sheet(SHEET, PJ, { grid: 8 });
   const beds = [];
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
@@ -117,20 +111,29 @@ const FIG = (() => {
       pegItems.push({ depth: depthOf([x, y, 0], PJ), svg: `<path d="M${a}L${b}" stroke="${INK}" stroke-width="1.1"/><path d="M${b}L${c}L${d}Z" fill="${INK}"/>` });
     }
   }
-  const cropH = v => Math.max(0.8, Math.min(HMAX, 1.2 + (v - 80) / 45 * (HMAX - 1.2)));
-  // Crop on one bed: a block whose height is that plot's yield, lime if manured (A), gold if not (B), rows on top.
-  function crop(b, A, h) {
-    const R = ROLE[A ? 'A' : 'B'], z = BED + h, rows = [];
-    for (let x = b.cp.x + 1; x < b.cp.x + b.cp.w - 0.5; x += 1.25) rows.push(lineOnTop([x, b.cp.y + 0.5], [x, b.cp.y + b.cp.d - 0.5], z + 0.02, PJ));
-    return `<g class="crop" data-a="${A ? 1 : 0}" style="${tone(R)}">${solidSvg(slabOf(b.cp, BED, h, PJ, 2), { tone: 'lo', crease: 'none' })}<path d="${rows.join('')}" stroke="${R.row}" stroke-width=".7" fill="none" stroke-linecap="round"/></g>`;
-  }
-  function fieldSvg() {
-    const items = [];
-    for (const b of beds) items.push({ depth: b.depth, svg: crop(b, S.x[b.i], Math.max(0.5, (S.y ? cropH(S.y[b.i]) : 1.2) * S.grow)) });
+  // Crop on one bed: the kit’s plot inset 1 unit so the bed’s fertility rim stays visible (lime edge and tufts for manured A, gold edge and muted tufts for unmanured B).
+  // Tuft size is fixed; a higher-yielding plot stands denser. Cached per harvest: blue noise is costly per frame.
+  const spacing = v => 2.3 - 1 * Math.max(0, Math.min(1, (v - 85) / 35));
+  let cache = { y: undefined, svg: '' };
+  function crops() {
+    if (cache.y === S.y) return cache.svg;
+    const items = beds.map(b => ({ depth: b.depth, svg: plot({ x: b.p.x + 1, y: b.p.y + 1, w: PS - 2, d: PS - 2 }, PJ, { role: S.x[b.i] ? 'subject' : 'comparison', z: BED, spacing: S.y ? spacing(S.y[b.i]) : 2.3, rnd: seeded(b.i * 31 + 7) }) }));
     if (S.d === 'rcb') items.push(...hedgeItems);
     if (S.d === 'lsq') items.push(...pegItems);
     items.sort((a, b) => a.depth - b.depth);
-    return ground + bedSvg + items.map(it => it.svg).join('');
+    cache = { y: S.y, svg: items.map(it => it.svg).join('') };
+    return cache.svg;
+  }
+  // This harvest's estimate as the kit's measure: lime bar = its 95% interval, gold notch = the true effect.
+  const LO = -8, HI = 18, frac = v => Math.max(0, Math.min(1, (v - LO) / (HI - LO)));
+  function measureSvg() {
+    const a = S.last; if (!a) return '';
+    const w = a.t * a.se, v = (a.est >= 0 ? '+' : '−') + Math.abs(a.est).toFixed(1);
+    const top = beds.reduce((m, b) => iso([b.p.x + PS / 2, b.p.y + PS / 2, BED], PJ)[1] < iso([m.p.x + PS / 2, m.p.y + PS / 2, BED], PJ)[1] ? b : m);
+    return measure(iso([top.p.x + PS / 2, top.p.y + PS / 2, BED + 1], PJ), MP, { label: 'A − B, this harvest', value: v, unit: '± ' + w.toFixed(1), bar: [frac(a.est - w), frac(a.est + w)], notch: frac(a.truth), width: 130 });
+  }
+  function fieldSvg() {
+    return ground + bedSvg + `<g opacity="${S.grow.toFixed(2)}">${crops()}</g>` + measureSvg();
   }
 
   // ---- companions: the estimate strip and the randomization distribution, flat, same roles ----
