@@ -904,6 +904,10 @@ button.pub-authors .ellip {
 }
 
 /* Cards without a player are one link: the pill stretches over the card. */
+.media-cards-grid .media-card:not(:has(.audio-player)) .media-card-link {
+  position: static;
+}
+
 .media-cards-grid .media-card:not(:has(.audio-player)) .media-card-link::after {
   content: '';
   position: absolute;
