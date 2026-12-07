@@ -1264,106 +1264,50 @@ button.pub-authors .ellip {
   display: block;
 }
 
-/* One bar at the bottom of the window, saying what is playing and stopping it. */
-body:has(.playback-bar:not([hidden])) {
-  padding-bottom: 5rem;
-}
-
-.playback-bar {
+/* A playing track's card floats at the bottom of the window. */
+.media-cards-grid .media-card.is-floating {
   position: fixed;
   left: 50%;
   bottom: var(--space-md);
   z-index: 40;
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  column-gap: var(--space-sm);
   width: min(380px, calc(100vw - 2rem));
   transform: translateX(-50%);
-  padding: 0.5rem 0.65rem;
-  border: 1px solid var(--border-medium);
-  border-radius: 10px;
+  padding: 0.65rem 2.25rem 0.5rem 0.75rem;
+  border-color: var(--border-medium);
   background: var(--bg-surface);
   box-shadow: 0 2px 8px oklch(0 0 0 / 0.08);
 }
 
-.playback-bar[hidden] {
+.media-card.is-floating .media-card-desc,
+.media-card.is-floating .media-card-link {
   display: none;
 }
 
-:where(.playback-bar button) {
-  appearance: none;
-  flex-shrink: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.playback-bar button:focus-visible {
-  outline: 2px solid var(--text-primary);
-  outline-offset: 2px;
-}
-
-.playback-bar-toggle {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border: 1.5px solid var(--text-primary);
-  border-radius: 50%;
-  color: var(--text-primary);
-}
-
-.playback-bar-toggle svg {
-  width: 13px;
-  height: 13px;
-}
-
-.playback-bar-info {
-  display: grid;
-  min-width: 0;
-  line-height: 1.25;
-}
-
-.playback-bar-title {
-  overflow: hidden;
-  font-size: 0.875rem;
-  font-weight: 600;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: var(--text-primary);
-}
-
-.playback-bar-meta {
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.playback-bar .audio-player {
-  grid-column: 1 / -1;
-  margin-top: 0.15rem;
-  min-height: 0;
-}
-
-.playback-bar-stop {
+.media-card-dock {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
   display: grid;
   place-items: center;
   width: 1.5rem;
   height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--text-muted);
+  cursor: pointer;
 }
 
-.playback-bar-stop:hover {
+.media-card-dock:hover {
   color: var(--text-primary);
 }
 
-.playback-bar-stop svg {
+.media-card-dock:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+.media-card-dock svg {
   width: 13px;
   height: 13px;
 }

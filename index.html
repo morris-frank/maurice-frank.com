@@ -2881,44 +2881,6 @@
         </div>
     </div>
 
-    <div class="playback-bar"
-         id="playback-bar"
-         hidden>
-        <button type="button"
-                class="playback-bar-toggle"
-                data-bar-toggle
-                aria-label="Pause">
-            <svg class="audio-icon-play"
-                 aria-hidden="true">
-                <use href="#i-play" />
-            </svg>
-            <svg class="audio-icon-pause"
-                 aria-hidden="true">
-                <use href="#i-pause" />
-            </svg>
-        </button>
-        <span class="playback-bar-info">
-            <b class="playback-bar-title"></b>
-            <span class="playback-bar-meta"></span>
-        </span>
-        <button type="button"
-                class="playback-bar-stop"
-                data-bar-stop
-                aria-label="Stop playback"><svg aria-hidden="true">
-                <use href="#i-x" />
-            </svg></button>
-        <div class="audio-player">
-            <input type="range"
-                   class="audio-player-seek"
-                   data-bar-seek
-                   min="0"
-                   max="1000"
-                   value="0"
-                   step="1"
-                   aria-label="Seek">
-        </div>
-    </div>
-
     <!-- Scrollspy Navigator + photography lightbox + audio players -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -3071,7 +3033,6 @@
             const lightboxIndex = lightbox.querySelector('.photo-lightbox-index');
             const lightboxClose = lightbox.querySelector('[data-lightbox-close]');
             const lightboxStage = lightbox.querySelector('.photo-lightbox-stage');
-            const playbackBar = document.getElementById('playback-bar');
             lightboxImg.addEventListener('load', () => lightboxImg.classList.add('is-loaded'));
             let current = 0;
             let lastFocus = null;
@@ -3115,7 +3076,6 @@
                 lightbox.hidden = false;
                 lightbox.classList.add('is-open');
                 if (siteWrapper) siteWrapper.inert = true;
-                playbackBar.inert = true;
                 lightboxClose.focus();
             }
 
@@ -3134,7 +3094,6 @@
                 lightbox.classList.remove('is-open');
                 lightbox.hidden = true;
                 if (siteWrapper) siteWrapper.inert = false;
-                playbackBar.inert = false;
                 if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
             }
 
@@ -3303,62 +3262,47 @@
                 video.addEventListener('ended', () => { video.controls = false; });
             });
 
-            /* One item plays at a time, and one bar at the bottom of the window says which. */
-            const bar = document.getElementById('playback-bar');
-            const barToggle = bar.querySelector('[data-bar-toggle]');
+            /* One item plays at a time. A playing track lifts its own card out of the grid into a floating
+               player at the bottom of the window, leaving a placeholder so nothing reflows; × puts it back. */
             const media = Array.from(document.querySelectorAll('.media-card audio, .video-card video'));
-            let nowPlaying = null;
+            const placeholder = document.createElement('div');
+            const dock = document.createElement('button');
+            dock.type = 'button';
+            dock.className = 'media-card-dock';
+            dock.setAttribute('aria-label', 'Stop playback');
+            dock.innerHTML = '<svg aria-hidden="true"><use href="#i-x" /></svg>';
+            let floating = null;
 
-            const barPlayer = bar.querySelector('.audio-player');
-            const barSeek = bar.querySelector('[data-bar-seek]');
-            let barSeeking = false;
-            function syncBar() {
-                const playing = nowPlaying && !nowPlaying.paused;
-                bar.classList.toggle('is-playing', Boolean(playing));
-                barPlayer.classList.toggle('is-playing', Boolean(playing));
-                barToggle.setAttribute('aria-label', playing ? 'Pause' : 'Resume');
+            function land() {
+                if (!floating) return;
+                floating.classList.remove('is-floating');
+                placeholder.replaceWith(floating);
+                dock.remove();
+                floating = null;
             }
-            /* The bar's scrubber mirrors the playing item; seeking either one moves both. */
-            function syncBarProgress() {
-                const d = nowPlaying?.duration;
-                if (barSeeking || !(d > 0)) return;
-                const ratio = Math.min(1, nowPlaying.currentTime / d);
-                barPlayer.style.setProperty('--audio-progress', `${ratio * 100}%`);
-                barSeek.value = String(Math.round(ratio * 1000));
+
+            function lift(card) {
+                if (floating === card) return;
+                land();
+                placeholder.style.height = `${card.offsetHeight}px`;
+                card.before(placeholder);
+                card.classList.add('is-floating');
+                card.append(dock);
+                floating = card;
             }
-            barSeek.addEventListener('pointerdown', () => { barSeeking = true; });
-            barSeek.addEventListener('pointerup', () => { barSeeking = false; });
-            barSeek.addEventListener('input', () => {
-                const ratio = Number(barSeek.value) / 1000;
-                barPlayer.style.setProperty('--audio-progress', `${ratio * 100}%`);
-                if (nowPlaying?.duration > 0) nowPlaying.currentTime = ratio * nowPlaying.duration;
+
+            dock.addEventListener('click', () => {
+                floating?.querySelector('audio').pause();
+                land();
             });
 
             media.forEach((el) => {
-                const card = el.closest('.media-card, .video-card');
                 el.addEventListener('play', () => {
                     media.forEach((other) => { if (other !== el && !other.paused) other.pause(); });
-                    nowPlaying = el;
-                    bar.querySelector('.playback-bar-title').textContent = card.querySelector('.media-card-title').textContent;
-                    bar.querySelector('.playback-bar-meta').textContent = card.dataset.date ?? card.querySelector('.video-overlay-meta').textContent;
-                    setWave(barPlayer, el.closest('.audio-player')?.dataset.peaks);
-                    bar.hidden = false;
-                    syncBar();
-                    syncBarProgress();
+                    if (el.tagName === 'AUDIO') lift(el.closest('.media-card'));
+                    else land();
                 });
-                el.addEventListener('pause', syncBar);
-                el.addEventListener('timeupdate', () => { if (el === nowPlaying) syncBarProgress(); });
-            });
-
-            barToggle.addEventListener('click', () => {
-                if (!nowPlaying) return;
-                if (nowPlaying.paused) nowPlaying.play().catch(() => { });
-                else nowPlaying.pause();
-            });
-            bar.querySelector('[data-bar-stop]').addEventListener('click', () => {
-                nowPlaying?.pause();
-                nowPlaying = null;
-                bar.hidden = true;
+                if (el.tagName === 'AUDIO') el.addEventListener('ended', land);
             });
         });
     </script>
