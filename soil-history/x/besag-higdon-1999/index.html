@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Level the field, then rank the wheat · Besag &amp; Higdon 1999</title>
 <link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="kit.css">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   html { color-scheme: light dark; -webkit-text-size-adjust: 100%; }
@@ -19,42 +20,59 @@
   button:hover { background: var(--btn-bg-hover); color: var(--btn-text-hover); }
   button[aria-pressed="true"] { background: var(--text-primary); color: var(--bg-app); }
   button:focus-visible, svg:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
-  .caption { font-size: 0.875rem; color: var(--text-secondary); margin: var(--space-sm) 0 0; min-height: 2.6em; }
-  svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
-  .readout { font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--text-primary); display: flex; flex-wrap: wrap; gap: 0 var(--space-md); border-top: 1px solid var(--border-hairline); padding-top: var(--space-xs); }
+  .caption { font-size: 0.875rem; color: var(--text-secondary); margin: var(--space-sm) 0 var(--space-xs); min-height: 2.6em; }
+  svg { display: block; width: 100%; overflow: visible; touch-action: pan-y; }
+  .readout { font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--text-primary); display: flex; flex-wrap: wrap; gap: 0 var(--space-md); border-top: 1px solid var(--border-hairline); padding-top: var(--space-xs); margin-top: var(--space-xs); }
   .readout .muted { color: var(--text-muted); }
+  .readout .sel { color: var(--accent-ink); font-weight: 600; }
   footer { font-size: 0.75rem; color: var(--text-muted); line-height: 1.45; margin-top: var(--space-sm); padding-top: var(--space-xs); border-top: 1px solid var(--border-hairline); }
   footer p + p { margin-top: var(--space-2xs); }
   footer a { color: var(--text-secondary); }
 
-  /* Figure tones: monochrome, four steps, top lightest. */
-  :root { --top: oklch(0.95 0 0); --front: oklch(0.82 0 0); --side: oklch(0.72 0 0); --sel-top: var(--text-primary); --sel-front: oklch(0.38 0 0); --sel-side: oklch(0.3 0 0);
-          --sheet: var(--bg-subtle); --slab-front: oklch(0.88 0 0); --slab-side: oklch(0.83 0 0); }
+  /* One accent, for the selected variety only: azure from the Soilytix categorical register A. */
+  :root { --accent: #2998ed; --accent-ink: #1a67a3; }
+  @media (prefers-color-scheme: dark) { :root { --accent-ink: #2998ed; } }
+
+  /* The iso kit's tone roles, mapped to greys from the site's ink and paper. Soil darker, wheat lighter. */
+  #field { --anatomy-weight: .6px; --anatomy-halo: oklch(0.45 0 0); --anatomy-halo-opacity: .22; }
+  #field .sheet { --anatomy-paper: var(--bg-subtle); --anatomy-top: var(--bg-subtle); --anatomy-lo: var(--border-medium);
+    --anatomy-shade-0: oklch(0.86 0 0); --anatomy-shade-1: oklch(0.89 0 0); --anatomy-shade-2: oklch(0.92 0 0); --anatomy-shade-3: oklch(0.95 0 0); }
+  #field .soil { --anatomy-paper: oklch(0.78 0 0); --anatomy-top: oklch(0.80 0 0); --anatomy-lo: oklch(0.66 0 0);
+    --anatomy-shade-0: oklch(0.58 0 0); --anatomy-shade-1: oklch(0.63 0 0); --anatomy-shade-2: oklch(0.69 0 0); --anatomy-shade-3: oklch(0.74 0 0); }
+  #field .wheat { --anatomy-paper: oklch(0.95 0 0); --anatomy-top: oklch(0.985 0 0); --anatomy-lo: oklch(0.6 0 0);
+    --anatomy-shade-0: oklch(0.82 0 0); --anatomy-shade-1: oklch(0.86 0 0); --anatomy-shade-2: oklch(0.9 0 0); --anatomy-shade-3: oklch(0.94 0 0); }
+  #field .ears { fill: none; stroke: oklch(0.6 0 0); stroke-width: .7; stroke-linecap: round; }
+  #field .sel .wheat { --anatomy-paper: var(--accent); --anatomy-top: color-mix(in oklch, var(--accent) 55%, white); --anatomy-lo: #1a67a3;
+    --anatomy-shade-0: #1a67a3; --anatomy-shade-1: color-mix(in oklch, #1a67a3 50%, var(--accent)); --anatomy-shade-2: var(--accent); --anatomy-shade-3: color-mix(in oklch, var(--accent) 75%, white); }
+  #field .sel .ears { stroke: #1a67a3; }
+  #field .ruler { fill: none; stroke: var(--text-muted); stroke-width: .8; }
   @media (prefers-color-scheme: dark) {
-    :root { --top: oklch(0.47 0 0); --front: oklch(0.36 0 0); --side: oklch(0.31 0 0); --sel-top: oklch(0.97 0 0); --sel-front: oklch(0.8 0 0); --sel-side: oklch(0.7 0 0);
-            --slab-front: oklch(0.27 0 0); --slab-side: oklch(0.24 0 0); }
-  }
-  .t { fill: var(--top); } .f { fill: var(--front); } .s { fill: var(--side); }
-  .p path { stroke: var(--bg-app); stroke-width: 0.35; stroke-linejoin: round; }
-  .p.sel .t { fill: var(--sel-top); } .p.sel .f { fill: var(--sel-front); } .p.sel .s { fill: var(--sel-side); }
-  .sheet { fill: var(--sheet); stroke: var(--border-medium); stroke-width: 0.75; }
-  .slab-f { fill: var(--slab-front); stroke: var(--border-medium); stroke-width: 0.5; } .slab-s { fill: var(--slab-side); stroke: var(--border-medium); stroke-width: 0.5; }
-  .trend { fill: none; stroke: var(--text-primary); stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; }
-  .halo { fill: none; stroke: var(--bg-app); stroke-width: 4.5; stroke-linejoin: round; stroke-linecap: round; opacity: 0.85; }
+    #field { --anatomy-halo: oklch(0 0 0); --anatomy-halo-opacity: .55; }
+    #field .sheet { --anatomy-shade-0: oklch(0.17 0 0); --anatomy-shade-1: oklch(0.19 0 0); --anatomy-shade-2: oklch(0.22 0 0); --anatomy-shade-3: oklch(0.24 0 0); }
+    #field .soil { --anatomy-paper: oklch(0.38 0 0); --anatomy-top: oklch(0.42 0 0); --anatomy-lo: oklch(0.32 0 0);
+      --anatomy-shade-0: oklch(0.28 0 0); --anatomy-shade-1: oklch(0.31 0 0); --anatomy-shade-2: oklch(0.34 0 0); --anatomy-shade-3: oklch(0.37 0 0); }
+    #field .wheat { --anatomy-paper: oklch(0.72 0 0); --anatomy-top: oklch(0.84 0 0); --anatomy-lo: oklch(0.45 0 0);
+      --anatomy-shade-0: oklch(0.56 0 0); --anatomy-shade-1: oklch(0.61 0 0); --anatomy-shade-2: oklch(0.67 0 0); --anatomy-shade-3: oklch(0.73 0 0); }
+    #field .ears { stroke: oklch(0.5 0 0); }
+    }
   .lbl { font-family: var(--font-sans); font-size: 11px; fill: var(--text-muted); }
   .lbl.ink { fill: var(--text-primary); font-weight: 600; }
+  .lbl.acc { fill: var(--accent-ink); font-weight: 700; font-size: 12px; }
+  .flag-halo { stroke: var(--bg-app); stroke-width: 3.5px; stroke-linejoin: round; paint-order: stroke; }
+
+  /* rank chart, in the same roles */
   .axis { stroke: var(--border-medium); stroke-width: 1; }
   .zero { stroke: var(--border-medium); stroke-width: 1; stroke-dasharray: 2 3; }
   .v .naive { fill: var(--bg-app); stroke: var(--text-muted); stroke-width: 1; }
-  .v .ci { stroke: var(--text-muted); stroke-width: 1.5; stroke-linecap: round; }
+  .v .ci { stroke: var(--border-medium); stroke-width: 1.5; stroke-linecap: round; }
   .v .pm { fill: var(--text-secondary); }
-  .v.sel .naive { stroke: var(--text-primary); stroke-width: 1.5; }
-  .v.sel .ci { stroke: var(--text-primary); stroke-width: 2.5; }
-  .v.sel .pm { fill: var(--text-primary); }
+  .v.sel .naive { stroke: var(--accent-ink); stroke-width: 1.5; }
+  .v.sel .ci { stroke: var(--accent); stroke-width: 3; }
+  .v.sel .pm { fill: var(--accent-ink); }
   .band { fill: var(--bg-hover); }
-  @media (max-width: 520px) { .lbl { font-size: 22px; } #ranks .lbl.mid { display: none; } }
   .fit .ci, .fit .pm { transition: opacity 0.4s ease; }
   .nofit .ci, .nofit .pm { opacity: 0; }
+  @media (prefers-color-scheme: dark) { .v .ci { stroke: var(--text-faint); } }
 </style>
 </head>
 <body>
@@ -69,22 +87,24 @@
     <button type="button" id="run">Pause</button>
     <button type="button" id="rerun" title="Run a fresh chain with a new random seed">New chain</button>
   </div>
-  <p class="caption" id="caption">Plot height is yield. 50 wheat varieties, each once in each of three strips. Neighbouring plots rise and fall together.</p>
+  <p class="caption" id="caption">Wheat height is yield. 50 varieties, each once in each of three strips. Neighbouring plots rise and fall together.</p>
 
-  <svg id="field" viewBox="0 0 800 250" role="img" aria-label="Isometric field of three strips of 50 plots; plot height is wheat yield. The highlighted plots are the selected variety."></svg>
+  <svg id="field" class="iso-svg" role="img" aria-label="Three long strips of 50 wheat plots on a sheet; the top of each plot's wheat is its yield, the soil under it the fitted fertility trend. The selected variety's plots are blue."><g id="base"></g><g id="plots"></g><g id="over"></g></svg>
 
-  <div class="readout" aria-live="polite"><span id="ro-var"></span><span id="ro-rank"></span><span class="muted" id="ro-sweep"></span></div>
+  <div class="readout" aria-live="polite"><span id="ro-var" class="sel"></span><span id="ro-rank"></span><span class="muted" id="ro-sweep"></span></div>
 
-  <svg id="ranks" viewBox="0 0 800 172" tabindex="0" role="slider" aria-valuemin="1" aria-valuemax="50" aria-label="Variety effects. Left and right arrows pick a variety; hollow circle is the plain mean, dot and bar the model estimate with 90% interval."></svg>
+  <svg id="ranks" tabindex="0" role="slider" aria-valuemin="1" aria-valuemax="50" aria-label="Variety effects. Left and right arrows pick a variety; hollow circle is the plain mean, dot and bar the model estimate with 90% interval."></svg>
 
   <footer>
     <p>Real yields: El Batán wheat trial, Table 1 of the paper, via R package <code>agridat</code> (<code>besag.elbatan</code>). The fit runs in your browser.</p>
-    <p><strong>What’s simplified:</strong> one first-order neighbour trend per strip, weak priors and a small Gibbs sampler written for this page, not the paper’s full analysis; plot shapes drawn for readability. <a href="https://doi.org/10.1111/1467-9868.00201" target="_blank" rel="noopener">doi:10.1111/1467-9868.00201</a></p>
+    <p><strong>What’s simplified:</strong> one first-order neighbour trend per strip, weak priors and a small Gibbs sampler written for this page, not the paper’s full analysis; plot shapes drawn for readability. <a href="https://doi.org/10.1111/1467-9868.00201" target="_blank" rel="noopener">doi:10.1111/1467-9868.00201</a> · Drawn with the iso kit from <a href="https://github.com/wheresryan22/anatomy" target="_blank" rel="noopener">anatomy</a> (MIT).</p>
   </footer>
 </main>
+<script src="kit.js"></script>
 <script src="sampler.js"></script>
 <script>
 (() => {
+  const K = IsoKit;
   const { Y, G, NC, NR, NV, N, naive, grand, chain } = BH;
   const SLUG = "besag-higdon-1999";
   const NS = "http://www.w3.org/2000/svg";
@@ -92,61 +112,111 @@
   const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const f1 = (x) => x.toFixed(1);
 
-  // ---- projection: rows run along world x, strips along y, yield up z ----
-  const OX = 70, OY = 82, AX = 13.4, AY = 2.4, BX = 17, BY = 11, HZ = 23;
-  const P = (x, y, z) => [OX + x * AX - y * BX, OY + x * AY + y * BY - z * HZ];
-  const pts = (...q) => "M" + q.map((p) => f1(p[0]) + " " + f1(p[1])).join("L") + "Z";
-  const GX = 0.05, GY = 0.14; // gaps between plots and between strips
+  // ---- the object: a sheet, three strips of plots; soil height = fitted trend, wheat top = yield ----
+  // World units: a plot is PW along the strip and SD deep; heights are t/ha × ZS above the sheet.
+  const AZ = 72, EL = 30, PW = 2, SD = 5, SG = 1.6, ZS = 1.9, BASE = 0.95, YTOP = 5.3;
+  const yOf = (c) => c * (SD + SG);
+  const SHEET = { x: -3.2, y: -1.4, w: NR * PW + 4.6, d: NC * SD + (NC - 1) * SG + 2.8, r: 0.8 };
+  const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 
-  const field = document.getElementById("field");
-  // the sheet and its slab
-  const sx0 = -0.6, sx1 = NR + 0.6, sy0 = -0.4, sy1 = NC + 0.4, sd = 0.35;
-  el("path", { class: "slab-f", d: pts(P(sx0, sy1, 0), P(sx1, sy1, 0), P(sx1, sy1, -sd), P(sx0, sy1, -sd)) }, field);
-  el("path", { class: "slab-s", d: pts(P(sx1, sy0, 0), P(sx1, sy1, 0), P(sx1, sy1, -sd), P(sx1, sy0, -sd)) }, field);
-  el("path", { class: "sheet", d: pts(P(sx0, sy0, 0), P(sx1, sy0, 0), P(sx1, sy1, 0), P(sx0, sy1, 0)) }, field);
+  const field = document.getElementById("field"), base = document.getElementById("base"), over = document.getElementById("over");
+  const plotsG = document.getElementById("plots");
+  let P = null, FW = 0;
 
-  // prisms in painter's order (back to front)
-  const order = [];
-  for (let c = 0; c < NC; c++) for (let r = 0; r < NR; r++) order.push(c * NR + r);
-  order.sort((a, b) => ((a % NR) + ((a / NR) | 0)) - ((b % NR) + ((b / NR) | 0)) || a - b);
-  const prism = new Array(N);
-  const plots = el("g", {}, field);
-  for (const i of order) {
-    const g = el("g", { class: "p", "data-v": G[i] }, plots);
-    prism[i] = { g, s: el("path", { class: "s" }, g), f: el("path", { class: "f" }, g), t: el("path", { class: "t" }, g) };
+  // pre-made kit solids, repainted each frame: fill, four shades, top, edge (as K.solidSvg draws them)
+  function solidEls(parent, cls) {
+    const g = el("g", { class: "iso-solid " + cls }, parent);
+    return { fill: el("path", { class: "iso-fill" }, g), shades: [0, 1, 2, 3].map((s) => el("path", { class: "iso-shade", "data-shade": s }, g)), top: el("path", { class: "iso-top" }, g), edge: el("path", { class: "iso-line iso-edge", "data-tone": "lo" }, g) };
   }
-  const trendLayer = el("g", { opacity: 0 }, field);
-  const halos = [], trends = [];
-  for (let c = 0; c < NC; c++) { halos.push(el("path", { class: "halo" }, trendLayer)); trends.push(el("path", { class: "trend" }, trendLayer)); }
-  const flagG = el("g", {}, field);
-  const flag = el("text", { class: "lbl ink", "text-anchor": "middle" }, flagG);
+  function paint(s, p) {
+    s.fill.setAttribute("d", p.fill); s.top.setAttribute("d", p.top); s.edge.setAttribute("d", p.outline);
+    for (let k = 0; k < 4; k++) s.shades[k].setAttribute("d", p.shades[k]);
+  }
+  const plot = new Array(N);
+  for (let i = 0; i < N; i++) {
+    const g = el("g", { class: "p", "data-v": G[i] });
+    plot[i] = { g, soil: solidEls(g, "soil"), wheat: solidEls(g, "wheat"), ears: el("path", { class: "ears" }, g) };
+  }
+  const flag = el("text", { class: "lbl acc flag-halo", "text-anchor": "middle" }, over);
 
-  function drawPrism(i, z) {
-    const r = i % NR, c = (i / NR) | 0;
-    const x0 = r + GX, x1 = r + 1 - GX, y0 = c + GY, y1 = c + 1 - GY;
-    const p = prism[i];
-    p.s.setAttribute("d", pts(P(x1, y0, 0), P(x1, y1, 0), P(x1, y1, z), P(x1, y0, z)));
-    p.f.setAttribute("d", pts(P(x0, y1, 0), P(x1, y1, 0), P(x1, y1, z), P(x0, y1, z)));
-    p.t.setAttribute("d", pts(P(x0, y0, z), P(x1, y0, z), P(x1, y1, z), P(x0, y1, z)));
+  function layoutField() {
+    const W = Math.round(field.getBoundingClientRect().width) || 768;
+    if (W === FW) return false;
+    FW = W;
+    const pad = W < 480 ? 4 : 8, head = 18;
+    const pts = [];
+    for (const [x, y] of K.ringOf(SHEET, 1)) pts.push([x, y, -0.8]);
+    for (const x of [0, NR * PW]) pts.push([x, 0, YTOP * ZS], [x, SHEET.y + SHEET.d, 5.5 * ZS]);
+    const u = { origin: [0, 0], scale: 1, azimuth: AZ, elevation: EL }, flat = pts.map((p) => K.iso(p, u));
+    const ys = flat.map((p) => p[1]), xs = flat.map((p) => p[0]);
+    const s = (W - 2 * pad) / (Math.max(...xs) - Math.min(...xs));
+    const H = Math.ceil((Math.max(...ys) - Math.min(...ys)) * s + 2 * pad + head);
+    P = K.fitProjection(pts, W, H, { pad, headroom: head, azimuth: AZ, elevation: EL });
+    field.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    field.setAttribute("height", H);
+    // the sheet, its halo, and a t/ha ruler at the near-left corner
+    const yR = SHEET.y + SHEET.d - 0.9, xR = SHEET.x + 1.2;
+    let ruler = K.rise([xR, yR], 0, 5 * ZS, P), labels = "";
+    for (let t = 1; t <= 5; t++) {
+      ruler += K.segment([xR, yR, t * ZS], [xR - 0.9, yR, t * ZS], P);
+      if (t % 2) { const [lx, ly] = K.iso([xR - 1.2, yR, t * ZS], P); labels += `<text class="lbl" x="${f1(lx - 2)}" y="${f1(ly + 3.5)}" text-anchor="end">${t === 5 ? "5 t/ha" : t}</text>`; }
+    }
+    if (W < 480) ruler = labels = ""; // too cramped on a phone; the caption names the scale
+    base.innerHTML = `<path class="iso-halo" d="${K.haloOf(SHEET, -3, 0.8, P)}"/>` +
+      `<g class="sheet">${K.solidSvg(K.slabOf(SHEET, -0.8, 0.8, P, 4), { tone: "lo", crease: "none" })}</g>` +
+      `<path class="ruler" d="${ruler}"/>${labels}`;
+    // painter's order is fixed by the camera: far plots first
+    const order = plot.map((_, i) => i).sort((a, b) => K.depthOf(centre(a, 0), P) - K.depthOf(centre(b, 0), P));
+    for (const i of order) plotsG.appendChild(plot[i].g);
+    return true;
+  }
+  const centre = (i, z) => [(i % NR) * PW + PW / 2, yOf((i / NR) | 0) + SD / 2, z];
+
+  function drawPlot(i, ground, top) {
+    const r = i % NR, c = (i / NR) | 0, x0 = r * PW, y0 = yOf(c), p = plot[i];
+    const gz = Math.max(0.1, ground) * ZS, tz = Math.max(gz + 0.3, top * ZS);
+    paint(p.soil, K.extrude(rect(x0, y0, x0 + PW, y0 + SD), 0, gz, P));
+    const wx0 = x0 + 0.32, wx1 = x0 + PW - 0.32, wy0 = y0 + 0.55, wy1 = y0 + SD - 0.55;
+    paint(p.wheat, K.extrude(rect(wx0, wy0, wx1, wy1), gz, tz - gz, P));
+    // ears of grain standing on the wheat's top, back rows first
+    let ea = "";
+    for (const fy of [0.1, 0.37, 0.63, 0.9]) for (const fx of [0.2, 0.5, 0.8]) {
+      const x = wx0 + (wx1 - wx0) * fx, y = wy0 + (wy1 - wy0) * fy;
+      ea += K.segment([x, y, tz], [x + 0.1, y, tz + 0.75], P);
+    }
+    p.ears.setAttribute("d", ea);
+    return tz;
   }
 
-  // ---- rank chart ----
+  // ---- rank chart, sized to its real width so its type stays 11px ----
   const ranks = document.getElementById("ranks");
-  const L = 72, R = 790, T0 = 12, B0 = 132, LO = -1.3, HI = 1.45, SLOT = (R - L) / NV;
+  const T0 = 10, B0 = 104, LO = -1.3, HI = 1.45, RH = B0 + 42;
+  let L = 72, R = 790, SLOT = (R - L) / NV, RW = 0;
   const yv = (v) => B0 - ((Math.max(LO, Math.min(HI, v)) - LO) / (HI - LO)) * (B0 - T0);
-  const band = el("rect", { class: "band", y: T0 - 6, height: B0 - T0 + 12, width: SLOT, rx: 3 }, ranks);
-  el("line", { class: "axis", x1: L - 8, x2: L - 8, y1: T0, y2: B0 }, ranks);
-  el("line", { class: "zero", x1: L - 8, x2: R, y1: f1(yv(0)), y2: f1(yv(0)) }, ranks);
-  el("text", { class: "lbl", x: L - 14, y: T0 + 8, "text-anchor": "end" }, ranks).textContent = "better";
-  el("text", { class: "lbl mid", x: L - 14, y: f1(yv(0) + 4), "text-anchor": "end" }, ranks).textContent = "average";
-  el("text", { class: "lbl", x: L - 14, y: B0, "text-anchor": "end" }, ranks).textContent = "worse";
-  const xlab = el("text", { class: "lbl", x: L, y: B0 + 34 }, ranks);
-  const selLab = el("text", { class: "lbl ink", y: B0 + 16, "text-anchor": "middle" }, ranks);
+  const band = el("rect", { class: "band", y: T0 - 6, height: B0 - T0 + 12, rx: 3 }, ranks);
+  const axis = el("line", { class: "axis", y1: T0, y2: B0 }, ranks);
+  const zero = el("line", { class: "zero", y1: f1(yv(0)), y2: f1(yv(0)) }, ranks);
+  const yl = [["better", T0 + 8], ["average", yv(0) + 4], ["worse", B0]].map(([t, y]) => { const e = el("text", { class: "lbl", y: f1(y), "text-anchor": "end" }, ranks); e.textContent = t; return e; });
+  const selLab = el("text", { class: "lbl acc", y: B0 + 16, "text-anchor": "middle" }, ranks);
+  const xlab = el("text", { class: "lbl", y: B0 + 36 }, ranks);
   const vg = el("g", { class: "nofit" }, ranks);
   const marks = [];
   for (let v = 0; v < NV; v++) {
     const g = el("g", { class: "v", "data-v": v }, vg);
-    marks.push({ g, ci: el("line", { class: "ci" }, g), pm: el("circle", { class: "pm", r: 3 }, g), nv: el("circle", { class: "naive", r: 3.6, cy: f1(yv(naive[v])) }, g) });
+    marks.push({ g, ci: el("line", { class: "ci" }, g), pm: el("circle", { class: "pm", r: 2.6 }, g), nv: el("circle", { class: "naive", r: 3.2, cy: f1(yv(naive[v])) }, g) });
+  }
+  function layoutRanks() {
+    const W = Math.round(ranks.getBoundingClientRect().width) || 768;
+    if (W === RW) return false;
+    RW = W; L = W < 480 ? 58 : 72; R = W - 4; SLOT = (R - L) / NV;
+    ranks.setAttribute("viewBox", `0 0 ${W} ${RH}`); ranks.setAttribute("height", RH);
+    band.setAttribute("width", f1(Math.max(SLOT, 4)));
+    axis.setAttribute("x1", L - 8); axis.setAttribute("x2", L - 8);
+    zero.setAttribute("x1", L - 8); zero.setAttribute("x2", R);
+    yl.forEach((e) => e.setAttribute("x", L - 13));
+    xlab.setAttribute("x", L - 8);
+    for (const m of marks) { m.pm.setAttribute("r", SLOT < 8 ? 2 : 2.6); m.nv.setAttribute("r", SLOT < 8 ? 2.4 : 3.2); }
+    return true;
   }
 
   // ---- sampler state ----
@@ -192,40 +262,35 @@
   const rankOf = (vals) => { const o = idx.slice().sort((a, b) => vals(b) - vals(a)); const r = new Array(NV); o.forEach((v, k) => (r[v] = k)); return r; };
   const naiveRank = rankOf((v) => naive[v]);
 
-  // ---- view state, eased ----
+  // ---- view state, eased: wheat tops (t/ha), soil heights (t/ha), rank slots ----
   const CAPTIONS = [
-    "Plot height is yield. 50 wheat varieties, each once in each of three strips. Neighbouring plots rise and fall together.",
-    "A Gibbs sampler lets each plot lean on its two neighbours. The line is the inferred growing-conditions trend.",
-    "Trend removed: plots now differ by variety and noise. The ranking changes; bars are 90% intervals.",
+    "Wheat height is yield. 50 varieties, each once in each of three strips. Neighbouring plots rise and fall together.",
+    "A Gibbs sampler lets each plot lean on its two neighbours. The soil rises and falls with the inferred growing conditions; the wheat tops stay put.",
+    "Soil levelled, each plot keeping its own wheat: plots now differ by variety and noise. The ranking changes; bars are 90% intervals.",
   ];
   let step = 0, sel = 17, running = false;
-  const zNow = Float64Array.from(Y), zRib = new Float64Array(N).fill(grand);
+  const topNow = Float64Array.from(Y), soilNow = new Float64Array(N).fill(BASE);
   const slotNow = Float64Array.from(naiveRank);
-  let trendAlpha = 0;
 
   function targets() {
-    const z = new Float64Array(N), rib = new Float64Array(N);
+    const top = new Float64Array(N), soil = new Float64Array(N), on = step >= 1 && sweeps > 0;
     for (let i = 0; i < N; i++) {
-      const tr = trendAt(i);
-      z[i] = step === 2 ? Y[i] - tr + grand : Y[i];
-      rib[i] = step === 2 ? grand : tr;
+      const lift = on ? trendAt(i) - grand : 0;
+      soil[i] = step === 1 ? BASE + lift : BASE;
+      top[i] = step === 2 ? Y[i] - lift : Y[i];
     }
     const slot = step === 2 && sweeps > BURN ? rankOf(meanTau) : naiveRank;
-    return { z, rib, slot, alpha: step >= 1 && sweeps > 0 ? 1 : 0 };
+    return { top, soil, slot };
   }
 
   function draw() {
-    for (let i = 0; i < N; i++) drawPrism(i, zNow[i]);
-    trendLayer.setAttribute("opacity", trendAlpha.toFixed(3));
-    for (let c = 0; c < NC; c++) {
-      let d = "";
-      for (let r = 0; r < NR; r++) { const p = P(r + 0.5, c + 0.5, zRib[c * NR + r]); d += (r ? "L" : "M") + f1(p[0]) + " " + f1(p[1]); }
-      halos[c].setAttribute("d", d); trends[c].setAttribute("d", d);
-    }
-    // flag over the selected variety's tallest plot
     let fp = null;
-    for (let i = 0; i < N; i++) if (G[i] === sel) { const p = P((i % NR) + 0.5, ((i / NR) | 0) + 0.5, zNow[i]); if (!fp || p[1] < fp[1]) fp = p; }
-    flag.setAttribute("x", f1(fp[0])); flag.setAttribute("y", f1(fp[1] - 8)); flag.textContent = "G" + String(sel + 1).padStart(2, "0");
+    for (let i = 0; i < N; i++) {
+      const tz = drawPlot(i, soilNow[i], topNow[i]);
+      if (G[i] === sel) { const p = K.iso(centre(i, tz + 1), P); if (!fp || p[1] < fp[1]) fp = p; }
+    }
+    const name = "G" + String(sel + 1).padStart(2, "0");
+    flag.setAttribute("x", f1(Math.max(14, Math.min(FW - 14, fp[0])))); flag.setAttribute("y", f1(fp[1] - 5)); flag.textContent = name;
 
     const fit = step >= 1 && kept > 0;
     vg.setAttribute("class", fit ? "fit" : "nofit");
@@ -240,9 +305,12 @@
       }
     }
     const sx = L + slotNow[sel] * SLOT;
-    band.setAttribute("x", f1(sx));
-    selLab.setAttribute("x", f1(sx + SLOT / 2)); selLab.textContent = flag.textContent;
-    xlab.textContent = step === 2 && sweeps > BURN ? "50 varieties, ordered by model estimate (dot) · circle = plain mean" : "50 varieties, ordered by plain mean of their three plots";
+    band.setAttribute("x", f1(sx + SLOT / 2 - Math.max(SLOT, 4) / 2));
+    selLab.setAttribute("x", f1(Math.max(L, Math.min(R - 12, sx + SLOT / 2)))); selLab.textContent = name;
+    const ranked = step === 2 && sweeps > BURN;
+    xlab.textContent = RW < 480
+      ? (ranked ? "Ordered by model estimate (dot)" : "Ordered by plain mean of 3 plots")
+      : (ranked ? "50 varieties, ordered by model estimate (dot) · circle = plain mean" : "50 varieties, ordered by plain mean of their three plots");
     readout();
   }
 
@@ -264,10 +332,9 @@
 
   function select(v) {
     sel = (v + NV) % NV;
-    for (const p of prism) p.g.classList.toggle("sel", +p.g.dataset.v === sel);
+    for (const p of plot) p.g.classList.toggle("sel", +p.g.dataset.v === sel);
     marks.forEach((m, k) => m.g.classList.toggle("sel", k === sel));
-    // keep the selected variety's marks on top
-    vg.appendChild(marks[sel].g);
+    vg.appendChild(marks[sel].g); // keep the selected variety's marks on top
     kick();
   }
 
@@ -304,20 +371,20 @@
       if (frames % 8 === 0 || sweeps >= TOTAL) computeStats();
       if (sweeps >= TOTAL) setRunning(false);
     }
-    const tg = targets(), calm = still.matches, e = calm ? 1 : 1 - Math.exp(-dt / 0.3);
-    let moving = false;
+    const tg = targets(), e = still.matches ? 1 : 1 - Math.exp(-dt / 0.35);
+    let moving = layoutField() | layoutRanks();
     for (let i = 0; i < N; i++) {
-      const dz = tg.z[i] - zNow[i], dr = tg.rib[i] - zRib[i];
-      zNow[i] += dz * e; zRib[i] += dr * e;
-      if (Math.abs(dz) > 1e-3 || Math.abs(dr) > 1e-3) moving = true;
+      const dt_ = tg.top[i] - topNow[i], ds = tg.soil[i] - soilNow[i];
+      topNow[i] += dt_ * e; soilNow[i] += ds * e;
+      if (Math.abs(dt_) > 1e-3 || Math.abs(ds) > 1e-3) moving = true;
     }
     for (let v = 0; v < NV; v++) { const ds = tg.slot[v] - slotNow[v]; slotNow[v] += ds * e; if (Math.abs(ds) > 1e-3) moving = true; }
-    const da = tg.alpha - trendAlpha; trendAlpha += da * e; if (Math.abs(da) > 1e-3) moving = true;
     draw();
     frame = visible && (moving || running || touring) ? requestAnimationFrame(tick) : 0;
   }
   function kick() { if (!frame && visible) { last = 0; frame = requestAnimationFrame(tick); } }
   new IntersectionObserver((en) => { visible = en[en.length - 1].isIntersecting; if (visible) kick(); }, { rootMargin: "120px 0px" }).observe(document.getElementById("card"));
+  addEventListener("resize", kick);
 
   // ---- input ----
   const stopTour = () => { touring = false; };
@@ -325,16 +392,16 @@
   document.getElementById("run").addEventListener("click", () => { stopTour(); if (step === 0) setStep(1); else setRunning(!running); });
   document.getElementById("rerun").addEventListener("click", () => { stopTour(); reset(seed + 1); if (step === 0) setStep(1); else setRunning(true); });
   field.addEventListener("pointerdown", (ev) => { const g = ev.target.closest(".p"); if (g) { stopTour(); select(+g.dataset.v); } });
+  const shownRank = () => step === 2 && sweeps > BURN ? rankOf(meanTau) : naiveRank;
   ranks.addEventListener("pointerdown", (ev) => {
     stopTour();
     const pt = ranks.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
     const x = pt.matrixTransform(ranks.getScreenCTM().inverse()).x;
     const s = Math.floor((x - L) / SLOT); if (s < 0 || s >= NV) return;
-    const shown = step === 2 && sweeps > BURN ? rankOf(meanTau) : naiveRank;
-    select(shown.indexOf(s));
+    select(shownRank().indexOf(s));
   });
   ranks.addEventListener("keydown", (ev) => {
-    const shown = step === 2 && sweeps > BURN ? rankOf(meanTau) : naiveRank;
+    const shown = shownRank();
     let s = shown[sel];
     if (ev.key === "ArrowRight" || ev.key === "ArrowDown") s = Math.min(NV - 1, s + (ev.shiftKey ? 5 : 1));
     else if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") s = Math.max(0, s - (ev.shiftKey ? 5 : 1));
@@ -350,6 +417,7 @@
   new ResizeObserver(post).observe(document.querySelector(".card"));
 
   reset(7);
+  layoutField(); layoutRanks();
   select(17); // G18: in the plain-mean top ten, mid-table once the trend is removed (seeds 7 and 11 agree)
   if (still.matches) { setStep(2); }
   else setRunning(false);
