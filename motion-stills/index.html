@@ -55,27 +55,22 @@
     <script>
         const CDN = "https://cdn.maurice-frank.com/motionstills/";
 
-        function attachPlayback(video) {
-            video.addEventListener("mouseenter", () => {
-                video.play().catch(() => { });
-            });
-            video.addEventListener("mouseleave", () => {
-                video.pause();
-            });
-            video.addEventListener("click", (event) => {
-                event.preventDefault();
-                if (video.paused) {
-                    video.play().catch(() => { });
-                } else {
-                    video.pause();
-                }
-            });
-            video.addEventListener("play", () => video.classList.add("is-playing"));
-            video.addEventListener("pause", () => video.classList.remove("is-playing"));
+        // "MS_2022-08-28_16-21-52" → "Motion still, 28 Aug 2022, 16:21"
+        function labelFor(id) {
+            const [, day, time] = id.split("_");
+            const date = new Date(day + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+            return `Motion still, ${date}, ${time.slice(0, 5).replace("-", ":")}`;
         }
 
+        // Each still is a toggle button: hover plays, click / Space / Enter toggles.
         function buildStill(id) {
             const path = CDN + id;
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "still";
+            button.setAttribute("aria-pressed", "false");
+            button.setAttribute("aria-label", labelFor(id));
+
             const video = document.createElement("video");
             video.className = "lazy motion-still";
             video.preload = "none";
@@ -85,7 +80,6 @@
             video.setAttribute("playsinline", "");
             video.dataset.poster = path + ".jpg";
             video.dataset.src = path + ".webm";
-            video.setAttribute("aria-label", id);
 
             const webm = document.createElement("source");
             webm.dataset.src = path + ".webm";
@@ -94,8 +88,15 @@
             mp4.dataset.src = path + ".mp4";
             mp4.type = "video/mp4";
             video.append(webm, mp4);
-            attachPlayback(video);
-            return video;
+            button.append(video);
+
+            const play = () => video.play().catch(() => { });
+            button.addEventListener("mouseenter", play);
+            button.addEventListener("mouseleave", () => video.pause());
+            button.addEventListener("click", () => (video.paused ? play() : video.pause()));
+            video.addEventListener("play", () => button.setAttribute("aria-pressed", "true"));
+            video.addEventListener("pause", () => button.setAttribute("aria-pressed", "false"));
+            return button;
         }
 
         fetch("./motionstills.json")
@@ -117,9 +118,6 @@
                     const link = document.createElement("a");
                     link.href = href;
                     link.textContent = year.year;
-                    if (index === 0) {
-                        link.classList.add("active");
-                    }
                     nav.appendChild(link);
 
                     const heading = document.createElement("h2");
@@ -142,18 +140,50 @@
 
                 const headings = Array.from(document.querySelectorAll(".year-break"));
                 const links = Array.from(nav.querySelectorAll("a"));
-                const observer = new IntersectionObserver((entries) => {
-                    entries.forEach((entry) => {
-                        if (!entry.isIntersecting) {
-                            return;
+                // One frame slides to the active year.
+                const indicator = document.createElement("span");
+                indicator.className = "year-ind";
+                indicator.setAttribute("aria-hidden", "true");
+                nav.appendChild(indicator);
+
+                function setActive(id) {
+                    links.forEach((link) => {
+                        const on = link.getAttribute("href") === `#${id}`;
+                        link.classList.toggle("active", on);
+                        if (on) {
+                            link.setAttribute("aria-current", "location");
+                            indicator.style.width = link.offsetWidth + "px";
+                            indicator.style.height = link.offsetHeight + "px";
+                            indicator.style.transform = `translate(${link.offsetLeft}px, ${link.offsetTop}px)`;
+                        } else {
+                            link.removeAttribute("aria-current");
                         }
-                        const id = entry.target.id;
-                        links.forEach((link) => {
-                            link.classList.toggle("active", link.getAttribute("href") === `#${id}`);
-                        });
                     });
-                }, { rootMargin: "-20% 0px -70% 0px" });
-                headings.forEach((heading) => observer.observe(heading));
+                }
+
+                // The active year is the last heading above 30% of the viewport, so it is
+                // right in both scroll directions and after a jump.
+                let lastId = null;
+                let queued = false;
+                function sync(force) {
+                    queued = false;
+                    const line = window.innerHeight * 0.3;
+                    let current = headings[0];
+                    headings.forEach((heading) => {
+                        if (heading.getBoundingClientRect().top <= line) current = heading;
+                    });
+                    if (force || current.id !== lastId) setActive((lastId = current.id));
+                }
+                indicator.style.transition = "none";
+                sync(true);
+                requestAnimationFrame(() => requestAnimationFrame(() => (indicator.style.transition = "")));
+                window.addEventListener("scroll", () => {
+                    if (!queued) {
+                        queued = true;
+                        requestAnimationFrame(() => sync(false));
+                    }
+                }, { passive: true });
+                window.addEventListener("resize", () => sync(true));
             })
             .catch((error) => {
                 document.getElementById("status").textContent = error.message;
