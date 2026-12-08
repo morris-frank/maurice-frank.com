@@ -2997,6 +2997,16 @@
                 else img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true });
             });
 
+            document.querySelectorAll('.media-scroller-wrap').forEach((wrap) => {
+                ['left', 'right'].forEach((side) => {
+                    const edge = document.createElement('div');
+                    edge.className = `edge-blur edge-blur--${side}`;
+                    edge.setAttribute('aria-hidden', 'true');
+                    edge.innerHTML = '<i></i>'.repeat(6);
+                    wrap.append(edge);
+                });
+            });
+
             /* Media lanes run out to the viewport's right edge rather than the column's. */
             function setMediaBleed() {
                 document.querySelectorAll('.media-scroller-wrap').forEach((wrap) => {
