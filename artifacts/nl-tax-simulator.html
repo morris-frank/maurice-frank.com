@@ -8,12 +8,12 @@
 *, *::before, *::after { corner-shape: squircle; }
 :root{
   --n50:#FAF8F5; --n100:#F3EFEA; --n200:#EAE4DA; --n300:#DCD4C7;
-  --n400:#B8AC9D; --n600:#8C7E72; --n800:#51463E; --n900:#2D2825;
-  --terra:#D78A7A; --terra-l:#F5D6D0; --glacier:#7E9688; --glacier-l:#C4D3CB;
+  --n400:#B8AC9D; --n600:#6E6157; --n800:#51463E; --n900:#2D2825;
+  --terra:#D78A7A; --terra-ink:#9A4F40; --terra-l:#F5D6D0; --glacier:#7E9688; --glacier-l:#C4D3CB;
   --ochre:#A78D73; --slate:#4A3E36;
   --card:rgba(250,248,245,0.75);
   --shadow:0 10px 30px -10px rgba(81,70,62,.15), 0 1px 3px rgba(81,70,62,.05);
-  --font:"Libertinus Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--font);background:var(--n100);color:var(--n900);line-height:1.5;
@@ -27,15 +27,15 @@ h1{font-size:2.441rem;line-height:1.15}
 @media(max-width:960px){.wrap{grid-template-columns:1fr}}
 .panel{background:var(--card);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.4);
   border-radius:8px;box-shadow:var(--shadow);padding:1.5rem}
-.controls{position:sticky;top:1.5rem}
-@media(max-width:960px){.controls{position:static}}
+.controls{position:sticky;top:1.5rem;max-height:calc(100vh - 3rem);overflow:auto;overscroll-behavior:contain}
+@media(max-width:960px){.controls{position:static;max-height:none}}
 .lab{display:block;font-size:.8rem;text-transform:uppercase;letter-spacing:.15em;
   color:var(--n600);margin:1.25rem 0 .4rem}
 .lab:first-child{margin-top:0}
 .grp{border-top:1px solid var(--n300);margin-top:1.5rem;padding-top:1.25rem}
-.grp>.ttl{font-size:.8rem;text-transform:uppercase;letter-spacing:.15em;color:var(--terra);margin-bottom:.25rem}
+.grp>.ttl{font-size:.8rem;text-transform:uppercase;letter-spacing:.15em;color:var(--terra-ink);margin-bottom:.25rem}
 input[type=number],select{width:100%;font-family:var(--font);font-size:1rem;padding:.45rem .6rem;
-  border:1px solid var(--n300);border-radius:2px;background:var(--n50);color:var(--n900)}
+  border:1px solid #8C7E72;border-radius:2px;background:var(--n50);color:var(--n900)}
 input[type=range]{width:100%;accent-color:var(--terra);margin-top:.35rem}
 .rowv{display:flex;justify-content:space-between;align-items:baseline;font-size:.875rem;color:var(--n600)}
 .rowv b{color:var(--n900);font-weight:500;font-variant-numeric:tabular-nums}
@@ -50,6 +50,7 @@ th{text-align:right;font-weight:500;font-size:.8rem;text-transform:uppercase;let
 th:first-child,td:first-child{text-align:left}
 td{padding:.55rem .6rem;border-bottom:1px solid rgba(220,212,199,.5);text-align:right}
 tr.win td{background:rgba(126,150,136,.13)}
+tr.win td:first-child{box-shadow:inset 3px 0 0 var(--glacier)}
 tr.tot td{font-weight:500;border-top:1px solid var(--n400);border-bottom:none}
 .tag{display:inline-block;font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;
   padding:.1rem .45rem;border-radius:9999px;background:var(--glacier-l);color:var(--slate);margin-left:.5rem}
@@ -57,7 +58,9 @@ tr.tot td{font-weight:500;border-top:1px solid var(--n400);border-bottom:none}
 .bars{display:flex;flex-direction:column;gap:.55rem;margin-top:1rem}
 .bar{display:grid;grid-template-columns:170px 1fr 130px;gap:.75rem;align-items:center;font-size:.875rem}
 .bar .track{height:22px;background:var(--n200);border-radius:2px;overflow:hidden;position:relative}
-.bar .fill{height:100%;background:var(--glacier);border-radius:2px;transition:width .3s ease}
+.bar .fill{display:block;height:100%;background:var(--glacier);border-radius:2px;transition:width .24s cubic-bezier(.16,1,.3,1)}
+@media (prefers-reduced-motion:reduce){.bar .fill{transition:none}}
+#exitBars .bar>span:first-child{font-size:.8rem}
 .bar .fill.alt{background:var(--terra)}
 .bar .fill.dim{background:var(--ochre)}
 .bar .amt{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
@@ -87,30 +90,30 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;bac
 <div class="panel controls">
   <div class="grp" style="border:0;margin:0;padding:0">
     <div class="ttl">Compensation</div>
-    <label class="lab">Total annual cost to Soilytix (€)</label>
+    <label class="lab" for="cost">Total annual cost to Soilytix (€)</label>
     <input type="number" id="cost" value="108000" step="1000">
-    <div class="rowv"><span>Employer premies on wage (Awf/Aof/Whk)</span><b id="premOut">18%</b></div>
-    <input type="range" id="prem" min="10" max="24" step="0.5" value="18">
+    <div class="rowv"><span id="premL">Employer premies on wage (Awf/Aof/Whk)</span><b id="premOut">18%</b></div>
+    <input type="range" id="prem" aria-labelledby="premL" min="10" max="24" step="0.5" value="18">
   </div>
 
   <div class="grp">
     <div class="ttl">BV assumptions</div>
-    <label class="lab">DGA salary you can defend (€)</label>
+    <label class="lab" for="dga">DGA salary you can defend (€)</label>
     <input type="range" id="dga" min="58000" max="200000" step="1000" value="90000">
     <div class="rowv"><span>gebruikelijk loon floor €58,000</span><b id="dgaOut">€100,000</b></div>
-    <label class="lab">BV running cost / yr (€)</label>
+    <label class="lab" for="bvcost">BV running cost / yr (€)</label>
     <input type="number" id="bvcost" value="3500" step="500">
     <div class="chk"><input type="checkbox" id="retain"><label for="retain">Retain profit in BV (defer box 2)</label></div>
   </div>
 
   <div class="grp">
     <div class="ttl">Personal</div>
-    <label class="lab">Liquid assets in box 3 (€)</label>
+    <label class="lab" for="assets">Liquid assets in box 3 (€)</label>
     <input type="number" id="assets" value="250000" step="10000">
     <div class="chk"><input type="checkbox" id="partner"><label for="partner">Fiscal partner (married)</label></div>
     <div class="chk"><input type="checkbox" id="baz"><label for="baz">BAZ mandatory AOV in force (2027+)</label></div>
     <div class="chk"><input type="checkbox" id="wwr"><label for="wwr">Box 3 = werkelijk rendement (2028+, uncertain)</label></div>
-    <label class="lab">Assumed portfolio return (for 2028 mode)</label>
+    <label class="lab" for="ret">Assumed portfolio return (for 2028 mode)</label>
     <input type="range" id="ret" min="0" max="12" step="0.5" value="7">
     <div class="rowv"><span>annual</span><b id="retOut">7.0%</b></div>
   </div>
@@ -118,26 +121,26 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;bac
   <div class="grp">
     <div class="ttl">Home</div>
     <div class="chk"><input type="checkbox" id="buy"><label for="buy">Buy a flat</label></div>
-    <label class="lab">Purchase price (€)</label>
+    <label class="lab" for="price">Purchase price (€)</label>
     <input type="number" id="price" value="1000000" step="25000">
-    <label class="lab">Mortgage (€)</label>
+    <label class="lab" for="mort">Mortgage (€)</label>
     <input type="number" id="mort" value="700000" step="25000">
-    <label class="lab">Mortgage rate</label>
+    <label class="lab" for="mrate">Mortgage rate</label>
     <input type="range" id="mrate" min="2" max="7" step="0.1" value="4">
     <div class="rowv"><span>interest</span><b id="mrateOut">4.0%</b></div>
   </div>
 
   <div class="grp">
     <div class="ttl">Equity exit</div>
-    <label class="lab">Gross payout at exit (€)</label>
+    <label class="lab" for="exit">Gross payout at exit (€)</label>
     <input type="range" id="exit" min="250000" max="5000000" step="50000" value="2000000">
     <div class="rowv"><span></span><b id="exitOut">€2,000,000</b></div>
-    <label class="lab">Years to exit</label>
+    <label class="lab" for="yrs">Years to exit</label>
     <input type="range" id="yrs" min="1" max="7" step="1" value="4">
     <div class="rowv"><span></span><b id="yrsOut">4</b></div>
-    <label class="lab">Current notional value (€)</label>
+    <label class="lab" for="notional">Current notional value (€)</label>
     <input type="number" id="notional" value="250000" step="25000">
-    <label class="lab">Price paid for ordinary shares (€)</label>
+    <label class="lab" for="buyin">Price paid for ordinary shares (€)</label>
     <input type="number" id="buyin" value="175000" step="25000">
     <div class="rowv"><span>comes out of box 3, recovered at exit</span><b id="buyinOut"></b></div>
   </div>
@@ -281,21 +284,18 @@ function render(){
   const best=Math.max(...rows.map(r=>r.net+(r.retained||0)));
   const max=best;
 
-  annualBars.innerHTML=rows.map(r=>{
+  bars(annualBars, rows.map(r=>{
     const v=r.net+(r.retained||0);
-    const cls=v===best?'':(r.label.startsWith('Employee')?'alt':'dim');
-    return `<div class="bar"><span>${r.label.split('(')[0].trim()}</span>
-      <span class="track"><span class="fill ${cls}" style="width:${(v/max*100).toFixed(1)}%"></span></span>
-      <span class="amt">${eur(v)}</span></div>`;
-  }).join('');
+    return {label:r.label.split('(')[0].trim(), best:v===best, cls:v===best?'':(r.label.startsWith('Employee')?'alt':'dim'), pct:v/max*100, amt:eur(v)};
+  }));
 
   annualTable.innerHTML=`<tr><th>Structure</th><th>Taxable base</th><th>Income tax</th>
     <th>Social / fees</th><th>Net to you</th><th>Effective</th></tr>`+
     rows.map(r=>{const v=r.net+(r.retained||0);
-      return `<tr class="${v===best?'win':''}"><td>${r.label}${r.retained?'<span class="tag">incl. retained</span>':''}</td>
+      return `<tr class="${v===best?'win':''}"><td>${r.label}${v===best?'<span class="tag">best</span>':''}${r.retained?'<span class="tag">incl. retained</span>':''}</td>
       <td>${eur(r.gross)}</td><td>${eur(r.tax)}</td><td>${eur(r.social+(r.employerLoad||0))}</td>
       <td><b>${eur(v)}</b></td><td>${pc(1-v/cost)}</td></tr>`;}).join('')+
-      (rows[3].profit<0?`<tr><td colspan="6" style="text-align:left;color:var(--terra);font-size:.85rem;border:0;padding-top:.7rem">
+      (rows[3].profit<0?`<tr><td colspan="6" style="text-align:left;color:var(--terra-ink);font-size:.85rem;border:0;padding-top:.7rem">
        The BV cannot pay a &euro;${Math.round(rows[3].sal).toLocaleString('en-US')} salary out of a &euro;${Math.round(cost).toLocaleString('en-US')} fee
        once Zvw and running costs are paid — the profit line is ${eur(rows[3].profit)}. Lower the DGA salary slider, or accept that
        the gebruikelijk-loon rules make this structure unworkable at this rate.</td></tr>`:'');
@@ -354,11 +354,9 @@ function render(){
     const extra = t.k==='shr'?(carry+oppCost):0;
     return {...t,tax,extra,net:exitV-tax-extra};});
   const bestE=Math.max(...exitRows.map(r=>r.net));
-  exitBars.innerHTML=exitRows.map(r=>`<div class="bar"><span style="font-size:.8rem">${r.s}</span>
-    <span class="track"><span class="fill ${r.net===bestE?'':(r.tag==='bad'?'alt':'dim')}" style="width:${(r.net/exitV*100).toFixed(1)}%"></span></span>
-    <span class="amt">${eur(r.net)}</span></div>`).join('');
+  bars(exitBars, exitRows.map(r=>({label:r.s, best:r.net===bestE, cls:r.net===bestE?'':(r.tag==='bad'?'alt':'dim'), pct:r.net/exitV*100, amt:eur(r.net)})));
   exitTable.innerHTML=`<tr><th>Characterisation</th><th>Tax at exit</th><th>Carry + forgone return (${years}y)</th><th>Net</th><th>Effective</th></tr>`+
-    exitRows.map(r=>`<tr class="${r.net===bestE?'win':''}"><td>${r.n}${r.tag==='bad'?'<span class="tag bad">worst case</span>':''}<br>
+    exitRows.map(r=>`<tr class="${r.net===bestE?'win':''}"><td>${r.n}${r.net===bestE?'<span class="tag">best</span>':''}${r.tag==='bad'?'<span class="tag bad">worst case</span>':''}<br>
       <span style="color:var(--n600);font-size:.8rem">${r.d}</span></td>
       <td>${eur(r.tax)}</td><td>${r.extra?eur(r.extra):'—'}</td><td><b>${eur(r.net)}</b></td>
       <td>${pc((r.tax+r.extra)/exitV)}</td></tr>`).join('');
@@ -380,8 +378,17 @@ function render(){
     <th>Wealth tax (${years}y)</th><th>Net at exit</th><th>Total</th></tr>`+
     exitRows.map(r=>{const work=annualNet*years, wt=annualWealth*years;
       const tot=work-wt+r.net;
-      return `<tr class="${r.net===bestE?'win':''}"><td>${r.s}</td>
+      return `<tr class="${r.net===bestE?'win':''}"><td>${r.s}${r.net===bestE?'<span class="tag">best</span>':''}</td>
         <td>${eur(work)}</td><td>−${eur(wt)}</td><td>${eur(r.net)}</td><td><b>${eur(tot)}</b></td></tr>`;}).join('');
+}
+
+// Bar rows are built once and then only patched, so the width transition runs from the current value.
+function bars(el, rows){
+  if(el.children.length!==rows.length) el.innerHTML=rows.map(()=>'<div class="bar"><span></span><span class="track"><span class="fill"></span></span><span class="amt"></span></div>').join('');
+  rows.forEach((r,i)=>{const b=el.children[i];
+    b.children[0].innerHTML=r.label+(r.best?'<span class="tag">best</span>':'');
+    b.children[2].textContent=r.amt;
+    const f=b.querySelector('.fill'); f.className='fill '+r.cls; f.style.width=r.pct.toFixed(1)+'%';});
 }
 
 const cost_=document.getElementById('cost'), ret_=document.getElementById('ret'),
