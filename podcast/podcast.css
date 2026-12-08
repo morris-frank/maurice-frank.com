@@ -167,12 +167,17 @@ a:hover {
 .detail { display: none; }
 
 @media (min-width: 1100px) {
+  /* Closed, the wrapper is root's (sidebar where home and usage have it); an open episode widens it, so
+     the sidebar glides to the left edge as the detail slides in. */
   .site-wrapper {
+    --col-gap: clamp(28px, 2.6vw, 44px);
+    overflow-x: clip; /* the column slides in from beyond the right edge */
+    transition: max-width 300ms cubic-bezier(0.32, 0.72, 0, 1), padding 300ms cubic-bezier(0.32, 0.72, 0, 1), gap 300ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .is-detail .site-wrapper {
     max-width: 1680px;
     padding-right: 0;
-    --col-gap: clamp(28px, 2.6vw, 44px);
     gap: var(--col-gap);
-    overflow-x: clip; /* the column slides in from beyond the right edge */
   }
   /* The list scrolls in its own column, its scrollbar reaching across the gap to the detail's hairline. */
   .site-main {
@@ -251,6 +256,7 @@ a:hover {
 
 @media (min-width: 1100px) and (prefers-reduced-motion: reduce) {
   .is-detail .detail { animation-name: detail-fade; }
+  .site-wrapper { transition: none; }
   .detail .detail-meta, .detail .detail-notebook, .detail .detail-tags, .detail .detail-actions { transition: opacity 200ms ease; }
 }
 
