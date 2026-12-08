@@ -936,6 +936,56 @@ a.media-card-title svg {
   content: " · ";
 }
 
+.section-header + .software-group-label {
+  margin-top: 0;
+}
+
+/* Tools: a responsive grid of small cards; the name's link covers the card. */
+.tool-grid {
+  list-style: none;
+  margin: var(--space-sm) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: var(--space-sm);
+}
+
+.tool-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-content: start;
+  column-gap: var(--space-sm);
+  row-gap: var(--space-2xs);
+  padding: var(--space-sm);
+  border: 1px solid var(--border-hairline);
+  border-radius: 10px;
+  transition: var(--transition-fast);
+}
+
+.tool-card .software-icon {
+  position: static;
+  translate: none;
+}
+
+.tool-card .software-summary,
+.tool-card .software-links {
+  grid-column: 1 / -1;
+}
+
+.tool-card .software-tech::before {
+  content: none;
+}
+
+.tool-card:hover {
+  background-color: var(--bg-subtle);
+}
+
+.tool-card:has(.software-name:focus-visible) {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
 /* Playable Media & Audio Cards */
 .media-subsection {
   margin-top: var(--space-xl);
