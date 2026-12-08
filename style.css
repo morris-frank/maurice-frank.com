@@ -707,7 +707,8 @@ button.pub-authors .ellip {
   width: 32px;
   height: 32px;
   border-radius: 7px;
-  background: #181818;
+  /* Icons are transparent; the tile follows the theme. */
+  background: light-dark(#ededea, #181818);
 }
 
 .software-icon--logo {
