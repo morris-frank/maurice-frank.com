@@ -22,3 +22,7 @@ run = "python3 tools/podcast/podcast.py rm"
 [tasks."music:add"]
 description = "Add a music track to the homepage: upload the mp3 and insert a card with its waveform (--title, --desc, --date)"
 run = "python3 tools/music/music.py"
+
+[tasks."podcast:note"]
+description = "Edit a podcast episode's notes and tags in $EDITOR, then rebuild"
+run = "python3 tools/podcast/podcast.py note"

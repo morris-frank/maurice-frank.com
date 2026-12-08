@@ -255,14 +255,29 @@ function episode(ep) {
       h('h2', {}, link),
       h('p', { class: 'ep-meta' },
         h('time', { datetime: ep.date.slice(0, 10) }, day(ep.date)), ' · ', plural(n, 'source'),
-        ep.duration ? [' · ', h('span', { class: 'ep-dur' }, clock(ep.duration))] : null)),
+        ep.duration ? [' · ', h('span', { class: 'ep-dur' }, clock(ep.duration))] : null,
+        ep.tags?.length ? [' · ', h('span', { class: 'ep-tags' }, ep.tags.join(', '))] : null)),
     ep.transcript?.md ? copyButton(ep, 'ep-copy') : h('span'));
   rows.set(ep.id, row);
   selection.add(ep, check);
   return row;
 }
 
-/* The detail column: head, player and file actions, summary and sources, then the transcript. */
+/* My listening notes: a leading m:ss or h:mm:ss becomes a button that plays the episode from there. */
+function note(ep, x) {
+  const m = x.match(/^(?:(\d+):)?(\d{1,2}):(\d{2})\s+(.*)$/);
+  if (!m || !playable(ep)) return h('li', {}, x);
+  const t = (Number(m[1] || 0) * 60 + Number(m[2])) * 60 + Number(m[3]);
+  const btn = h('button', { type: 'button', class: 'note-time', 'aria-label': `Play from ${clock(t)}` }, clock(t));
+  btn.addEventListener('click', () => {
+    const { audio, btn: play } = player(ep);
+    audio.currentTime = t;
+    if (audio.paused) play.click();
+  });
+  return h('li', {}, btn, ' ', m[4]);
+}
+
+/* The detail column: head, player and file actions, summary, notes and sources, then the transcript. */
 const episodes = new Map();
 const transcripts = new Map();
 const TITLE = document.title;
@@ -289,11 +304,13 @@ function detail(ep) {
       h('button', { type: 'button', class: 'detail-back', 'data-close': '' }, '← All episodes'),
       h('h2', { class: 'detail-title', tabindex: '-1' }, ep.title),
       h('p', { class: 'detail-meta' }, day(ep.date), ep.duration ? ` · ${clock(ep.duration)}` : null),
-      ep.notebook.title && ep.notebook.title !== ep.title ? h('p', { class: 'detail-notebook' }, ep.notebook.title) : null),
+      ep.notebook.title && ep.notebook.title !== ep.title ? h('p', { class: 'detail-notebook' }, ep.notebook.title) : null,
+      ep.tags?.length ? h('p', { class: 'detail-tags' }, ep.tags.join(' · ')) : null),
     h('div', { class: 'detail-controls' }, playable(ep) ? player(ep).el : null, actions(ep)),
     // Summary, sources and transcript share one scroller in the wide layout; the copy button sticks in its corner.
     h('div', { class: 'detail-scroll', tabindex: '0', role: 'region', 'aria-label': 'Summary, sources and transcript' },
       ep.summary.length ? h('div', { class: 'summary' }, ep.summary.map((x) => h('p', {}, x))) : null,
+      ...(ep.notes?.length ? [h('p', { class: 'label' }, 'Notes'), h('ul', { class: 'notes', 'aria-label': 'Notes' }, ep.notes.map((x) => note(ep, x)))] : []),
       ...(n ? [h('p', { class: 'label' }, 'Sources'), h('ol', { class: 'sources', 'aria-label': 'Sources' }, ep.sources.map((s) => h('li', {},
         h('span', {}, s.citation, s.url ? h('a', { href: s.url }, s.url.includes('doi.org') ? 'DOI' : s.url.includes('zotero.org') ? 'Zotero' : 'link') : null))))] : []),
       h('section', { class: 'detail-transcript', 'aria-label': 'Transcript' },

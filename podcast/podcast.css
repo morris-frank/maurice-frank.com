@@ -577,7 +577,8 @@ a:hover {
 .detail-title:focus { outline: none; }
 
 .detail-meta,
-.detail-notebook {
+.detail-notebook,
+.detail-tags {
   margin-top: var(--space-xs);
   font-size: 0.8rem;
   line-height: 1.5;
@@ -683,6 +684,36 @@ a:hover {
   margin-top: var(--space-md);
 }
 
+
+.notes {
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  max-width: 40rem;
+}
+
+.notes li {
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.notes li:last-child { border-bottom: 0; }
+
+.note-time {
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--border-hairline);
+  cursor: pointer;
+}
+
+.note-time:hover { color: var(--text-primary); }
 
 .sources {
   list-style: none;

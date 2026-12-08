@@ -3,6 +3,9 @@
   build            write episodes.json and feed.xml from the episode files and copy the mirror up with rclone
   add FILE ...     make an episode from an audio file: transcribe, let `llm` propose title and summary, edit, build
   rm ID            delete an episode folder locally and in the bucket, then build
+  note ID          edit the episode's <id>.notes.md (tags, and one note per `- ` line, `mm:ss` optional), then build
+
+Notes live beside the episode file, not in it, because nblm rewrites its episode files on every publish.
 
 nblm writes its own episode files and runs `build`; other tools never know about this site: `add` pulls from them.
 """
@@ -54,6 +57,26 @@ def turns(md: Path) -> list[dict]:
     return [{"speaker": w, "text": t} for w, t in re.findall(r"^(\w{1,3}): (.+)$", body, re.M)]
 
 
+def notes(p: Path) -> tuple[list[str], list[str]]:
+    """Tags and notes of an episode's <id>.notes.md: `tags: a, b` in its frontmatter, then one note per `- ` line."""
+    if not (f := p.with_name(p.name.replace(".episode.json", ".notes.md"))).exists():
+        return [], []
+    t = f.read_text()
+    tags = re.search(r"^tags:[ \t]*\[?(.*?)\]?[ \t]*$", t, re.M)
+    body = re.sub(r"\A---\n.*?\n---\n", "", t, flags=re.S)
+    return [x.strip() for x in tags.group(1).split(",") if x.strip()] if tags else [], re.findall(r"^- (.+)$", body, re.M)
+
+
+def transcript_html(p: Path, ep: dict) -> str | None:
+    """Write <id>.transcript.html from the transcript JSON for the feed's podcast:transcript; its URL, or None."""
+    if not (ep.get("transcript") or {}).get("json") or not (j := p.parent / ep["transcript"]["json"].rsplit("/", 1)[-1]).exists():
+        return None
+    e = html.escape
+    body = "".join(f"<p><b>{e(t['speaker'])}:</b> {e(t['text'])}</p>\n" for t in json.loads(j.read_text())["turns"])
+    (p.parent / j.name.replace(".json", ".html")).write_text(f'<!doctype html>\n<meta charset="utf-8">\n<title>{e(ep["title"])}</title>\n{body}')
+    return ep["transcript"]["json"].removesuffix(".json") + ".html"
+
+
 def build() -> None:
     eps = []
     for p in MEDIA.glob("*/*.episode.json"):
@@ -63,6 +86,9 @@ def build() -> None:
         if "peaks" not in ep and ep["audio"].get("type", "").startswith("audio/") and a.exists():
             ep["peaks"] = peaks(a)  # cached in the episode file, so each is computed once
             p.write_text(json.dumps(ep, indent=1, ensure_ascii=False) + "\n")
+        ep["tags"], ep["notes"] = notes(p)
+        if url := transcript_html(p, ep):
+            ep["transcript"]["html"] = url
         eps.append(ep)
     eps.sort(key=lambda ep: ep["date"], reverse=True)
     e = html.escape
@@ -73,8 +99,10 @@ def build() -> None:
             for s in ep["sources"]
         )
         desc = "".join(f"<p>{e(x)}</p>" for x in ep["summary"])
+        desc += f"<p>Notes:</p><ul>{''.join(f'<li>{e(x)}</li>' for x in ep['notes'])}</ul>" if ep["notes"] else ""
         desc += (f"<p>Sources:</p><ol>{srcs}</ol>" if srcs else "") + f"<p>{e(DISCLAIMER)}</p>"
         a = ep["audio"]
+        tr = f'<podcast:transcript url="{e(ep["transcript"]["html"])}" type="text/html"/>' if (ep.get("transcript") or {}).get("html") else ""
         items.append(f"""<item>
 <title>{e(ep["title"])}</title>
 <guid isPermaLink="false">{ep["id"]}</guid>
@@ -83,6 +111,7 @@ def build() -> None:
 <enclosure url="{a["url"]}" length="{a["size"]}" type="{a["type"]}"/>
 <itunes:duration>{ep["duration"]}</itunes:duration>
 <description>{e(desc)}</description>
+{"".join(f"<category>{e(t)}</category>" for t in ep["tags"])}{tr}
 </item>""")
     channel = {
         "title": TITLE,
@@ -99,7 +128,7 @@ def build() -> None:
     icon = "https://maurice-frank.com/favicon.jpg"
     built = format_datetime(datetime.fromisoformat(eps[0]["date"])) if eps else ""
     (MEDIA / "feed.xml").write_text(f"""<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:podcast="https://podcastindex.org/namespace/1.0">
 <channel>
 <title>{e(TITLE)}</title>
 <link>{URL}</link>
@@ -165,6 +194,19 @@ def add(src: Path, title: str | None, date: str | None, kind: str, sources: list
     build()
 
 
+def note(eid: str) -> None:
+    if not (eps := list(MEDIA.glob(f"*/{eid}.episode.json"))):
+        sys.exit(f"no episode {eid} in {MEDIA}")
+    f = eps[0].with_name(f"{eid}.notes.md")
+    if not f.exists():
+        known = sorted({t for p in MEDIA.glob("*/*.episode.json") for t in notes(p)[0]})
+        f.write_text(f"---\ntags: \n---\n<!-- tags in use: {', '.join(known) or 'none yet'} -->\n\n- \n")
+    before = f.read_text()
+    subprocess.run([os.environ.get("EDITOR", "vi"), str(f)], check=True)
+    if f.read_text() != before:
+        build()
+
+
 def rm(eid: str) -> None:
     if not (MEDIA / eid).is_dir():
         sys.exit(f"no episode {eid} in {MEDIA}")
@@ -184,11 +226,14 @@ def main() -> None:
     p.add_argument("--kind", choices=KINDS, default="recording")
     p.add_argument("--source", action="append", default=[], help="citation or URL; repeatable")
     sub.add_parser("rm").add_argument("id")
+    sub.add_parser("note").add_argument("id")
     args = ap.parse_args()
     if args.cmd == "build":
         build()
     elif args.cmd == "add":
         add(args.file.expanduser().resolve(), args.title, args.date, args.kind, args.source)
+    elif args.cmd == "note":
+        note(args.id)
     else:
         rm(args.id)
 
