@@ -155,7 +155,7 @@ const playable = (ep) => /^audio\//.test(ep.audio.type || '');
 const ext = (url) => url.split('.').pop();
 const announce = (msg) => { $('announce').textContent = msg; };
 const safe = (s) => s.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90);
-// "2026-11-28 Title": the zip folder and file name stem of an episode.
+// "2026-11-28 Title": an episode's download file name stem.
 const fileStem = (ep) => `${ep.date.slice(0, 10)} ${safe(ep.title)}`;
 
 // The CDN is cross-origin, so a download attribute alone is ignored: fetch, then save the blob under a name.
@@ -232,29 +232,18 @@ const actions = (ep) => h('p', { class: 'detail-actions' },
   ep.transcript?.pdf ? fileLink(local(ep.transcript.pdf), '#i-file-pdf', 'PDF', 'PDF transcript', ep) : null,
   ep.transcript?.md ? downloadButton(local(ep.transcript.md), '#i-file-md', 'Markdown', 'Markdown transcript download', `${fileStem(ep)}.md`, ep) : null);
 
-/* The list: one row per episode, a link to #<id> stretched over the row; checkbox and copy sit above it. */
+/* The list: one row per episode, a link to #<id> stretched over the row; copy sits above it. */
 const rows = new Map();
 const hrefOf = (id) => `#${encodeURIComponent(id)}`;
 function episode(ep) {
   const n = ep.sources.length;
-  const check = h('input', { type: 'checkbox', class: 'ep-check', 'aria-label': `Select ${ep.title}` });
   const link = h('a', { class: 'ep-link', href: hrefOf(ep.id) }, ep.title);
   link.addEventListener('click', (ev) => {
     if (ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
     ev.preventDefault();
     go(ep.id);
   });
-  // A label forwards no shift key; pass the click on so shift-click on the cell selects a range too.
-  const sel = h('label', { class: 'ep-sel' }, check);
-  sel.addEventListener('mousedown', (ev) => { if (ev.shiftKey) ev.preventDefault(); });
-  sel.addEventListener('click', (ev) => {
-    if (ev.target === check) return;
-    ev.preventDefault();
-    check.focus({ preventScroll: true });
-    check.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: ev.shiftKey }));
-  });
   const row = h('article', { class: 'ep', 'data-id': ep.id },
-    sel,
     h('div', { class: 'ep-main' },
       h('h2', {}, link),
       h('p', { class: 'ep-meta' },
@@ -263,7 +252,6 @@ function episode(ep) {
         ep.tags?.length ? [' · ', h('span', { class: 'ep-tags' }, ep.tags.join(', '))] : null)),
     ep.transcript?.md ? copyButton(ep, 'ep-copy') : h('span'));
   rows.set(ep.id, row);
-  selection.add(ep, check);
   return row;
 }
 
@@ -350,7 +338,7 @@ function show(ep, focus) {
   const row = rows.get(ep.id);
   row.querySelector('.ep-link').setAttribute('aria-current', 'page');
   const d = $('detail');
-  const leaving = !docked && playingPlayer();
+  const leaving = docked ? null : playingPlayer();
   const from = leaving?.el.getBoundingClientRect();
   d.replaceChildren(...detail(ep));
   if (docked?.ep.id === ep.id) undock();
@@ -373,7 +361,7 @@ function hide(focus, missing) {
   const was = openId;
   if (was) rows.get(was)?.querySelector('.ep-link').removeAttribute('aria-current');
   openId = null;
-  const leaving = !docked && playingPlayer();
+  const leaving = docked ? null : playingPlayer();
   const from = leaving?.el.getBoundingClientRect();
   $('detail').replaceChildren();
   if (leaving) dock(leaving, from);
@@ -404,122 +392,6 @@ function close() {
   route(true);
 }
 
-/* Selection: a checkbox shows on the hovered or focused row and stays on checked rows; shift-click
-   selects a range. The bar over the list (shown while anything is selected) downloads one zip (JSZip). */
-const JSZIP = { src: 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
-  integrity: 'sha512-XMVd28F1oH/O71fzwBnV7HucLxVwtxf26XV8P4wPk26EDxuGZ91N8bsOttmnomcCD3CS5ZMRL50H0GgOHvegtg==' };
-let jszip;
-const loadZip = () => (jszip ??= new Promise((resolve, reject) => {
-  const s = h('script', { src: JSZIP.src, integrity: JSZIP.integrity, crossorigin: 'anonymous' });
-  s.onload = () => resolve(window.JSZip);
-  s.onerror = () => { jszip = null; s.remove(); reject(new Error('could not load JSZip')); };
-  document.head.append(s);
-}));
-
-const selection = {
-  rows: [],
-  last: -1,
-  add(ep, check) {
-    const i = this.rows.push({ ep, check }) - 1;
-    check.addEventListener('click', (ev) => {
-      if (ev.shiftKey && this.last >= 0) {
-        const [a, b] = [Math.min(this.last, i), Math.max(this.last, i)];
-        for (let j = a; j <= b; j++) this.rows[j].check.checked = check.checked;
-      }
-      this.last = i;
-      this.sync();
-    });
-  },
-  picked() { return this.rows.filter((r) => r.check.checked).map((r) => r.ep); },
-  sync() {
-    const eps = this.picked(), n = eps.length, all = $('sel-all');
-    const active = n > 0 || Boolean(this.busy);
-    if (!active && $('sel-bar').contains(document.activeElement)) this.rows[Math.max(0, this.last)]?.check.focus();
-    $('sel-bar').hidden = !active;
-    all.checked = n > 0 && n === this.rows.length;
-    all.indeterminate = n > 0 && n < this.rows.length;
-    all.setAttribute('aria-label', `${n} of ${this.rows.length} selected; select all`);
-    $('sel-count').textContent = `${n} selected · ${mb(eps.reduce((t, e) => t + e.audio.size, 0))}`;
-    if (!this.busy) $('sel-actions').hidden = !n;
-  },
-  set(on) {
-    this.rows.forEach((r) => { r.check.checked = on; });
-    this.last = -1;
-    this.sync();
-  },
-};
-
-async function fetchBlob(url, signal, onBytes) {
-  const r = await fetch(url, { signal });
-  if (!r.ok) throw new Error(`${r.status} for ${url.split('/').pop()}`);
-  const reader = r.body.getReader(), parts = [];
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) return new Blob(parts);
-    parts.push(value);
-    onBytes(value.length);
-  }
-}
-
-async function downloadSelection() {
-  const eps = selection.picked();
-  if (!eps.length || selection.busy) return;
-  const ctl = new AbortController();
-  const progress = (frac, text) => { $('sel-meter').value = frac; $('sel-progress-text').textContent = text; };
-  selection.busy = ctl;
-  $('sel-actions').hidden = true;
-  $('sel-progress').hidden = false;
-  $('sel-cancel').focus();
-  const seen = new Map(); // the same date and title twice: "… (2)"
-  const jobs = eps.flatMap((ep) => {
-    const stem = fileStem(ep), k = (seen.get(stem) || 0) + 1;
-    seen.set(stem, k);
-    const dir = k > 1 ? `${stem} (${k})` : stem;
-    return [
-      [local(ep.audio.url), `${stem}.${ext(ep.audio.url)}`, ep.audio.size],
-      ep.transcript?.pdf && [local(ep.transcript.pdf), `${stem} transcript.pdf`, 0],
-      ep.transcript?.md && [local(ep.transcript.md), `${stem} transcript.md`, 0],
-    ].filter(Boolean).map(([url, name, size]) => ({ url, name: `${dir}/${name}`, size }));
-  });
-  const total = jobs.reduce((t, j) => t + j.size, 0) || 1;
-  let got = 0;
-  try {
-    progress(0, 'Starting…');
-    const zip = new (await loadZip())();
-    for (const [k, j] of jobs.entries()) {
-      const blob = await fetchBlob(j.url, ctl.signal, (b) => {
-        got += b;
-        progress(Math.min(1, got / total), `${k + 1}/${jobs.length} files · ${mb(got)} of ${mb(total)}`);
-      });
-      zip.file(j.name, blob, { binary: true });
-    }
-    progress(1, 'Zipping…');
-    const out = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
-    if (ctl.signal.aborted) throw new DOMException('cancelled', 'AbortError');
-    save(out, `audio-overviews-${new Date().toISOString().slice(0, 10)}.zip`);
-    announce(`Downloaded ${plural(eps.length, 'episode')} as a zip`);
-  } catch (err) {
-    announce(err.name === 'AbortError' ? 'Download cancelled' : `Download failed: ${err.message}`);
-    if (err.name !== 'AbortError') {
-      progress(0, `Failed: ${err.message}`);
-      await new Promise((r) => setTimeout(r, 4000));
-    }
-  } finally {
-    selection.busy = null;
-    $('sel-progress').hidden = true;
-    selection.sync();
-    if (!$('sel-actions').hidden) $('sel-download').focus();
-  }
-}
-
-function initSelection() {
-  $('sel-all').addEventListener('change', (ev) => selection.set(ev.target.checked));
-  $('sel-clear').addEventListener('click', () => selection.set(false));
-  $('sel-download').addEventListener('click', downloadSelection);
-  $('sel-cancel').addEventListener('click', () => selection.busy?.abort());
-  selection.sync();
-}
-
 async function main() {
   const status = $('status');
   try {
@@ -530,7 +402,6 @@ async function main() {
     $('totals').textContent = `${plural(data.count, 'episode')} · ${hours(data.duration)}`;
     data.episodes.forEach((ep) => episodes.set(ep.id, ep));
     $('episodes').append(...data.episodes.map(episode));
-    initSelection();
     status.hidden = true;
     route(false);
     addEventListener('popstate', () => route(true));
