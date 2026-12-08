@@ -13,7 +13,7 @@
     <link rel="icon"
           href="favicon.jpg">
     <link rel="stylesheet"
-          href="style.css?v=15">
+          href="style.css?v=16">
   <script defer src="https://analytics.maurice-frank.com/script.js" data-website-id="da520d47-746b-405f-a4f7-6a01936b1219" data-domains="maurice-frank.com"></script>
   <script defer src="https://analytics.maurice-frank.com/recorder.js" data-website-id="da520d47-746b-405f-a4f7-6a01936b1219" data-domains="maurice-frank.com"></script>
 </head>
@@ -1425,6 +1425,33 @@
                                             zero-visual-input, genAI music video, dating to December 2021.</p>
                                     </div>
                                 </div>
+                            </article>
+                            <article class="video-card"
+                                     role="listitem">
+                                <a class="video-tile stills-tile"
+                                   href="/motion-stills/">
+                                    <div class="stills-grid"
+                                         aria-hidden="true">
+                                        <img src="https://cdn.maurice-frank.com/motionstills/MS_2022-08-28_16-21-52.jpg" alt="" loading="lazy" decoding="async">
+                                        <img src="https://cdn.maurice-frank.com/motionstills/MS_2022-08-28_14-16-19.jpg" alt="" loading="lazy" decoding="async">
+                                        <img src="https://cdn.maurice-frank.com/motionstills/MS_2021-11-29_16-23-16.jpg" alt="" loading="lazy" decoding="async">
+                                        <img src="https://cdn.maurice-frank.com/motionstills/MS_2021-11-29_15-56-54.jpg" alt="" loading="lazy" decoding="async">
+                                        <img src="https://cdn.maurice-frank.com/motionstills/MS_2020-12-01_20-57-33.jpg" alt="" loading="lazy" decoding="async">
+                                        <img src="https://cdn.maurice-frank.com/motionstills/MS_2020-11-29_14-14-57.jpg" alt="" loading="lazy" decoding="async">
+                                        <img src="https://cdn.maurice-frank.com/motionstills/MS_2019-06-01_15-48-44.jpg" alt="" loading="lazy" decoding="async">
+                                        <img src="https://cdn.maurice-frank.com/motionstills/MS_2019-06-01_12-10-01.jpg" alt="" loading="lazy" decoding="async">
+                                        <img src="https://cdn.maurice-frank.com/motionstills/MS_2018-12-31_18-35-11.jpg" alt="" loading="lazy" decoding="async">
+                                        <img src="https://cdn.maurice-frank.com/motionstills/MS_2018-12-31_14-59-40.jpg" alt="" loading="lazy" decoding="async">
+                                    </div>
+                                    <div class="video-overlay">
+                                        <div class="video-overlay-row">
+                                            <span class="media-card-title">Motion stills</span>
+                                            <span class="video-overlay-meta">2018–2022</span>
+                                        </div>
+                                        <p class="media-card-desc">Short looping videos made with Google's MotionStills
+                                            app, which stabilises them with some quite involved computer vision.</p>
+                                    </div>
+                                </a>
                             </article>
                         </div>
                     </div>
@@ -3181,7 +3208,7 @@
                 if (!peaks) return;
                 const wrap = document.createElement('div');
                 wrap.className = 'audio-player-wave';
-                const bars = peaks.split(',').map((p, i) => `<rect x="${i + 0.2}" y="${1 - p}" width="0.6" height="${2 * p}"/>`).join('');
+                const bars = peaks.split(',').map((p, i) => `<rect x="${i + 0.25}" y="${1 - p}" width="0.5" height="${2 * p}"/>`).join('');
                 const svg = `<svg viewBox="0 0 ${peaks.split(',').length} 2" preserveAspectRatio="none" aria-hidden="true">${bars}</svg>`;
                 seek.replaceWith(wrap);
                 wrap.innerHTML = svg + svg;
@@ -3310,7 +3337,7 @@
             /* Video tiles: the poster fills the card with title, year and length over it. The
                click that starts playback is the gesture fullscreen needs; a browser that
                refuses gets the frame pinned bottom-right instead. */
-            document.querySelectorAll('.video-card').forEach((card) => {
+            document.querySelectorAll('.video-card:has(video)').forEach((card) => {
                 const video = card.querySelector('video');
                 const durationEl = card.querySelector('[data-video-duration]');
                 const toggle = () => (video.paused ? video.play().catch(() => { }) : video.pause());
