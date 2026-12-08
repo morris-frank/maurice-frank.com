@@ -8,9 +8,8 @@
   --text-muted: #8c8c8c;
   --spacing-md: 16px;
   --radius-card: 4px;
-  --radius-button: 3px;
   --font-sans: "Atkinson Hyperlegible Next", system-ui, sans-serif;
-  --font-mono: "AtkynsonMono NF", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-mono: var(--font-sans);
   --font-hand: "Rock Salt", cursive;
 }
 
@@ -145,7 +144,7 @@ button {
 .drift-btn {
   border: 1px solid var(--dark-line);
   background: transparent;
-  border-radius: var(--radius-button);
+  border-radius: 4px;
   padding: 8px 14px;
   cursor: pointer;
 }
@@ -164,7 +163,15 @@ button {
 }
 .drift-small {
   font-size: 13px;
-  color: var(--text-muted);
+  color: #c9cdd3;
+}
+.drift-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .drift-head > p:not(.drift-small),
 .drift-sound {
@@ -178,13 +185,10 @@ button {
   right: calc(var(--spacing-md) + 4px);
   font-size: 12px;
   letter-spacing: 0.02em;
-  color: var(--text-muted);
+  color: #c9cdd3;
   text-decoration: none;
-  opacity: 0.45;
-  transition: opacity 0.2s ease;
 }
 .mf-badge:hover {
-  opacity: 1;
   text-decoration: underline;
   text-decoration-thickness: 0.5px;
 }
@@ -396,7 +400,7 @@ button {
   background: linear-gradient(180deg, #5f646d, #3a3d44 55%, #2f3238);
 }
 .drift-btn:active,
-.drift-btn[aria-pressed="true"] {
+.drift-btn:is([aria-pressed="true"], [data-on="true"]) {
   transform: translateY(2px);
   background: linear-gradient(180deg, #2a2d32, #33363c);
   box-shadow:
@@ -405,7 +409,7 @@ button {
   color: #e3e5e8;
   border-color: #0b0c0e;
 }
-.drift-btn[aria-pressed="true"]::before {
+.drift-btn:is([aria-pressed="true"], [data-on="true"])::before {
   background: var(--led);
   box-shadow: 0 0 6px 1px var(--led), inset 0 -1px 1px rgb(0 0 0 / 0.3);
 }
@@ -425,12 +429,21 @@ button {
     0 14px 34px rgb(0 0 0 / 0.65);
   color: var(--lcd);
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   text-shadow: 0 0 6px rgb(159 245 208 / 0.55);
 }
 .drift-scene {
   font-size: 20px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  animation: lcd-in 0.2s ease-out;
+}
+/* The scene title crossfades in as the plate changes. */
+@keyframes lcd-in {
+  from {
+    opacity: 0;
+    filter: blur(1px);
+  }
 }
 .drift-scene span,
 .drift-sound,
@@ -477,13 +490,17 @@ button {
     0 0 0 2px var(--led),
     0 0 10px var(--led);
 }
+/* Round pads keep their scale and still dip on press. */
+.drift-cell:is(.top, .side):active {
+  transform: scale(0.78) translateY(1px);
+}
 .drift-legend,
 .drift-help summary {
   color: var(--silk);
   font-family: var(--font-sans);
-  font-size: 9px;
+  font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 .drift-help {
@@ -543,4 +560,45 @@ button {
 .drift-cell.lit {
   color: #111;
   text-shadow: none;
+}
+
+/* "How to play" grows open and shut; the marker turns on the same clock. */
+.drift-help {
+  interpolate-size: allow-keywords;
+}
+.drift-help::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition:
+    block-size 0.2s ease-out,
+    content-visibility 0.2s allow-discrete;
+}
+.drift-help[open]::details-content {
+  block-size: auto;
+}
+.drift-help summary {
+  list-style: none;
+  cursor: pointer;
+}
+.drift-help summary::-webkit-details-marker {
+  display: none;
+}
+.drift-help summary::before {
+  content: "▸";
+  display: inline-block;
+  margin-right: 6px;
+  transition: transform 0.2s ease-out;
+}
+.drift-help[open] summary::before {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drift-scene {
+    animation: none;
+  }
+  .drift-help::details-content,
+  .drift-help summary::before {
+    transition: none;
+  }
 }
