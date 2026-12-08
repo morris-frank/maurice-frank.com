@@ -127,14 +127,14 @@ a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text
     scrollbar-width: none;
     border-bottom: none;
     border-right: 1px solid var(--border-hairline);
-    padding: var(--space-2xl) var(--side-gutter) var(--space-lg) 0;
+    padding: var(--space-xl) var(--side-gutter) var(--space-lg) 0;
   }
   .sidebar-header { display: block; }
   .sidebar-portrait { width: 9rem; height: 9rem; margin-bottom: var(--space-md); }
   .site-title { font-size: 1.65rem; margin-bottom: var(--space-xs); }
   .sidebar-back { margin: var(--space-lg) 0 var(--space-md); }
   .sidebar-meta { margin-top: var(--space-sm); }
-  .site-main { padding: var(--space-2xl) 0 var(--space-lg); }
+  .site-main { padding: var(--space-xl) 0 var(--space-lg); }
 }
 
 .lead { font-size: 1.05rem; letter-spacing: -0.01em; }

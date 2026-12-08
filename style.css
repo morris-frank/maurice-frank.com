@@ -59,7 +59,7 @@ body {
 
 /* Sticky Sidebar */
 .site-sidebar {
-  padding: var(--space-2xl) 0 var(--space-lg);
+  padding: var(--space-xl) 0 var(--space-lg);
   border-bottom: 1px solid var(--border-hairline);
 }
 
@@ -73,7 +73,7 @@ body {
     overflow-y: auto;
     border-bottom: none;
     border-right: 1px solid var(--border-hairline);
-    padding: var(--space-2xl) var(--side-gutter) var(--space-lg) 0;
+    padding: var(--space-xl) var(--side-gutter) var(--space-lg) 0;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -283,13 +283,13 @@ body {
 .site-main {
   flex-grow: 1;
   max-width: var(--content-max-width);
-  padding: var(--space-2xl) 0 var(--space-3xl);
+  padding: var(--space-xl) 0 var(--space-3xl);
 }
 
 @media (min-width: 900px) {
   .site-main {
     min-width: 0;
-    padding: var(--space-2xl) 0 var(--space-lg);
+    padding: var(--space-xl) 0 var(--space-lg);
   }
 }
 

@@ -140,7 +140,7 @@ a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text
     scrollbar-width: none;
     border-bottom: none;
     border-right: 1px solid var(--border-hairline);
-    padding: var(--space-2xl) var(--side-gutter) var(--space-lg) 0;
+    padding: var(--space-xl) var(--side-gutter) var(--space-lg) 0;
   }
   /* The notes sit at the sidebar's foot. */
   .site-sidebar { display: flex; flex-direction: column; align-items: flex-start; }
@@ -150,7 +150,7 @@ a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text
   .site-title { font-size: 1.65rem; margin-bottom: var(--space-xs); }
   .sidebar-back { margin: var(--space-lg) 0 var(--space-md); }
   .sidebar-meta { margin-top: var(--space-sm); }
-  .site-main { padding: var(--space-2xl) 0 var(--space-lg); }
+  .site-main { padding: var(--space-xl) 0 var(--space-lg); }
 }
 
 .note, .status {
