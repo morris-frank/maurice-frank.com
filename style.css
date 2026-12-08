@@ -935,14 +935,27 @@ a.media-card-title svg {
   line-height: 1.4;
 }
 
+/* Small monochrome logos after the name; techs without one stay a word. Above the row link so titles show. */
 .software-tech {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 6px;
+  vertical-align: -1px;
   font-family: var(--font-mono);
   font-size: 0.72rem;
   color: var(--text-muted);
 }
 
-.software-tech::before {
-  content: " · ";
+.tech-logo {
+  width: 13px;
+  height: 13px;
+}
+
+.tech-word + .tech-word::before {
+  content: "· ";
 }
 
 .section-header + .software-group-label {
@@ -982,8 +995,27 @@ a.media-card-title svg {
   grid-column: 1 / -1;
 }
 
-.tool-card .software-tech::before {
-  content: none;
+.tool-card .software-head {
+  align-self: center;
+}
+
+/* Websites: the same cards, slightly larger. */
+.tool-grid--wide {
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: var(--space-md);
+}
+
+.tool-grid--wide .tool-card {
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 0.75rem;
+  row-gap: var(--space-xs);
+  padding: 0.75rem;
+}
+
+.tool-grid--wide .software-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
 }
 
 .tool-card:hover {
