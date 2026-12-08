@@ -14,6 +14,12 @@
   padding: 0;
 }
 
+/* One focus ring site-wide; zero specificity so component rules can still override it. */
+:where(:focus-visible) {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
 html {
   scroll-behavior: smooth;
   scroll-padding-top: var(--space-xl);
@@ -1249,11 +1255,6 @@ a.media-card-title svg {
   opacity: 0.9;
 }
 
-.photo-item:focus-visible {
-  outline: 2px solid var(--text-primary);
-  outline-offset: 2px;
-}
-
 .photo-item img {
   display: block;
   height: var(--photo-h);
@@ -1294,11 +1295,6 @@ a.media-card-title svg {
   color: var(--text-primary);
   cursor: pointer;
   appearance: none;
-}
-
-.audio-player-play:focus-visible {
-  outline: 2px solid var(--text-primary);
-  outline-offset: 2px;
 }
 
 .audio-player-play svg {
@@ -1362,11 +1358,6 @@ a.media-card-title svg {
 
 .media-card-dock:hover {
   color: var(--text-primary);
-}
-
-.media-card-dock:focus-visible {
-  outline: 2px solid var(--text-primary);
-  outline-offset: 2px;
 }
 
 .media-card-dock svg {
