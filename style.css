@@ -735,8 +735,27 @@ button.pub-authors:active {
 
 /* Software & GitHub Items */
 .software-list {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
+}
+
+.software-glide {
+  position: absolute;
+  top: 0;
+  left: calc(-1 * var(--space-sm));
+  right: calc(-1 * var(--space-sm));
+  z-index: -1;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform var(--dur-2) var(--ease-out), height var(--dur-2) var(--ease-out), opacity var(--dur-1) ease;
+}
+
+.software-list.is-gliding .software-glide {
+  opacity: 1;
 }
 
 .software-group-label {
@@ -760,13 +779,6 @@ button.pub-authors:active {
     justify-content: space-between;
     align-items: baseline;
   }
-}
-
-.software-item:hover {
-  background-color: var(--bg-subtle);
-  padding-left: var(--space-sm);
-  margin: 0 calc(-1 * var(--space-sm));
-  padding-right: var(--space-sm);
 }
 
 .software-left {
@@ -875,9 +887,26 @@ button.pub-authors:active {
   transition: var(--transition-fast);
 }
 
+.gh-pill::before {
+  content: "";
+  position: absolute;
+  inset: -3px 0;
+}
+
 .gh-pill svg {
   width: 11px;
   height: 11px;
+}
+
+/* Motion 9: the outbound arrow nudges toward where it goes. */
+.gh-pill svg,
+a.media-card-title svg {
+  transition: translate var(--dur-1) var(--ease-out);
+}
+
+.gh-pill:hover svg:has(use[href="#i-web"]),
+.media-card:has(a.media-card-title):hover a.media-card-title svg {
+  translate: 1.5px -1.5px;
 }
 
 .gh-pill:hover,
@@ -953,8 +982,17 @@ button.pub-authors:active {
   transition: var(--transition-fast);
 }
 
-.media-cards-grid .media-card:hover {
+.media-cards-grid .media-card:has(a.media-card-title):hover {
   background-color: var(--bg-subtle);
+}
+
+a.media-card-title:focus-visible {
+  outline: none;
+}
+
+.media-cards-grid .media-card:has(a.media-card-title:focus-visible) {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
 }
 
 .media-card-top {
@@ -1156,6 +1194,8 @@ a.media-card-title svg {
 
 .video-card.is-playing .video-overlay {
   opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s ease, visibility 0s 0.15s;
 }
 
 .video-card.is-playing .video-play {
@@ -1264,7 +1304,7 @@ a.media-card-title svg {
   flex-wrap: nowrap;
   align-items: stretch;
   gap: var(--photo-gap);
-  height: var(--photo-h);
+  padding-block: 4px;
   padding-right: var(--bleed, 0px);
   padding-left: var(--bleed-left, 0px);
   scroll-padding-left: var(--bleed-left, 0px);
@@ -1279,11 +1319,21 @@ a.media-card-title svg {
   display: none;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .photo-row {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+    transition: scrollbar-color var(--dur-1) ease;
+  }
+  .photo-row:hover {
+    scrollbar-color: var(--border-control) transparent;
+  }
+}
+
 .photo-item {
   flex: 0 0 auto;
   width: max-content;
   max-height: var(--photo-h);
-  scroll-snap-align: start;
   border: 0;
   border-radius: 0;
   overflow: hidden;
@@ -1354,11 +1404,23 @@ a.media-card-title svg {
   color: var(--text-primary);
   cursor: pointer;
   appearance: none;
+  transition: var(--transition-fast);
+}
+
+.audio-player-play:hover {
+  background: var(--text-primary);
+  color: var(--bg-app);
+}
+
+.audio-player-play:active {
+  background: var(--border-strong);
 }
 
 .audio-player-play svg {
+  grid-area: 1 / 1;
   width: 12px;
   height: 12px;
+  transition: opacity var(--dur-2) var(--ease-out), rotate var(--dur-2) var(--ease-out), scale var(--dur-2) var(--ease-out);
 }
 
 /* Waiting for the first audio: the button pulses until sound starts. */
@@ -1374,11 +1436,15 @@ a.media-card-title svg {
 
 .audio-icon-pause,
 .is-playing .audio-icon-play {
-  display: none;
+  opacity: 0;
+  rotate: -90deg;
+  scale: 0.6;
 }
 
 .is-playing .audio-icon-pause {
-  display: block;
+  opacity: 1;
+  rotate: 0deg;
+  scale: 1;
 }
 
 /* A playing track's card floats at the bottom of the window. */
@@ -1456,7 +1522,7 @@ a.media-card-title svg {
   inset: 0;
   width: 100%;
   height: 100%;
-  fill: var(--border-medium);
+  fill: var(--text-faint);
 }
 
 .audio-player-wave svg + svg {
@@ -1467,6 +1533,28 @@ a.media-card-title svg {
 .audio-player-wave:has(:focus-visible) {
   outline: 2px solid var(--text-primary);
   outline-offset: 2px;
+}
+
+.audio-player-hint {
+  position: absolute;
+  bottom: 100%;
+  translate: -50% -4px;
+  padding: 1px 6px;
+  border-radius: var(--btn-radius);
+  background: var(--text-primary);
+  color: var(--bg-app);
+  font: 600 0.68rem/1.4 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0;
+  scale: 0.9;
+  pointer-events: none;
+  transition: opacity var(--dur-1) var(--ease-out), scale var(--dur-1) var(--ease-out);
+}
+
+.audio-player-wave.is-hinting .audio-player-hint {
+  opacity: 1;
+  scale: 1;
 }
 
 .audio-player-wave .audio-player-seek {
@@ -1547,7 +1635,6 @@ a.media-card-title svg {
 
 .audio-player-sep {
   margin: 0 0.2em;
-  color: var(--text-secondary);
 }
 
 /* Full-screen photo lightbox*/
@@ -1717,6 +1804,15 @@ html:has(.photo-lightbox.is-open) {
   top: 50%;
   z-index: 1;
   transform: translateY(-50%);
+  border-radius: 50%;
+  background: oklch(0 0 0 / 0.55);
+  backdrop-filter: blur(8px);
+  color: oklch(1 0 0 / 0.85);
+  filter: none;
+}
+
+.photo-lightbox.is-closing {
+  pointer-events: none;
 }
 
 .photo-lightbox-nav[data-lightbox-prev] {
@@ -1771,6 +1867,22 @@ html:has(.photo-lightbox.is-open) {
   /* Separate rules: an unknown thumb pseudo-element drops the whole list. */
   .photo-lightbox-image {
     transition: none;
+  }
+  .software-glide {
+    transition: opacity var(--dur-1) ease;
+  }
+  .gh-pill svg,
+  a.media-card-title svg {
+    transition: none;
+    translate: none !important;
+  }
+  .audio-player-play svg {
+    rotate: 0deg !important;
+    scale: 1 !important;
+    transition: opacity var(--dur-1) ease;
+  }
+  .audio-player-hint {
+    scale: 1;
   }
   .audio-player-seek::-webkit-slider-thumb {
     transition: none;
