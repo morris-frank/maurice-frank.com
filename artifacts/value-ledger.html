@@ -1,3 +1,8 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Value Ledger</title>
 <script defer src="https://analytics.maurice-frank.com/script.js" data-website-id="da520d47-746b-405f-a4f7-6a01936b1219" data-domains="maurice-frank.com"></script>
 <script defer src="https://analytics.maurice-frank.com/recorder.js" data-website-id="da520d47-746b-405f-a4f7-6a01936b1219" data-domains="maurice-frank.com"></script>
@@ -115,7 +120,7 @@
     border-left-color:var(--accent);
     color:var(--accent-strong);
   }
-  @media (max-width:900px){
+  @media (max-width:1180px){
     .rail{
       position:sticky;
       left:auto;
@@ -260,11 +265,10 @@
     font-size:0.98rem;
     padding:10px 12px;
     background:var(--paper-raised);
-    border:1px solid var(--rule-soft);
+    border:1px solid var(--ink-faint);
     color:var(--ink);
   }
-  .glossary-tools input:focus{ outline:none; border-color:var(--accent); }
-  .glossary-count{ font-family:var(--font-mono); font-size:0.72rem; color:var(--ink-faint); white-space:nowrap; }
+  .glossary-count{ font-family:var(--font-mono); font-size:0.72rem; color:var(--ink-soft); white-space:nowrap; }
 
   dl.glossary{ margin:0; border-top:1px solid var(--rule-soft); }
   dl.glossary .entry{ border-bottom:1px solid var(--rule-soft); }
@@ -282,16 +286,25 @@
     font-family:var(--font-serif);
     color:var(--ink);
   }
-  dl.glossary .entry-head dt{ font-weight:600; font-size:1.01rem; }
+  dl.glossary dt{ margin:0; }
+  dl.glossary .entry-head .term{ font-weight:600; font-size:1.01rem; }
   dl.glossary .entry-head .sym{ font-family:var(--font-mono); color:var(--ink-faint); font-size:0.85rem; transition:transform .15s ease; }
   dl.glossary .entry[data-open="true"] .sym{ transform:rotate(45deg); }
   dl.glossary dd{
+    display:grid;
+    grid-template-rows:0fr;
+    transition:grid-template-rows .2s ease-out;
     margin:0;
-    padding:0 2px 16px;
+    padding:0 2px;
     color:var(--ink-soft);
     font-size:0.95rem;
     max-width:62ch;
   }
+  dl.glossary .entry[data-open="true"] dd{ grid-template-rows:1fr; }
+  dl.glossary .dd-in{ overflow:hidden; min-height:0; }
+  dl.glossary .dd-in::after{ content:""; display:block; height:16px; }
+  dl.glossary .entry-head .sym{ transition-duration:.2s; transition-timing-function:ease-out; }
+  @media (prefers-reduced-motion:reduce){ dl.glossary dd, dl.glossary .entry-head .sym{ transition:none; } }
   dl.glossary dd .xref{ display:inline-block; margin-top:8px; }
   .xref-chip{
     font-family:var(--font-mono);
@@ -352,6 +365,8 @@
     letter-spacing:0.02em;
   }
 </style>
+</head>
+<body>
 
 <nav class="rail" aria-label="Folio navigation">
   <a href="#context" data-target="context">Folio I · Provenance</a>
@@ -582,7 +597,7 @@
 
     <div class="glossary-tools">
       <input type="text" id="glossary-filter" placeholder="Filter terms &hellip; e.g. &ldquo;wages&rdquo; or &ldquo;fetish&rdquo;" aria-label="Filter glossary terms">
-      <span class="glossary-count mono" id="glossary-count"></span>
+      <span class="glossary-count mono" id="glossary-count" role="status"></span>
     </div>
 
     <dl class="glossary" id="glossary-list">
@@ -676,13 +691,15 @@
     wrap.setAttribute('data-open', 'false');
     wrap.setAttribute('data-search', (entry.term + ' ' + entry.def).toLowerCase());
 
+    var dt = document.createElement('dt');
     var btn = document.createElement('button');
     btn.className = 'entry-head';
     btn.setAttribute('aria-expanded', 'false');
-    btn.innerHTML = '<dt>' + entry.term + '</dt><span class="sym mono">+</span>';
+    btn.innerHTML = '<span class="term">' + entry.term + '</span><span class="sym mono">+</span>';
+    dt.appendChild(btn);
 
     var dd = document.createElement('dd');
-    dd.hidden = true;
+    dd.inert = true;
     var xrefHtml = '';
     if (entry.xref && entry.xref.length){
       xrefHtml = '<span class="xref">' + entry.xref.map(function(x){
@@ -690,16 +707,16 @@
         return t ? '<a class="xref-chip" href="#term-' + x + '" data-xref="' + x + '">' + t.term.split(' (')[0].split(',')[0] + '</a>' : '';
       }).join('') + '</span>';
     }
-    dd.innerHTML = '<p>' + entry.def + '</p>' + xrefHtml;
+    dd.innerHTML = '<div class="dd-in"><p>' + entry.def + '</p>' + xrefHtml + '</div>';
 
     btn.addEventListener('click', function(){
       var isOpen = wrap.getAttribute('data-open') === 'true';
       wrap.setAttribute('data-open', String(!isOpen));
       btn.setAttribute('aria-expanded', String(!isOpen));
-      dd.hidden = isOpen;
+      dd.inert = isOpen;
     });
 
-    wrap.appendChild(btn);
+    wrap.appendChild(dt);
     wrap.appendChild(dd);
     frag.appendChild(wrap);
   });
@@ -710,8 +727,8 @@
     if (!el) return;
     el.setAttribute('data-open', 'true');
     el.querySelector('.entry-head').setAttribute('aria-expanded', 'true');
-    el.querySelector('dd').hidden = false;
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.querySelector('dd').inert = false;
+    el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
     el.classList.remove('flash');
     void el.offsetWidth;
     el.classList.add('flash');
@@ -744,7 +761,7 @@
       el.hidden = !match;
       if (match) shown++;
     });
-    countEl.textContent = shown + ' / ' + GLOSSARY.length;
+    countEl.textContent = shown ? shown + ' / ' + GLOSSARY.length : 'No terms match “' + filterInput.value.trim() + '”';
   }
   filterInput.addEventListener('input', applyFilter);
   applyFilter();
@@ -756,10 +773,14 @@
     var current = sections[0];
     sections.forEach(function(s){ if (s && s.offsetTop <= pos) current = s; });
     railLinks.forEach(function(a){
-      a.classList.toggle('active', current && a.getAttribute('data-target') === current.id);
+      var on = !!current && a.getAttribute('data-target') === current.id;
+      a.classList.toggle('active', on);
+      if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
     });
   }
   window.addEventListener('scroll', setActive, { passive: true });
   setActive();
 })();
 </script>
+</body>
+</html>
