@@ -41,7 +41,7 @@ const body = `
 <div class="story">
   <div class="figcol">
     ${plate}
-    <div class="keys" aria-hidden="true">
+    <div class="keys">
       <span class="key"><i class="sw a"></i>A</span>
       <span class="key"><i class="sw b"></i>B</span>
       <span class="key"><i class="sw ghost"></i>not planted</span>
@@ -55,27 +55,29 @@ const body = `
       <button id="next" class="ghost phone" aria-label="Next step">→</button>
       <button id="assign">Assign at random</button>
       <button id="many" class="ghost">×50</button>
-      <button id="veil" class="ghost" aria-pressed="true">Veil lifted</button>
+      <button id="veil" class="ghost" aria-pressed="true">Lift veil</button>
+      <button id="tour" class="ghost" hidden>Pause tour</button>
       <button id="reset" class="ghost">Clear draws</button>
     </div>
   </div>
   <div class="side">
     <ol class="steps" aria-label="Story steps">
-      ${steps.map(([name, claim, cap], i) => `<li class="step${i === 3 ? " on" : ""}" data-n="${i + 1}"><button aria-pressed="${i === 3}"><span class="n mono">${i + 1}</span><span class="t">${name}<em>${claim}</em></span></button><p class="cap">${cap}</p></li>`).join("")}
+      ${steps.map(([name, claim, cap], i) => `<li class="step${i === 3 ? " on" : ""}" data-n="${i + 1}"><button${i === 3 ? ' aria-current="step"' : ""}><span class="n mono">${i + 1}</span><span class="t">${name}<em>${claim}</em></span></button><p class="cap">${cap}</p></li>`).join("")}
     </ol>
     <div class="panel"><p class="ptitle">Each draw's estimate · dotted = all 924 draws · gold = true difference</p>
     <svg id="hist" viewBox="0 0 400 132" role="img" aria-label="Histogram of the estimates of mean B minus mean A, one per random assignment, with the exact distribution over all 924 assignments and the true average difference">${FIG.histSvg()}</svg></div>
   </div>
 </div>
+<p id="sr" class="sr" role="status"></p>
 <p class="foot"><strong>What's simplified:</strong> simulated yields, not Neyman's data. 12 plots, 6 per variety, yields measured without error (as in Neyman's §9); Neyman drew plot labels from urns without replacement and did not yet speak of randomization; the exact spread uses all 924 possible assignments. Crop density is drawn in proportion to potential yield.
 Source: J. Splawa-Neyman (1923), §9, transl. D. M. Dąbrowska &amp; T. P. Speed, <a href="https://doi.org/10.1214/ss/1177012031" target="_blank" rel="noopener">On the application of probability theory to agricultural experiments</a>, <em>Statistical Science</em> 5(4), 1990.</p>`;
 
 const css = `<style>
 .iso-page{width:min(1000px,100% - 24px);margin:14px auto 16px;color:var(--anatomy-text)}
 .mono{font-family:var(--anatomy-mono);font-variant-numeric:tabular-nums}
-.hd .eyebrow{margin:0;font:500 11px var(--anatomy-mono);letter-spacing:.08em;text-transform:uppercase;color:#6D7471}
+.hd .eyebrow{margin:0;font:500 11px var(--anatomy-mono);letter-spacing:.08em;text-transform:uppercase;color:#646A67}
 .hd h1{margin:2px 0 2px;font:600 22px/1.25 Inter,system-ui,sans-serif;color:#29332E}
-.hd .lede{margin:0 0 12px;font-size:13px;color:#6D7471}
+.hd .lede{margin:0 0 12px;font-size:13px;color:#646A67}
 .story{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
 .iso-plate{padding:38px 14px;cursor:pointer}
 .iso-plate:focus-visible{outline:2px solid #29332E;outline-offset:2px}
@@ -83,16 +85,17 @@ const css = `<style>
 .bed[data-s=grown]>.grown,.bed[data-s=ghost]>.ghost,.bed[data-s=cover]>.cover{opacity:1}
 .bed[data-s=ghost]>.grown{opacity:.22}
 @media (prefers-reduced-motion:reduce){.bed>g{transition:none}}
-.keys{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;font-size:12px;color:#6D7471}
+.keys{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;font-size:12px;color:#646A67}
 .key{display:inline-flex;align-items:center;gap:6px}
 .sw{display:inline-block;width:14px;height:10px;border-radius:2px}
 .sw.a{background:#8EDE3D;box-shadow:inset 0 0 0 2px #5C9A26}.sw.b{background:#B7C79A;box-shadow:inset 0 0 0 2px #B48240}
 .sw.ghost{border:1.3px dashed #6D7471}.sw.tarp{background:#D9DCDA;box-shadow:inset 0 0 0 1px #8A908D}
 .sw.soil{width:30px;background:linear-gradient(90deg,#EEE8DF,#9A7853);box-shadow:inset 0 0 0 1px #B8956A}
-.controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px;font-size:12.5px;color:#6D7471}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px;font-size:12.5px;color:#646A67}
 button{font:500 12.5px Inter,system-ui,sans-serif;border:0;border-radius:6px;background:#29332E;color:#fff;padding:6px 12px;cursor:pointer}
 button.ghost{background:#fff;color:#29332E;box-shadow:inset 0 0 0 1px #CED0CF}
 button#veil[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px #29332E}
+#reset{margin-left:auto}
 button:hover{filter:brightness(1.15)}button.ghost:hover{background:#F5F6F6;filter:none}
 button:focus-visible{outline:2px solid #29332E;outline-offset:2px}
 .phone{display:none}
@@ -101,17 +104,25 @@ button:focus-visible{outline:2px solid #29332E;outline-offset:2px}
 .step button:focus-visible{outline:2px solid #29332E;outline-offset:1px}
 .step{border-left:3px solid transparent;border-radius:2px;padding-bottom:6px}
 .step.on{border-left-color:#8EDE3D;background:#fff;box-shadow:0 0 0 1px #E6E8E7}
-.step .n{font-size:11px;color:#6D7471}
+.step .n{font-size:11px;color:#646A67}
 .step .t{font:600 13.5px Inter,system-ui,sans-serif;color:#29332E}
-.step .t em{font-style:normal;font-weight:400;color:#6D7471;margin-left:6px}
-.step .cap{display:none;margin:2px 10px 0 31px;font-size:12px;line-height:1.45;color:#6D7471}
+.step .t em{font-style:normal;font-weight:400;color:#646A67;margin-left:6px}
+.step .cap{display:none;margin:2px 10px 0 31px;font-size:12px;line-height:1.45;color:#646A67}
 .step.on .cap{display:block}
 .iso-figure{margin:0}
 .panel{margin-top:12px}
 .panel svg{display:block;width:100%;height:auto}
-.ptitle{margin:0 0 4px;font-size:12px;color:#6D7471}
-.foot{margin:14px 0 0;padding-top:8px;border-top:1px solid #CED0CF;font-size:11.5px;line-height:1.5;color:#6D7471}
+.ptitle{margin:0 0 4px;font-size:12px;color:#646A67}
+.foot{margin:14px 0 0;padding-top:8px;border-top:1px solid #CED0CF;font-size:11.5px;line-height:1.5;color:#646A67}
 .foot a{color:#29332E}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.iso-plate-corner[data-corner=hint],.iso-plate-corner[data-corner=title]{color:#646A67}
+button{transition:transform .15s cubic-bezier(.25,1,.5,1),background-color .15s ease}
+button:active{transform:scale(.96)}button.ghost:active{background:#E6E8E7}.step button:active{transform:none}
+.step{position:relative}
+.steps.touring .step.on::after{content:"";position:absolute;left:31px;right:10px;bottom:2px;height:2px;background:#29332E;transform-origin:left;transform:scaleX(var(--left,1))}
+@media (prefers-reduced-motion:reduce){button:active{transform:none}}
+@media (max-width:680px){.controls button{min-height:44px;min-width:44px}}
 @media (max-width:680px){
   .story{display:flex;flex-direction:column;gap:0}
   .figcol,.side{display:contents}

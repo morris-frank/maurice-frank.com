@@ -44,31 +44,36 @@
   }
 
   function render() {
-    steps.forEach((s, i) => { const on = i === S.step; s.classList.toggle('on', on); s.querySelector('button').setAttribute('aria-pressed', String(on)); s.querySelector('.cap').innerHTML = FIG.caption(i); });
+    steps.forEach((s, i) => { const on = i === S.step; const b = s.querySelector('button'); s.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); s.querySelector('.cap').innerHTML = FIG.caption(i); });
     document.querySelectorAll('[data-model]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.model === S.model)));
     $('charttitle').textContent = S.model === 'sum' ? 'Mean per dressing, lb per plant' : 'Mean log yield per dressing';
     $('tbl').innerHTML = FIG.tableHtml();
     $('stepno').textContent = `${S.step + 1} / 4`;
     $('keys').dataset.step = S.step;
     document.querySelector('[data-readout]').textContent = FIG.readout();
+    plate.setAttribute('aria-valuenow', S.sel + 1); plate.setAttribute('aria-valuetext', FIG.readout());
     tone(); tweenChart(); post();
   }
 
   // gestures: steps, prev/next, model, click a heap or a line, ← → on the field
-  let touched = false;
-  const user = fn => e => { touched = true; fn(e); render(); };
+  // Each gesture stops the tour and announces the new reading once, politely (the plate readout is aria-hidden);
+  // arrow keys on the plate are quiet here because the slider's own value text already speaks.
+  const plate = document.querySelector('.iso-plate'), tourBtn = $('tour'), stepList = document.querySelector('.steps');
+  let touring = false, said = '';
+  const stopTour = () => { touring = false; tourBtn.hidden = true; stepList.classList.remove('touring'); };
+  const user = (fn, quiet) => e => { stopTour(); fn(e); render(); const r = FIG.readout(); if (!quiet && r !== said) $('sr').textContent = said = r; };
   const pick = v => { S.sel = v; if (S.step === 0 || S.step === 2) S.step = 1; };
   steps.forEach((s, i) => s.querySelector('button').addEventListener('click', user(() => { S.step = i; })));
   $('prev').addEventListener('click', user(() => { S.step = (S.step + 3) % 4; }));
   $('next').addEventListener('click', user(() => { S.step = (S.step + 1) % 4; }));
   document.querySelectorAll('[data-model]').forEach(b => b.addEventListener('click', user(() => { S.model = b.dataset.model; })));
-  const plate = document.querySelector('.iso-plate');
   plate.addEventListener('click', e => { const t = e.target.closest('[data-v]'); if (t) user(() => pick(+t.dataset.v))(); });
   chart.addEventListener('click', e => { const t = e.target.closest('[data-v]'); if (t) user(() => { S.sel = +t.dataset.v; if (S.step === 0 || S.step === 2) S.step = 1; })(); });
   plate.addEventListener('keydown', e => {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const to = { ArrowRight: (S.sel + 1) % NV, ArrowLeft: (S.sel + NV - 1) % NV, Home: 0, End: NV - 1 }[e.key];
+    if (to === undefined) return;
     e.preventDefault();
-    user(() => pick((S.sel + (e.key === 'ArrowRight' ? 1 : NV - 1)) % NV))();
+    user(() => pick(to), true)();
   });
 
   // clock: heaps grow on load, then an idle tour that yields to the first touch and pauses offscreen
@@ -82,13 +87,22 @@
     const t0 = performance.now();
     const g = now => { const k = Math.min(1, (now - t0) / 1400); S.grow = 1 - Math.pow(1 - k, 3); grow(); if (k < 1) requestAnimationFrame(g); };
     requestAnimationFrame(g);
-    const tour = [[1, 7], [1, 3], [2, 3], [3, 7], [3, 0], [0, 0]];
-    let ti = 0;
-    const iv = setInterval(() => {
-      if (touched) { clearInterval(iv); return; }
-      if (!visible || document.hidden) return;
-      [S.step, S.sel] = tour[ti++ % tour.length]; render();
-    }, 3800);
+    // idle tour: a new step or variety every 3.8 s, held while "Pause tour" is hovered or focused;
+    // a bar under the active step drains to the next move
+    const tour = [[1, 7], [1, 3], [2, 3], [3, 7], [3, 0], [0, 0]], TICK = 3800;
+    let ti = 0, t = 0, last = 0, held = false;
+    const f = now => {
+      if (!touring) return;
+      if (last && visible && !held && !document.hidden) t += now - last;
+      last = now;
+      if (t >= TICK) { t -= TICK; [S.step, S.sel] = tour[ti++ % tour.length]; render(); }
+      document.querySelector('.step.on').style.setProperty('--left', 1 - t / TICK);
+      requestAnimationFrame(f);
+    };
+    touring = true; tourBtn.hidden = false; stepList.classList.add('touring'); requestAnimationFrame(f);
+    ['mouseenter', 'focus'].forEach(ev => tourBtn.addEventListener(ev, () => { held = true; }));
+    ['mouseleave', 'blur'].forEach(ev => tourBtn.addEventListener(ev, () => { held = false; }));
+    tourBtn.addEventListener('click', () => { stopTour(); document.querySelector('.step.on button').focus(); });
   }
   render();
 

@@ -77,7 +77,7 @@
 
   function setStep(s) {
     step = s;
-    steps.forEach((el, k) => { el.classList.toggle('on', k === s); el.querySelector('button').setAttribute('aria-pressed', String(k === s)); });
+    steps.forEach((el, k) => { const b = el.querySelector('button'); el.classList.toggle('on', k === s); k === s ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); });
     $('stepno').textContent = `${s + 1} / 3`;
     if (s >= 1 && sweeps < TOTAL) setRunning(true);
     kick();
@@ -88,9 +88,12 @@
     b.textContent = running ? 'Pause' : sweeps >= TOTAL ? 'Done' : 'Run';
     b.disabled = sweeps >= TOTAL;
     if (still && running) { while (sweeps < TOTAL) sweepOnce(); computeStats(); running = false; b.textContent = 'Done'; b.disabled = true; }
+    if (!on && sweeps >= TOTAL && !touring) say();
     kick();
   }
   function select(v) { sel = (v + NV) % NV; kick(); }
+  // A gesture's result is announced once, politely (the plate readout is aria-hidden; #ranks speaks its own value).
+  const say = () => { $('sr').textContent = headline().ro.replace(/#/g, 'rank '); };
 
   // ---- one clock: idle tour, sampler, easing; pauses offscreen and when settled ----
   let frame = 0, last = 0, visible = true, touring = !still, tourT = 0, doneAt = 0, frames = 0;
@@ -130,7 +133,7 @@
   $('next').addEventListener('click', user(() => setStep((step + 1) % 3)));
   $('run').addEventListener('click', user(() => { if (step === 0) setStep(1); else setRunning(!running); }));
   $('rerun').addEventListener('click', user(() => { reset(seed + 1); if (step === 0) setStep(1); else setRunning(true); }));
-  field.addEventListener('click', user(ev => { const g = ev.target.closest('.p'); if (g) select(+g.dataset.v); }));
+  field.addEventListener('click', user(ev => { const g = ev.target.closest('.p'); if (g) { select(+g.dataset.v); say(); } }));
   const shown = () => ranked() ? rankOf(meanTau) : naiveRank;
   ranks.addEventListener('click', user(ev => {
     const pt = ranks.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
