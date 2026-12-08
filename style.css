@@ -367,6 +367,20 @@ body {
   margin-top: var(--space-xl);
 }
 
+.focus-lens {
+  margin-top: var(--space-xl);
+  border-radius: 13px;
+  overflow: hidden;
+}
+
+.focus-lens > .focus-photo {
+  margin-top: 0;
+}
+
+.focus-lens.is-live > .focus-photo {
+  visibility: hidden;
+}
+
 /* Dual Focus List */
 .dual-focus-grid {
   display: grid;
