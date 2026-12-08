@@ -88,6 +88,11 @@ def build() -> None:
             ep["peaks"] = peaks(a)  # cached in the episode file, so each is computed once
             p.write_text(json.dumps(ep, indent=1, ensure_ascii=False) + "\n")
         ep["tags"], ep["notes"] = notes(p)
+        # every audio file of the episode (the original and its revoicing) as a voicing the page can switch to
+        vs = sorted(x for x in p.parent.glob(f"{a.name.split('.')[0]}.*") if x.suffix in (".m4a", ".mp3"))
+        if len(vs) > 1:
+            ep["voicings"] = [{"label": "revoiced" if ".revoiced." in x.name else "original", "url": ep["audio"]["url"].rsplit("/", 1)[0] + "/" + x.name,
+                               "size": x.stat().st_size, "type": "audio/x-m4a" if x.suffix == ".m4a" else "audio/mpeg"} for x in vs]
         if url := transcript_html(p, ep):
             ep["transcript"]["html"] = url
         eps.append(ep)

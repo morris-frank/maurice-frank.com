@@ -249,7 +249,8 @@ function episode(ep) {
       h('p', { class: 'ep-meta' },
         h('time', { datetime: ep.date.slice(0, 10) }, day(ep.date)), ' · ', plural(n, 'source'),
         ep.duration ? [' · ', h('span', { class: 'ep-dur' }, clock(ep.duration))] : null,
-        ep.tags?.length ? [' · ', h('span', { class: 'ep-tags' }, ep.tags.join(', '))] : null)),
+        ep.tags?.length ? [' · ', h('span', { class: 'ep-tags' }, ep.tags.join(', '))] : null,
+        ep.notes?.length ? [' · ', h('span', { class: 'ep-notes' }, h('img', { src: '../favicon.jpg', alt: '' }), plural(ep.notes.length, 'note'))] : null)),
     ep.transcript?.md ? copyButton(ep, 'ep-copy') : h('span'));
   rows.set(ep.id, row);
   return row;
@@ -267,6 +268,27 @@ function note(ep, x) {
     if (audio.paused) play.click();
   });
   return h('li', {}, btn, ' ', m[4]);
+}
+
+/* A faint "voice: original · revoiced" switch when the episode has several audio files: swaps the player's
+   source in place, keeping the position (as a fraction) and play state, and the download with it. */
+function voicings(ep) {
+  if (!(ep.voicings?.length > 1) || !playable(ep)) return null;
+  const opts = ep.voicings.map((v) => {
+    const b = h('button', { type: 'button', class: 'voice', 'aria-pressed': String(v.url === ep.audio.url) }, v.label);
+    b.addEventListener('click', () => {
+      if (v.url === ep.audio.url) return;
+      const { audio, btn } = player(ep), r = audio.duration ? audio.currentTime / audio.duration : 0, was = !audio.paused;
+      ep.audio = v;
+      audio.src = local(v.url);
+      audio.addEventListener('loadedmetadata', () => { audio.currentTime = r * audio.duration; }, { once: true });
+      if (was) btn.click(); else audio.load();
+      for (const o of b.parentElement.querySelectorAll('.voice')) o.setAttribute('aria-pressed', String(o === b));
+      $('detail').querySelector('.detail-actions')?.replaceWith(actions(ep));
+    });
+    return b;
+  });
+  return h('span', { class: 'voices', role: 'group', 'aria-label': 'Voice' }, ' · voice ', opts.flatMap((b, i) => (i ? [' / ', b] : [b])));
 }
 
 /* The detail column: head, player and file actions, summary, notes and sources, then the transcript. */
@@ -295,7 +317,7 @@ function detail(ep) {
     h('div', { class: 'detail-head' },
       h('button', { type: 'button', class: 'detail-back', 'data-close': '' }, '← All episodes'),
       h('h2', { class: 'detail-title', tabindex: '-1' }, ep.title),
-      h('p', { class: 'detail-meta' }, day(ep.date), ep.duration ? ` · ${clock(ep.duration)}` : null),
+      h('p', { class: 'detail-meta' }, day(ep.date), ep.duration ? ` · ${clock(ep.duration)}` : null, voicings(ep)),
       ep.notebook.title && ep.notebook.title !== ep.title ? h('p', { class: 'detail-notebook' }, ep.notebook.title) : null,
       ep.tags?.length ? h('p', { class: 'detail-tags' }, ep.tags.join(' · ')) : null,
       EDIT && ep.audio.url.startsWith(CDN) ? h('p', { class: 'detail-tags' }, h('a', {
@@ -303,8 +325,11 @@ function detail(ep) {
     h('div', { class: 'detail-controls' }, playable(ep) ? player(ep).el : null, actions(ep)),
     // Summary, sources and transcript share one scroller in the wide layout; the copy button sticks in its corner.
     h('div', { class: 'detail-scroll', tabindex: '0', role: 'region', 'aria-label': 'Summary, sources and transcript' },
+      // My notes first, signed, apart from the machine-made summary below them.
+      ep.notes?.length ? h('aside', { class: 'my-notes', 'aria-label': 'My notes' },
+        h('p', { class: 'my-notes-by' }, h('img', { src: '../favicon.jpg', alt: '', width: 24, height: 24 }), h('span', {}, 'Maurice’s notes')),
+        h('ul', { class: 'notes' }, ep.notes.map((x) => note(ep, x)))) : null,
       ep.summary.length ? h('div', { class: 'summary' }, ep.summary.map((x) => h('p', {}, x))) : null,
-      ...(ep.notes?.length ? [h('p', { class: 'label' }, 'Notes'), h('ul', { class: 'notes', 'aria-label': 'Notes' }, ep.notes.map((x) => note(ep, x)))] : []),
       ...(n ? [h('p', { class: 'label' }, 'Sources'), h('ol', { class: 'sources', 'aria-label': 'Sources' }, ep.sources.map((s) => h('li', {},
         h('span', {}, s.citation, s.url ? h('a', { href: s.url }, s.url.includes('doi.org') ? 'DOI' : s.url.includes('zotero.org') ? 'Zotero' : 'link') : null))))] : []),
       h('section', { class: 'detail-transcript', 'aria-label': 'Transcript' },

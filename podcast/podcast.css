@@ -864,3 +864,52 @@ a:hover {
 .player-float-close:hover { color: var(--text-primary); }
 .player-float-close:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
 .player-float-close svg { width: 13px; height: 13px; }
+
+/* My notes: signed with the portrait, set apart from the machine-made summary. */
+.my-notes {
+  max-width: 40rem;
+  margin-bottom: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+}
+
+.my-notes-by {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.my-notes-by img,
+.ep-notes img {
+  border-radius: 50%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.my-notes-by img { width: 24px; height: 24px; }
+
+.ep-notes img {
+  width: 13px;
+  height: 13px;
+  margin-right: 4px;
+  vertical-align: -2px;
+}
+
+/* The voicing switch: barely there, the chosen one in ink. */
+.voices { opacity: 0.6; }
+
+.voice {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.voice[aria-pressed="true"] { color: var(--text-primary); }
+.voice:hover { text-decoration: underline; }
