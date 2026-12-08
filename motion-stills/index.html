@@ -19,21 +19,21 @@
 </head>
 
 <body>
-    <header class="still-overlay">
-        <div class="still-overlay-inner">
-            <div class="brand-block">
-                <a class="brand"
-                   href="../">Maurice Frank</a>
-                <div class="kicker">Media / Motion stills</div>
-            </div>
-            <nav class="year-nav"
-                 id="year-nav"
-                 aria-label="Years"></nav>
-            <div class="count"
-                 id="count"></div>
-        </div>
-    </header>
+    <div class="site-wrapper">
+    <aside class="site-sidebar">
+        <header class="sidebar-header">
+            <a class="sidebar-portrait-link" href="../" tabindex="-1" aria-hidden="true"><img class="sidebar-portrait" src="../favicon.jpg" alt="" width="144" height="144"></a>
+            <p class="site-title"><a href="../">Maurice Frank</a></p>
+            <p class="site-subtitle">Media</p>
+        </header>
+        <a class="sidebar-back" href="../">← maurice-frank.com</a>
+        <nav class="year-nav"
+             aria-label="Years"><ul class="nav-list" id="year-nav"></ul></nav>
+        <p class="sidebar-meta"
+           id="count"></p>
+    </aside>
 
+    <main class="site-main">
     <section class="intro">
         <h1>Motion stills</h1>
         <p>
@@ -50,6 +50,8 @@
     <div class="grid"
          id="grid"
          hidden></div>
+    </main>
+    </div>
 
     <script src="https://cdn.jsdelivr.net/npm/vanilla-lazyload@17.3.1/dist/lazyload.min.js"></script>
     <script>
@@ -117,8 +119,9 @@
                     const href = `#y${year.year}`;
                     const link = document.createElement("a");
                     link.href = href;
+                    link.className = "nav-link";
                     link.textContent = year.year;
-                    nav.appendChild(link);
+                    nav.appendChild(document.createElement("li")).appendChild(link);
 
                     const heading = document.createElement("h2");
                     heading.className = "year-break";
@@ -144,7 +147,7 @@
                 const indicator = document.createElement("span");
                 indicator.className = "year-ind";
                 indicator.setAttribute("aria-hidden", "true");
-                nav.appendChild(indicator);
+                nav.parentElement.appendChild(indicator);
 
                 function setActive(id) {
                     links.forEach((link) => {

@@ -8,7 +8,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 72px;
+  scroll-padding-top: var(--space-md);
 }
 
 body {
@@ -19,77 +19,125 @@ body {
   min-height: 100vh;
 }
 
-.still-overlay {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background: var(--bg-overlay);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--border-strong);
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 0.5px;
 }
 
-.still-overlay-inner {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 12px 20px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px 24px;
+:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
 }
 
-.brand-block {
+/* The sidebar shell, copied from podcast.css (root's .site-wrapper / .site-sidebar): from 900px a
+   sticky sidebar left of a column that runs to the window's right edge; below, the sidebar stacks
+   on top, short: a small portrait beside name and kicker. */
+.site-wrapper {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  min-height: 100vh;
+  padding: 0 var(--space-lg);
 }
 
-.brand {
-  font-size: 0.95rem;
+.site-sidebar {
+  padding: var(--space-lg) 0 var(--space-md);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.sidebar-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-md);
+}
+
+.sidebar-portrait-link { grid-row: 1 / 3; }
+
+.sidebar-portrait {
+  display: block;
+  width: 3.5rem;
+  height: 3.5rem;
+  object-fit: cover;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  background: var(--bg-subtle);
+}
+
+.site-title {
+  font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: -0.03em;
-  color: var(--text-primary);
-  text-decoration: none;
-  line-height: 1.2;
+  line-height: 1.15;
 }
 
-.brand:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.site-title a { text-decoration: none; }
+.site-title a:hover { text-decoration: underline; }
+
+/* The kicker, in root's subtitle handwriting. */
+.site-subtitle {
+  font-family: var(--font-hand);
+  font-size: 1.3rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
 }
 
-.kicker {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
+.sidebar-back {
+  display: inline-block;
+  margin-top: var(--space-md);
+  font-size: 0.875rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-faint);
+  text-decoration: none;
 }
 
-.year-nav {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
+.sidebar-back:hover { text-decoration: underline; }
 
-.year-nav a {
+.sidebar-meta {
+  margin-top: var(--space-sm);
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--text-muted);
+}
+
+.sidebar-meta:empty { display: none; }
+
+.site-main {
+  flex-grow: 1;
+  min-width: 0;
+  padding: var(--space-lg) 0 var(--space-3xl);
+}
+
+/* Years, in root's section-nav place: a row under the back link, a column from 900px.
+   One frame slides to the active year. */
+.year-nav {
+  position: relative;
+  margin-top: var(--space-sm);
+}
+
+.nav-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--space-md);
+}
+
+.nav-link {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-muted);
   text-decoration: none;
-  padding: 4px 8px;
+  padding: 2px 6px;
+  margin: 0 -6px;
   border: 1px solid transparent;
 }
 
-.year-nav a:hover {
+.nav-link:hover {
   color: var(--text-primary);
   background: var(--bg-hover);
 }
 
-.year-nav a.active {
+.nav-link[aria-current] {
   color: var(--text-primary);
   font-weight: 600;
 }
@@ -103,28 +151,42 @@ body {
   transition: transform var(--dur-2) var(--ease-out), width var(--dur-2) var(--ease-out);
 }
 
-.count {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--text-faint);
+@media (min-width: 900px) {
+  .site-wrapper {
+    --gutter: clamp(36px, 12.791vw - 79.12px, 80px);
+    --side-gutter: clamp(24px, 3.4884vw - 7.395px, 36px);
+    flex-direction: row;
+    padding: 0 var(--side-gutter);
+    gap: var(--gutter);
+  }
+  .site-sidebar {
+    width: clamp(240px, 11.628vw + 135.35px, var(--sidebar-width));
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    scrollbar-width: none;
+    border-bottom: none;
+    border-right: 1px solid var(--border-hairline);
+    padding: var(--space-xl) var(--side-gutter) var(--space-lg) 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .sidebar-header { display: block; }
+  .sidebar-portrait { width: 9rem; height: 9rem; margin-bottom: var(--space-md); }
+  .site-title { font-size: 1.65rem; margin-bottom: var(--space-xs); }
+  .sidebar-back { margin: var(--space-lg) 0 var(--space-md); }
+  .nav-list { flex-direction: column; align-items: flex-start; }
+  /* The count sits at the sidebar's foot. */
+  .sidebar-meta { margin-top: auto; padding-top: var(--space-lg); }
+  .site-main { padding: var(--space-xl) 0 var(--space-lg); }
 }
 
 .intro {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 28px 20px 8px;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 8px 48px;
+  padding-bottom: var(--space-md);
   border-bottom: 1px solid var(--border-hairline);
-}
-
-@media (min-width: 800px) {
-  .intro {
-    grid-template-columns: minmax(180px, 220px) 1fr;
-    align-items: end;
-    padding-bottom: 20px;
-  }
 }
 
 .intro h1 {
@@ -132,6 +194,7 @@ body {
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.15;
+  margin-bottom: var(--space-xs);
 }
 
 .intro p {
@@ -146,9 +209,7 @@ body {
 }
 
 .grid {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 12px 20px 80px;
+  padding: 12px 0 80px;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 8px;
@@ -225,9 +286,7 @@ body {
 }
 
 .status {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 24px 20px;
+  padding: 24px 0;
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--text-muted);
