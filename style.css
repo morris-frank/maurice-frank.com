@@ -57,6 +57,22 @@ body {
   }
 }
 
+/* Skip link: off-screen until focused; appears instantly. */
+.skip-link {
+  position: absolute;
+  z-index: 10;
+  top: -100px;
+  left: var(--space-md);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--btn-radius);
+  background: var(--bg-app);
+  color: var(--text-primary);
+}
+
+.skip-link:focus {
+  top: var(--space-md);
+}
+
 /* Sticky Sidebar */
 .site-sidebar {
   padding: var(--space-xl) 0 var(--space-lg);
@@ -65,7 +81,9 @@ body {
 
 @media (min-width: 900px) {
   .site-sidebar {
-    width: clamp(240px, 11.628vw + 135.35px, var(--sidebar-width));
+    /* 8px bled left so the scroll box doesn't clip the nav's bar, hover chips and focus rings. */
+    width: calc(clamp(240px, 11.628vw + 135.35px, var(--sidebar-width)) + 8px);
+    margin-left: -8px;
     flex-shrink: 0;
     position: sticky;
     top: 0;
@@ -73,7 +91,7 @@ body {
     overflow-y: auto;
     border-bottom: none;
     border-right: 1px solid var(--border-hairline);
-    padding: var(--space-xl) var(--side-gutter) var(--space-lg) 0;
+    padding: var(--space-xl) var(--side-gutter) var(--space-lg) 8px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -153,7 +171,7 @@ body {
   text-decoration: none;
   padding: 2px 6px;
   margin: 0 -6px;
-  border-radius: 2px;
+  border-radius: var(--btn-radius);
   transition: var(--transition-fast);
 }
 
@@ -162,11 +180,28 @@ body {
   background-color: var(--bg-subtle);
 }
 
-.nav-link.active {
+/* Current section: weight only, so the label keeps its place; one bar slides to it. */
+.nav-link[aria-current] {
   color: var(--text-primary);
   font-weight: 600;
-  border-left: 2px solid var(--text-primary);
-  padding-left: 10px;
+}
+
+.sidebar-nav {
+  position: relative;
+}
+
+.nav-indicator {
+  position: absolute;
+  top: 0;
+  left: -6px;
+  width: 2px;
+  height: 1px;
+  background: var(--text-primary);
+  transform-origin: top;
+}
+
+.nav-indicator.is-moving {
+  transition: transform var(--dur-2) var(--ease-out);
 }
 
 @media (max-width: 899px) {
@@ -206,7 +241,7 @@ body {
     color: var(--text-muted);
     padding: 2px 6px;
     margin: 0 -6px;
-    border-radius: 2px;
+    border-radius: var(--btn-radius);
   }
   .social-link:hover {
     color: var(--text-primary);
@@ -241,8 +276,8 @@ body {
     grid-area: 1 / 2;
     align-self: center;
     display: grid;
-    grid-template-columns: repeat(3, 36px);
-    gap: var(--space-xs);
+    grid-template-columns: repeat(3, 40px);
+    gap: var(--space-sm);
     padding-top: 0;
     margin-top: var(--space-2xl);
   }
@@ -250,10 +285,10 @@ body {
     font-size: 0;
     gap: 0;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     border: 1px solid var(--border-hairline);
-    border-radius: 4px;
+    border-radius: var(--btn-radius);
   }
   .social-link svg {
     width: 16px;
@@ -312,6 +347,24 @@ body {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Mobile has no sidebar nav, so the titles show as labels under each separator. */
+@media (max-width: 899px) {
+  .section-title {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-sm);
+  }
 }
 
 /* Separator: a line drawn and animated by the script as it crosses the screen. */
@@ -447,7 +500,7 @@ body {
 }
 
 .venture:hover {
-  background-color: var(--bg-subtle);
+  background-color: var(--bg-hover);
 }
 
 .venture-logo {
@@ -460,11 +513,18 @@ body {
 
 .venture-logo img {
   display: block;
+  opacity: 0.72;
+  transition: opacity var(--dur-2) var(--ease-out);
   object-fit: contain;
   height: 1.15rem;
   width: auto;
   max-width: 100%;
   max-height: 100%;
+}
+
+.venture:hover .venture-logo img,
+.venture:focus-visible .venture-logo img {
+  opacity: 1;
 }
 
 .venture-logo img.is-wide {
@@ -509,34 +569,44 @@ body {
   padding-top: var(--space-lg);
 }
 
-.cv-table {
-  /* Bled past the column so the end cells' padding lines the text up with it. */
-  width: calc(100% + 2 * var(--space-sm));
+/* CV and publications: ordered lists of rows; bled past the column so the row padding lines the text up with it. */
+.cv-list {
+  list-style: none;
   margin-inline: calc(-1 * var(--space-sm));
-  border-collapse: collapse;
   font-size: 0.875rem;
 }
 
+.cv-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: calc(100px - var(--space-sm)) 1fr auto;
+  align-items: baseline;
+  padding: 0.6rem var(--space-sm);
+  border-radius: 10px;
+}
+
+/* Same column for every publication row, so titles wrap as one column. */
+.pub-list .cv-row {
+  grid-template-columns: calc(100px - var(--space-sm)) 1fr calc(8.5rem + var(--space-md));
+}
+
+.pub-list .cv-detail-col {
+  align-self: start;
+}
+
 /* Only rule in the list: between career and education. */
-.cv-table tr.cv-edu-start {
+.cv-row.cv-edu-start {
+  margin-top: 1px;
+}
+
+.cv-row.cv-edu-start::before {
+  content: '';
+  position: absolute;
+  inset: -1px 0 auto;
   border-top: 1px solid var(--border-hairline);
 }
 
-.cv-table td {
-  padding: 0.6rem 0;
-  vertical-align: baseline;
-}
-
-.cv-table td:first-child {
-  padding-left: var(--space-sm);
-}
-
-.cv-table td:last-child {
-  padding-right: var(--space-sm);
-}
-
 .cv-date-col {
-  width: 100px;
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--text-muted);
@@ -554,18 +624,8 @@ body {
   text-decoration: none;
 }
 
-.cv-title-col a:focus-visible,
-.cv-detail-col a:focus-visible {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 /* Each row is one link: the row's link stretches over it, the author toggle stays on top. */
-.cv-table tr {
-  position: relative;
-}
-
-.cv-table td > a::after {
+.cv-row > span > a::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -578,22 +638,6 @@ body {
   font-family: var(--font-mono);
 }
 
-@media (max-width: 550px) {
-  .cv-table tr {
-    display: flex;
-    flex-direction: column;
-    padding: 0.5rem var(--space-sm);
-  }
-  .cv-table td,
-  .cv-table td:first-child,
-  .cv-table td:last-child {
-    padding: 1px 0;
-  }
-  .cv-detail-col {
-    text-align: left;
-  }
-}
-
 /* Publications: author line under the title, collapsed to first, self and last until clicked. */
 .pub-authors {
   display: block;
@@ -602,18 +646,33 @@ body {
   color: var(--text-muted);
 }
 
+/* At least 24px tall without moving the layout; height animates between the short and full list. */
 button.pub-authors {
   position: relative;
   z-index: 1;
   background: none;
   border: 0;
-  padding: 0;
+  padding: 4px 0;
+  margin: -2px 0 -4px;
   text-align: left;
   cursor: pointer;
+  overflow: hidden;
+  transition: height var(--dur-2) var(--ease-out);
 }
 
 button.pub-authors .ellip {
   color: var(--text-primary);
+}
+
+button.pub-authors:hover .a-short,
+button.pub-authors:hover .a-full {
+  color: var(--text-secondary);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+button.pub-authors:active {
+  opacity: 0.7;
 }
 
 .pub-authors[aria-expanded="false"] .a-full,
@@ -626,45 +685,51 @@ button.pub-authors .ellip {
   font-weight: 600;
 }
 
-.pub-table .cv-detail-col {
-  vertical-align: top;
+.pub-list .cv-detail-col {
   padding-left: var(--space-md);
 }
 
-/* Row hover: same fill as software rows. */
-.cv-table tr:hover td {
+/* Row hover and keyboard focus: same fill as software rows; focus rings the whole row. */
+.cv-row:hover,
+.cv-row:has(> span > a:focus-visible) {
   background-color: var(--bg-subtle);
 }
 
-.cv-table tr:hover td:first-child {
-  border-radius: 10px 0 0 10px;
+.cv-row > span > a:focus-visible {
+  outline: none;
 }
 
-.cv-table tr:hover td:last-child {
-  border-radius: 0 10px 10px 0;
+.cv-row:has(> span > a:focus-visible) {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
 }
 
-/* Mobile: journal on the date line, right-aligned; title below. */
+/* Mobile: one column; publications put the journal on the date line, right-aligned, title below. */
 @media (max-width: 550px) {
-  .pub-table tr {
+  .cv-row {
+    display: flex;
+    flex-direction: column;
+    padding: 0.5rem var(--space-sm);
+  }
+  .cv-row > span {
+    padding: 1px 0;
+  }
+  .cv-detail-col {
+    text-align: left;
+  }
+  .pub-list .cv-row {
     flex-flow: row wrap;
     align-items: baseline;
   }
-  .pub-table .cv-detail-col {
+  .pub-list .cv-detail-col {
+    align-self: baseline;
     margin-left: auto;
     padding-left: var(--space-md);
     text-align: right;
   }
-  .pub-table .cv-title-col {
+  .pub-list .cv-title-col {
     order: 1;
     flex-basis: 100%;
-  }
-  .cv-table tr:hover {
-    background-color: var(--bg-subtle);
-    border-radius: 10px;
-  }
-  .cv-table tr:hover td {
-    background: none;
   }
 }
 
@@ -1697,6 +1762,11 @@ html:has(.photo-lightbox.is-open) {
   }
   .audio-player.is-pending .audio-player-play {
     animation: none;
+  }
+  .nav-indicator.is-moving,
+  .venture-logo img,
+  button.pub-authors {
+    transition: none;
   }
   /* Separate rules: an unknown thumb pseudo-element drops the whole list. */
   .photo-lightbox-image {
