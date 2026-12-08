@@ -903,15 +903,24 @@ button.pub-authors .ellip {
   margin-bottom: var(--space-sm);
 }
 
-/* Cards without a player are one link: the pill stretches over the card. */
-.media-cards-grid .media-card:not(:has(.audio-player)) .media-card-link {
-  position: static;
+/* A linked title covers its whole card, with a link icon after it. */
+a.media-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
 }
 
-.media-cards-grid .media-card:not(:has(.audio-player)) .media-card-link::after {
+a.media-card-title::after {
   content: '';
   position: absolute;
   inset: 0;
+}
+
+a.media-card-title svg {
+  width: 11px;
+  height: 11px;
+  color: var(--text-muted);
 }
 
 /* Horizontal media strips */
