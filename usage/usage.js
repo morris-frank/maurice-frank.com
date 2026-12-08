@@ -591,7 +591,7 @@
    * Home/End keys step it. At either end a fresh wheel goes back to the page.
    * The day follows on a critically damped spring, or jumps under reduced motion.
    */
-  function scrub(zones, first, last, paint, dayName) {
+  function scrub(zones, first, last, paint) {
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     const omega = 16;
     let at = last;
@@ -616,18 +616,11 @@
       draw();
       if (at === target && velocity === 0) { frame = 0; then = 0; } else frame = requestAnimationFrame(tick);
     };
-    // The caption's range is the visible as-of control; wheel, drag and keys on the zones are shortcuts to it.
-    const range = $('asof-range');
-    range.min = first;
-    range.max = last;
     let touched = false;
     const go = (to) => {
       target = Math.min(last, Math.max(first, to));
-      range.value = String(Math.round(target));
-      range.setAttribute('aria-valuetext', dayName(Math.round(target)));
       if (!frame) frame = requestAnimationFrame(tick);
     };
-    range.addEventListener('input', () => { touched = true; go(Number(range.value)); });
     const wheel = (event, delta) => {
       const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1;
       const next = Math.min(last, Math.max(first, target + (delta * scale) / 40));
@@ -1042,7 +1035,7 @@ ${withCost ? (withPaid ? costCell(paidRows[rows.indexOf(row)], paidParts((s) => 
       const day = at < estimates.last ? estimates.days[at] : undefined;
       markChart(day);
       followTable(day);
-    }, (at) => shortDate(estimates.days[at]));
+    });
   }
 
   const url = new URLSearchParams(location.search).get('data') || DEFAULT_DATA;

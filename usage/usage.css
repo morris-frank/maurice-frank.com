@@ -353,7 +353,6 @@ tfoot td {
 /* The figure's caption: "AI usage as of" and the day, large, in the site's handwriting. */
 .asof-date { margin-bottom: var(--space-lg); white-space: nowrap; line-height: 1; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); }
 .asof-k { font-weight: 400; color: var(--text-muted); }
-.asof-range { width: max(4rem, min(8rem, 100% - 12rem)); margin-left: var(--space-md); vertical-align: middle; accent-color: var(--text-primary); cursor: pointer; }
 #asof-day { display: inline-block; margin-left: 0.4em; font-family: var(--font-hand); font-size: 1.5rem; font-weight: 400; color: var(--text-primary); }
 
 .chart { margin: 0; position: relative; }
