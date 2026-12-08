@@ -3,6 +3,10 @@
 const CDN = 'https://cdn.maurice-frank.com/morris-media/podcast/';
 const params = new URLSearchParams(location.search);
 const base = (params.get('data') || CDN).replace(/\/?$/, '/');
+/* ?edit=<local mirror path> (once, kept in this browser; ?edit= forgets it) adds an "Edit notes" link that
+   opens the episode's notes file in Zed. Only my machine has the mirror, so the path is never in the page. */
+if (params.has('edit')) params.get('edit') ? localStorage.setItem('podcast-edit', params.get('edit').replace(/\/$/, '')) : localStorage.removeItem('podcast-edit');
+const EDIT = localStorage.getItem('podcast-edit');
 const local = (u) => (u && u.startsWith(CDN) ? base + u.slice(CDN.length) : u);
 
 function h(tag, attrs = {}, ...kids) {
@@ -305,7 +309,9 @@ function detail(ep) {
       h('h2', { class: 'detail-title', tabindex: '-1' }, ep.title),
       h('p', { class: 'detail-meta' }, day(ep.date), ep.duration ? ` · ${clock(ep.duration)}` : null),
       ep.notebook.title && ep.notebook.title !== ep.title ? h('p', { class: 'detail-notebook' }, ep.notebook.title) : null,
-      ep.tags?.length ? h('p', { class: 'detail-tags' }, ep.tags.join(' · ')) : null),
+      ep.tags?.length ? h('p', { class: 'detail-tags' }, ep.tags.join(' · ')) : null,
+      EDIT && ep.audio.url.startsWith(CDN) ? h('p', { class: 'detail-tags' }, h('a', {
+        href: encodeURI(`zed://file${EDIT}/${ep.audio.url.slice(CDN.length).split('/')[0]}/${ep.id}.notes.md`) }, 'Edit notes')) : null),
     h('div', { class: 'detail-controls' }, playable(ep) ? player(ep).el : null, actions(ep)),
     // Summary, sources and transcript share one scroller in the wide layout; the copy button sticks in its corner.
     h('div', { class: 'detail-scroll', tabindex: '0', role: 'region', 'aria-label': 'Summary, sources and transcript' },
