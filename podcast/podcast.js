@@ -142,6 +142,7 @@ function player(ep) {
       return;
     }
     pending(false);
+    playing(false);
     el.classList.add('is-error');
     time.replaceChildren('unavailable, press play to retry');
     announce(`${name}: audio unavailable`);
