@@ -16,6 +16,7 @@ import html
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -202,7 +203,7 @@ def note(eid: str) -> None:
         known = sorted({t for p in MEDIA.glob("*/*.episode.json") for t in notes(p)[0]})
         f.write_text(f"---\ntags: \n---\n<!-- tags in use: {', '.join(known) or 'none yet'} -->\n\n- \n")
     before = f.read_text()
-    subprocess.run([os.environ.get("EDITOR", "vi"), str(f)], check=True)
+    subprocess.run([*shlex.split(os.environ.get("EDITOR", "vi")), str(f)], check=True)  # EDITOR may carry flags
     if f.read_text() != before:
         build()
 
