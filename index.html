@@ -3415,7 +3415,7 @@
             const { ShaderMount, lensDistortionFragmentShader: src } = await import('https://esm.sh/@paper-design/shaders@0.0.84');
             const shader = src
                 .replace('uniform float u_imageY;', `uniform float u_imageY;
-uniform highp vec2 u_resolution;
+uniform vec2 u_resolution; // same precision as the vertex shader, or the program fails to link
 uniform float u_boxTop;
 uniform float u_boxH;
 float g_amt;`)
@@ -3474,7 +3474,7 @@ float g_amt;`)
                     live.push({ box, mount, hot: true });
                     box.classList.add('is-live');
                     queue();
-                } catch { /* no WebGL2: the plain photo stays */ }
+                } catch { box.querySelector('canvas')?.remove(); /* no WebGL2: the plain photo stays */ }
             });
         }
     </script>
