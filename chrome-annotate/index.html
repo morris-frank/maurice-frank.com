@@ -47,9 +47,7 @@
                 <p>Show the bookmarks bar (<kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>B</kbd>), then drag this onto it:</p>
                 <p class="install">
                     <a class="bookmarklet"
-                       id="bookmarklet"
-                       href="#"
-                       aria-disabled="true">Annotate</a>
+                       id="bookmarklet">Annotate</a>
                     <span class="status"
                           id="status"
                           role="status">Loading the latest script…</span>
@@ -57,7 +55,9 @@
                 <p>If dragging doesn't work, <button class="more"
                             id="copy"
                             type="button"
-                            disabled>copy the bookmark URL</button>, right-click the bookmarks bar, choose
+                            data-state="idle"
+                            disabled><span class="idle">copy the bookmark URL</span><span class="done"
+                              aria-hidden="true"></span></button>, right-click the bookmarks bar, choose
                     <b>Add page…</b>, name it <code>Annotate</code> and paste the copied text as the URL.</p>
                 <p class="note">To update, do the same again and replace the old bookmark.</p>
             </section>
@@ -95,12 +95,25 @@
         fetch(SRC).then(r => r.ok ? r.text() : Promise.reject(r.status)).then(text => {
             const url = text.trim();
             $('bookmarklet').href = url;
-            $('bookmarklet').removeAttribute('aria-disabled');
             $('status').textContent = '';
             $('copy').disabled = $('run').disabled = false;
-            $('copy').onclick = async e => {
-                await navigator.clipboard.writeText(url);
-                e.target.textContent = 'copied';
+            // Confirm only once the copy succeeded, say so on failure, then return to idle.
+            const copy = $('copy');
+            copy.onclick = async () => {
+                clearTimeout(copy.reset);
+                try {
+                    await navigator.clipboard.writeText(url);
+                    copy.querySelector('.done').textContent = 'Copied ✓';
+                    $('status').textContent = 'Bookmark URL copied.';
+                } catch {
+                    copy.querySelector('.done').textContent = 'Copy failed';
+                    $('status').textContent = 'Could not copy. Get the URL from GitHub instead.';
+                }
+                copy.dataset.state = 'done';
+                copy.reset = setTimeout(() => {
+                    copy.dataset.state = 'idle';
+                    $('status').textContent = '';
+                }, 2000);
             };
             $('run').onclick = () => new Function(decodeURIComponent(url.slice('javascript:'.length)))();
         }).catch(() => {
