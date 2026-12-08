@@ -170,10 +170,20 @@ a:hover {
   .site-wrapper {
     max-width: 1680px;
     padding-right: 0;
-    gap: clamp(28px, 2.6vw, 44px);
+    --col-gap: clamp(28px, 2.6vw, 44px);
+    gap: var(--col-gap);
     overflow-x: clip; /* the column slides in from beyond the right edge */
   }
-  .site-main { flex: 1 1 0; }
+  /* The list scrolls in its own column, its scrollbar reaching across the gap to the detail's hairline. */
+  .site-main {
+    flex: 1 1 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    margin-right: calc(-1 * var(--col-gap));
+    padding-right: var(--col-gap);
+  }
   .is-detail .site-main { max-width: none; }
   .is-detail .detail {
     position: sticky;
@@ -197,6 +207,9 @@ a:hover {
     overflow-y: auto;
     overscroll-behavior: contain;
     padding-bottom: var(--space-lg);
+    /* into the right gutter, so its scrollbar sits at the window's edge, right of bubbles and copy button */
+    margin-right: calc(-1 * var(--side-gutter));
+    padding-right: var(--side-gutter);
   }
   .detail-scroll:focus-visible { outline-offset: -2px; }
   /* Rides the transcript's top-right corner, then sticks in the scroller's once the transcript fills it. */
