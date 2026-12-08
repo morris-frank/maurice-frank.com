@@ -938,7 +938,9 @@ a.media-card-title svg {
   position: absolute;
   top: 0;
   right: 0;
-  width: calc(var(--bleed, 0px) / 2);
+  /* One width for both ends: half the wider bleed, but never past the narrower one,
+     so the left strip stays off the first item at rest. */
+  width: min(calc(max(var(--bleed, 0px), var(--bleed-left, 0px)) / 2), var(--bleed, 0px), var(--bleed-left, 0px));
   height: 100%;
   pointer-events: none;
 }
@@ -946,7 +948,6 @@ a.media-card-title svg {
 .edge-blur--left {
   right: auto;
   left: 0;
-  width: calc(var(--bleed-left, 0px) / 2);
   transform: scaleX(-1);
 }
 
