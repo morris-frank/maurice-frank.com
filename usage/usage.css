@@ -22,7 +22,6 @@
 }
 
 html {
-  font-size: 16px;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -163,6 +162,7 @@ a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text
 .status.error { color: var(--text-primary); }
 
 .num { font-variant-numeric: tabular-nums; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .absent { color: var(--text-muted); }
 
 /* Sections: spacing only, a small uppercase label. */
@@ -262,6 +262,8 @@ tfoot td {
 .estimate-cell .foot { font-size: 0.75rem; color: var(--text-muted); min-height: 1.5em; padding-top: 3px; }
 
 .estimate .label { font-size: 0.75rem; color: var(--text-muted); }
+/* Marks an estimate as modelled or derived, not measured. */
+.estimate .kind { font-style: italic; }
 .estimate .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 /* The headline number in the site's handwriting. */
 .estimate .value { font-family: var(--font-hand); font-size: 1.25rem; line-height: 1.6; }
@@ -302,6 +304,23 @@ tfoot td {
   cursor: auto;
 }
 .paid.is-open .plan-pop { display: block; }
+/* Drops and settles in, leaves a little faster; interruptible either way. */
+.plan-pop {
+  opacity: 0;
+  translate: 0 -4px;
+  scale: 0.98;
+  transform-origin: 0 0;
+  transition: opacity 120ms ease-in, translate 120ms ease-in, scale 120ms ease-in, display 120ms allow-discrete;
+}
+.paid.is-open .plan-pop {
+  opacity: 1;
+  translate: 0;
+  scale: 1;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+@starting-style { .paid.is-open .plan-pop { opacity: 0; translate: 0 -4px; scale: 0.98; } }
+@media (prefers-reduced-motion: reduce) { .plan-pop { translate: none !important; scale: none !important; } }
 .plans caption { text-align: left; font-size: 0.75rem; color: var(--text-muted); padding-bottom: 4px; }
 .plans td { padding-block: 0.25rem; white-space: nowrap; }
 .plans :is(td, th) + :is(td, th) { padding-left: 0.9rem; }
@@ -309,7 +328,12 @@ tfoot td {
 .estimate .plans .mark { display: inline-block; width: 12px; height: 12px; margin: 0 4px 0 0; vertical-align: -1px; }
 
 /* Chart */
-.tabs { display: flex; gap: 4px; margin-bottom: var(--space-md); }
+.tabs { position: relative; display: flex; gap: 4px; margin-bottom: var(--space-md); }
+.tabs button[aria-pressed="true"] { font-weight: 600; }
+/* The chosen measure's ink underline: 1px wide, scaled to the button and moved under it. */
+.tabs-ink { position: absolute; left: 0; bottom: 0; width: 1px; height: 1.5px; background: var(--text-primary); transform-origin: 0 0; pointer-events: none; }
+.tabs-ink.is-moving { transition: translate var(--dur-2) cubic-bezier(0.16, 1, 0.3, 1), scale var(--dur-2) cubic-bezier(0.16, 1, 0.3, 1); }
+@media (prefers-reduced-motion: reduce) { .tabs-ink.is-moving { transition: none; } }
 
 .tabs button {
   font: inherit;
@@ -329,6 +353,7 @@ tfoot td {
 /* The figure's caption: "AI usage as of" and the day, large, in the site's handwriting. */
 .asof-date { margin-bottom: var(--space-lg); white-space: nowrap; line-height: 1; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); }
 .asof-k { font-weight: 400; color: var(--text-muted); }
+.asof-range { width: max(4rem, min(8rem, 100% - 12rem)); margin-left: var(--space-md); vertical-align: middle; accent-color: var(--text-primary); cursor: pointer; }
 #asof-day { display: inline-block; margin-left: 0.4em; font-family: var(--font-hand); font-size: 1.5rem; font-weight: 400; color: var(--text-primary); }
 
 .chart { margin: 0; position: relative; }

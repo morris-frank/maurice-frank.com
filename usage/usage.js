@@ -382,11 +382,11 @@
     const paidDaily = days.map((day) => paidOf(byDay.has(day) ? [byDay.get(day)] : [], 1, meta.billing)?.usd ?? 0);
     const hasPaid = meta.costIncluded && paidOf(report.daily, 1, meta.billing) !== null;
     const cards = [];
-    const card = (label, title) => {
+    const card = (label, title, kind) => {
       // Each box with a footnote line under it (empty for most), so the boxes stay level.
       const cell = document.createElement('div');
       cell.className = 'estimate-cell';
-      cell.innerHTML = `<div class="estimate"><div class="label">${esc(label)}</div><div class="row"><span class="value num"></span></div><div class="sub"></div><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg></div><div class="foot"></div>`;
+      cell.innerHTML = `<div class="estimate"><div class="label">${esc(label)}${kind ? ` <span class="kind">· ${kind}</span>` : ''}</div><div class="row"><span class="value num"></span></div><div class="sub"></div><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg></div><div class="foot"></div>`;
       cell.firstChild.title = title;
       cards.push(cell);
       return { value: cell.querySelector('.value'), sub: cell.querySelector('.sub'), svg: cell.querySelector('svg'), foot: cell.querySelector('.foot') };
@@ -427,10 +427,13 @@
         let near = false;
         const sync = () => { paid.classList.toggle('is-open', pinned || near); paidButton.setAttribute('aria-expanded', String(pinned || near)); };
         paidButton.addEventListener('click', () => { pinned = !pinned; sync(); });
-        paid.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') { near = true; sync(); } });
-        paid.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') { near = false; sync(); } });
+        // Hover opens after a short intent delay and closes after a grace, so crossing the box doesn't flash it.
+        let wait;
+        const hover = (on, ms) => (event) => { if (event.pointerType === 'mouse') { clearTimeout(wait); wait = setTimeout(() => { near = on; sync(); }, ms); } };
+        paid.addEventListener('pointerenter', hover(true, 300));
+        paid.addEventListener('pointerleave', hover(false, 120));
         paid.addEventListener('focusout', (event) => { if (!paid.contains(event.relatedTarget)) { pinned = false; sync(); } });
-        paid.addEventListener('keydown', (event) => { if (event.key === 'Escape') { pinned = false; near = false; sync(); paidButton.focus(); } });
+        paid.addEventListener('keydown', (event) => { if (event.key === 'Escape') { clearTimeout(wait); pinned = false; near = false; sync(); paidButton.focus(); } });
         document.addEventListener('pointerdown', (event) => { if (!paid.contains(event.target)) { pinned = false; sync(); } });
       }
     }
@@ -464,7 +467,7 @@
       const ticks = Array.from({ length: BARS }, (_, i) => lo + ((i + 0.5) / BARS) * (hi - lo));
       const floor = (hi - lo) / 400;
       const f = frames[last];
-      const c = card(model.unit === 'usd' ? 'Daily spend' : 'Daily tokens', `Posterior daily rate ≈ ${compactValue(model.unit, f.mean)} ± ${compactValue(model.unit, 1.96 * f.sd)}; ${f.nEff.toFixed(1)} effective days; flat ${WINDOW_DAYS}-day mean ${compactValue(model.unit, f.flat)}. Days weighted by age (half-life ${HALF_LIFE_DAYS} days). ${year} projected: the year's days in the window plus every other day at that rate. Modelled, not billed.`);
+      const c = card(model.unit === 'usd' ? 'Daily spend' : 'Daily tokens', `Posterior daily rate ≈ ${compactValue(model.unit, f.mean)} ± ${compactValue(model.unit, 1.96 * f.sd)}; ${f.nEff.toFixed(1)} effective days; flat ${WINDOW_DAYS}-day mean ${compactValue(model.unit, f.flat)}. Days weighted by age (half-life ${HALF_LIFE_DAYS} days). ${year} projected: the year's days in the window plus every other day at that rate. Modelled, not billed.`, 'modelled');
       firsts.push(first);
       // Bars ease toward each new day's bell (time constant TAU), so the shape glides
       // instead of jumping; the numbers update at once. Reduced motion snaps.
@@ -547,7 +550,7 @@
         floor = upper;
         return { lower, upper, colour: vendorColour(vendor), name: canonicalName(names.get(vendor) ?? vendor) };
       });
-      const c = card('Price per M tokens', `API-rate cost per million tokens (input, output and cache writes; cache reads excluded, their cost included), decayed with a ${HALF_LIFE_DAYS}-day half-life over ${WINDOW_DAYS} days. Shaded: each agent's share of those tokens, decayed the same way. Derived, not billed.`);
+      const c = card('Price per M tokens', `API-rate cost per million tokens (input, output and cache writes; cache reads excluded, their cost included), decayed with a ${HALF_LIFE_DAYS}-day half-life over ${WINDOW_DAYS} days. Shaded: each agent's share of those tokens, decayed the same way. Derived, not billed.`, 'derived');
       firsts.push(first);
       painters.push((at) => {
         const path = levelPath(series, first, top, at);
@@ -562,7 +565,7 @@
         const lev = days.map((_, d) => { api += cost[d]; out += paidDaily[d]; return out > 0 ? api / out : 0; });
         const lfirst = Math.max(0, lev.findIndex((v) => v > 0));
         const ltop = Math.max(...lev.slice(lfirst)) * 1.04;
-        const l = card('Plan leverage', `Cumulative API-rate cost over cumulative actually paid, ${meta.range.since} to ${days[last]}. Modelled from the stated plans; not a bill.`);
+        const l = card('Plan leverage', `Cumulative API-rate cost over cumulative actually paid, ${meta.range.since} to ${days[last]}. Modelled from the stated plans; not a bill.`, 'modelled');
         firsts.push(lfirst);
         painters.push((at) => {
           const path = levelPath(lev, 0, ltop, at);
@@ -588,7 +591,7 @@
    * Home/End keys step it. At either end a fresh wheel goes back to the page.
    * The day follows on a critically damped spring, or jumps under reduced motion.
    */
-  function scrub(zones, first, last, paint) {
+  function scrub(zones, first, last, paint, dayName) {
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     const omega = 16;
     let at = last;
@@ -613,10 +616,18 @@
       draw();
       if (at === target && velocity === 0) { frame = 0; then = 0; } else frame = requestAnimationFrame(tick);
     };
+    // The caption's range is the visible as-of control; wheel, drag and keys on the zones are shortcuts to it.
+    const range = $('asof-range');
+    range.min = first;
+    range.max = last;
+    let touched = false;
     const go = (to) => {
       target = Math.min(last, Math.max(first, to));
+      range.value = String(Math.round(target));
+      range.setAttribute('aria-valuetext', dayName(Math.round(target)));
       if (!frame) frame = requestAnimationFrame(tick);
     };
+    range.addEventListener('input', () => { touched = true; go(Number(range.value)); });
     const wheel = (event, delta) => {
       const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1;
       const next = Math.min(last, Math.max(first, target + (delta * scale) / 40));
@@ -625,31 +636,31 @@
       event.preventDefault();
       go(next);
     };
-    // On the desktop dashboard nothing scrolls, so the wheel anywhere is the scrub,
-    // except inside the open provenance, which scrolls on its own.
-    addEventListener('wheel', (event) => {
-      if (!DASHBOARD.matches || event.target.closest?.('.provenance[open]')) return;
-      const sideways = Math.abs(event.deltaX) > Math.abs(event.deltaY);
-      wheel(event, sideways ? event.deltaX : -event.deltaY);
-    }, { passive: false });
-    for (const zone of zones) {
+    // The wheel scrubs only over a zone: sideways always; vertically on the dashboard (where the page
+    // doesn't scroll) or once the zone has focus. Elsewhere the wheel stays the page's.
+    const names = ['Estimates', 'Usage chart', 'Usage table'];
+    zones.forEach((zone, i) => {
       zone.tabIndex = 0;
       zone.classList.add('scrub');
+      if (!zone.getAttribute('role')) zone.setAttribute('role', 'group');
+      zone.setAttribute('aria-label', `${names[i]}. Arrow keys move the as-of day`);
       zone.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight Home End');
       zone.title = 'Scroll, drag or use the arrow keys to move the as-of day';
       zone.addEventListener('wheel', (event) => {
-        if (DASHBOARD.matches) return;
+        touched = true;
         const sideways = Math.abs(event.deltaX) > Math.abs(event.deltaY);
         if (sideways) wheel(event, event.deltaX);
-        else if (document.activeElement === zone) wheel(event, -event.deltaY);
+        else if (DASHBOARD.matches || document.activeElement === zone) wheel(event, -event.deltaY);
       }, { passive: false });
       zone.addEventListener('keydown', (event) => {
+        touched = true;
         const by = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -7, PageUp: 7 }[event.key];
         if (event.key === 'Home') go(first); else if (event.key === 'End') go(last); else if (by) go(Math.round(target) + by); else return;
         event.preventDefault();
       });
       let drag = null;
       zone.addEventListener('pointerdown', (event) => {
+        touched = true;
         if (event.button !== 0 || event.target.closest('button, a, .plan-pop')) return;
         if (event.pointerType === 'mouse') event.preventDefault();
         zone.focus({ preventScroll: true });
@@ -661,8 +672,14 @@
         go(drag.from + (event.clientX - drag.x) / 8);
       });
       for (const type of ['pointerup', 'pointercancel']) zone.addEventListener(type, () => { drag = null; });
-    }
+    });
     paint((shown = last));
+    go(last);
+    // First visit only: the day steps back a few and returns on the scrub's own spring, to show time moves.
+    if (!still.matches && !localStorage.getItem('usage-nudged') && last - first > 3) {
+      localStorage.setItem('usage-nudged', '1');
+      setTimeout(() => { if (touched) return; go(last - 3); setTimeout(() => { if (!touched) go(last); }, 450); }, 600);
+    }
   }
 
   // ---- Per-period chart --------------------------------------------------------
@@ -680,7 +697,8 @@
     const views = [['tokens', 'Tokens'], ...(report.meta.costIncluded ? [['cost', 'Cost']] : []), ['mix', 'Token mix']];
     let view = views[0][0];
     const tabs = $('tabs');
-    tabs.innerHTML = views.map(([key, label]) => `<button type="button" data-view="${key}">${esc(label)}</button>`).join('');
+    tabs.innerHTML = views.map(([key, label]) => `<button type="button" data-view="${key}">${esc(label)}</button>`).join('') + '<span class="tabs-ink" aria-hidden="true"></span>';
+    const ink = tabs.querySelector('.tabs-ink');
     const figure = $('chart');
     let asOf;
     let shownRows = rows;
@@ -704,7 +722,11 @@
       head.setAttribute('transform', `translate(${(Number(head.dataset.left) + Number(head.dataset.slot) * (exact ? k : k + 0.5)).toFixed(2)} 0)`);
     };
     const draw = () => {
-      for (const button of tabs.children) button.setAttribute('aria-pressed', String(button.dataset.view === view));
+      for (const button of tabs.querySelectorAll('button')) button.setAttribute('aria-pressed', String(button.dataset.view === view));
+      // One ink underline under the chosen measure, sliding between them (CSS transition).
+      const on = tabs.querySelector('[aria-pressed="true"]');
+      ink.style.translate = `${on.offsetLeft}px 0`;
+      ink.style.scale = `${on.offsetWidth} 1`;
       const width = Math.max(260, Math.floor(figure.clientWidth));
       figure.innerHTML = chartSvg(rows, series, view, width);
       shownRows = rows;
@@ -715,7 +737,9 @@
       const button = event.target.closest('button');
       if (!button) return;
       view = button.dataset.view;
+      ink.classList.add('is-moving');
       draw();
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) figure.lastElementChild?.animate({ opacity: [0, 1] }, { duration: 150, easing: 'ease-out' });
     });
     let width = 0;
     new ResizeObserver(() => {
@@ -857,7 +881,7 @@
       for (const id of ids) byName.set(displayModel(id), [...(byName.get(displayModel(id)) ?? []), id]);
       const names = [...byName.keys()];
       if (names.length === 0) return '';
-      return `<span class="models" title="${esc(ids.join(', '))}">${esc(names.slice(0, 2).join(', '))}${names.length > 2 ? ` +${names.length - 2}` : ''}</span>`;
+      return `<span class="models" title="${esc(ids.join(', '))}">${esc(names.slice(0, 2).join(', '))}${names.length > 2 ? ` +${names.length - 2}<span class="visually-hidden">: ${esc(names.slice(2).join(', '))}</span>` : ''}</span>`;
     };
     // The row's models, largest first, each with its agent's mark and its share of the
     // row's cost (of its tokens where cost is absent); the agents are on hover.
@@ -909,7 +933,18 @@ ${withCost ? (withPaid ? costCell(paidRows[rows.indexOf(row)], paidParts((s) => 
     };
     DASHBOARD.addEventListener('change', apply);
     more.textContent = `Show all ${rows.length} ${periodNoun(report, true).toLowerCase()}`;
-    more.onclick = () => { expanded = true; apply(); };
+    // Focus moves to the first newly shown row, and the shown rows fade in, a few at a time.
+    more.onclick = () => {
+      const before = trs.filter((tr) => tr.hidden);
+      expanded = true;
+      apply();
+      const shown = before.filter((tr) => !tr.hidden);
+      shown[0]?.setAttribute('tabindex', '-1');
+      shown[0]?.focus();
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        shown.slice(0, 12).forEach((tr, i) => tr.animate({ opacity: [0, 1], translate: ['0 4px', '0 0'] }, { duration: 200, delay: i * 15, easing: 'ease-out', fill: 'backwards' }));
+      }
+    };
     apply();
     return (day) => { asOf = day; apply(); };
   }
@@ -1007,7 +1042,7 @@ ${withCost ? (withPaid ? costCell(paidRows[rows.indexOf(row)], paidParts((s) => 
       const day = at < estimates.last ? estimates.days[at] : undefined;
       markChart(day);
       followTable(day);
-    });
+    }, (at) => shortDate(estimates.days[at]));
   }
 
   const url = new URLSearchParams(location.search).get('data') || DEFAULT_DATA;
