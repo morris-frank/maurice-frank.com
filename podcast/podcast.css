@@ -212,10 +212,27 @@ a:hover {
     padding-right: var(--side-gutter);
   }
   .detail-scroll:focus-visible { outline-offset: -2px; }
-  /* Rides the transcript's top-right corner, then sticks in the scroller's once the transcript fills it. */
+  /* Rides the transcript's top-right corner, then sticks in the scroller's once the transcript fills it;
+     half into the gutter, so it clears the bubbles' edge and stays left of the scrollbar. */
   .detail-transcript > .transcript-copy {
     position: sticky;
     top: var(--space-xs);
+    margin-right: calc(var(--side-gutter) / -2);
+  }
+  /* As the scroller scrolls, date, notebook and file actions fade and fold upward, leaving title and player. */
+  .detail .detail-meta,
+  .detail .detail-notebook,
+  .detail .detail-actions {
+    --fold-h: 1.5em;
+    max-height: calc((1 - var(--fold, 0)) * var(--fold-h));
+    overflow: clip;
+    overflow-clip-margin: 4px; /* room for focus rings */
+    opacity: calc(1 - 1.5 * var(--fold, 0));
+  }
+  .detail .detail-notebook { --fold-h: 4.5em; }
+  .detail .detail-actions {
+    --fold-h: 2.5rem;
+    margin-top: calc((1 - var(--fold, 0)) * var(--space-sm));
   }
 }
 

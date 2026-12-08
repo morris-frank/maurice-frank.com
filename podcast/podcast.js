@@ -333,6 +333,10 @@ function show(ep, focus) {
   if (docked?.ep.id === ep.id) undock();
   if (leaving) dock(leaving, from);
   d.scrollTop = 0;
+  // Scrolling the detail folds date, notebook and file actions away (CSS reads --fold, wide layout only).
+  const sc = d.querySelector('.detail-scroll');
+  sc.addEventListener('scroll', () => d.style.setProperty('--fold', Math.min(1, sc.scrollTop / 96).toFixed(3)), { passive: true });
+  d.style.setProperty('--fold', 0);
   // The column slides in once (CSS, on first show); switching episodes only cross-fades its content.
   if (switching && !narrow.matches && !still.matches) for (const c of d.children) c.animate({ opacity: [0, 1] }, { duration: 150, easing: 'ease-out' });
   document.body.classList.add('is-detail');
