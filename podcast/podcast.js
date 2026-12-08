@@ -110,7 +110,22 @@ function player(ep) {
   audio.addEventListener('playing', () => pending(false));
   audio.addEventListener('pause', () => { pending(false); playing(false); });
   audio.addEventListener('ended', () => { progress(0); audio.currentTime = 0; });
-  audio.addEventListener('error', () => { pending(false); time.textContent = 'unavailable'; });
+  /* B2 answers the browser's opening `Range: bytes=0-` with a 200, so Chrome takes the file as unresumable
+     and errors when the stalled connection drops (~30 s in). Reloading at the last position asks for
+     `bytes=N-`, which gets a proper 206; a few retries, then give up. */
+  let last = 0, retries = 0;
+  audio.addEventListener('timeupdate', () => { if (audio.currentTime > 0) last = audio.currentTime; });
+  audio.addEventListener('error', () => {
+    if (last && retries++ < 3) {
+      const at = last;
+      audio.load();
+      audio.addEventListener('loadedmetadata', () => { audio.currentTime = at; audio.play().catch(() => {}); }, { once: true });
+      return;
+    }
+    pending(false);
+    time.textContent = 'unavailable';
+  });
+  audio.addEventListener('playing', () => { retries = 0; });
   audio.addEventListener('timeupdate', sync);
   audio.addEventListener('loadedmetadata', sync);
   const p = { el, btn, audio, ep };
