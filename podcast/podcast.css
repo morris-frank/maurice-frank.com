@@ -219,9 +219,10 @@ a:hover {
     top: var(--space-xs);
     margin-right: calc(var(--side-gutter) / -2);
   }
-  /* As the scroller scrolls, date, notebook and file actions fade and fold upward, leaving title and player. */
+  /* As the scroller scrolls, date, notebook, tags, edit link and file actions fade and fold upward, leaving title and player. */
   .detail .detail-meta,
   .detail .detail-notebook,
+  .detail .detail-tags,
   .detail .detail-actions {
     --fold-h: 1.5em;
     max-height: calc((1 - var(--fold, 0)) * var(--fold-h));
@@ -250,7 +251,7 @@ a:hover {
 
 @media (min-width: 1100px) and (prefers-reduced-motion: reduce) {
   .is-detail .detail { animation-name: detail-fade; }
-  .detail .detail-meta, .detail .detail-notebook, .detail .detail-actions { transition: opacity 200ms ease; }
+  .detail .detail-meta, .detail .detail-notebook, .detail .detail-tags, .detail .detail-actions { transition: opacity 200ms ease; }
 }
 
 @media (max-width: 1099px) {
