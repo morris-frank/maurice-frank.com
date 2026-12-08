@@ -45,7 +45,7 @@
     .questions { margin: var(--space-lg) 0 0; padding: 0; list-style: none; counter-reset: q; border-top: 1px solid var(--border-strong); }
     .questions li { counter-increment: q; border-bottom: 1px solid var(--border-hairline); }
     .questions a { display: flex; gap: .8rem; padding: .55rem 0; text-decoration: none; min-height: 44px; align-items: baseline; }
-    .questions a::before { content: counter(q); font: 500 .85em var(--font-mono); color: var(--lime-deep); width: 1ch; }
+    .questions a::before { content: counter(q); font: 500 .85em var(--font-mono); color: #4C8020; width: 1ch; }
     .questions a:hover span { text-decoration: underline; }
     .questions small { margin-left: auto; color: var(--text-muted); white-space: nowrap; font: .78rem var(--font-mono); }
     section.chapter { padding-top: var(--space-2xl); scroll-margin-top: 3.5rem; }
@@ -71,9 +71,13 @@
     details.period > summary { cursor: pointer; padding: .7rem 0; list-style-position: outside; }
     details.period > summary .meta { margin-right: .5rem; color: var(--ink); }
     details.period > summary::marker { color: var(--lime-deep); }
+    /* Opening a period eases its height (Chromium today; elsewhere it stays instant). */
+    details.period { interpolate-size: allow-keywords; }
+    details.period::details-content { block-size: 0; overflow: clip; transition: block-size .2s ease-out, content-visibility .2s allow-discrete; }
+    details.period[open]::details-content { block-size: auto; }
     .milestones { list-style: none; margin: 0 0 var(--space-md); padding: 0 0 0 1rem; border-left: 2px solid var(--lime); }
     .milestone { padding: .6rem 0 .8rem; font-size: .95rem; }
-    .milestone + .milestone { border-top: 1px solid var(--border-hairline); }
+    .milestone:not([hidden]) ~ .milestone:not([hidden]) { border-top: 1px solid var(--border-hairline); }
     .milestone p { margin: 0 0 .3rem; }
     .when { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .5rem; font-variant-numeric: tabular-nums; }
     .when > b { font-family: var(--font-mono); font-weight: 500; }
@@ -91,6 +95,7 @@
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       .explorable iframe { transition: none; }
+      details.period::details-content { transition: none; }
     }
   </style>
 </head>
@@ -340,11 +345,14 @@
       if (thread.value) p.open = !p.hidden;
     }
     count.textContent = n + ' milestones';
+    syncToggle();
   });
+  // The button names what it will do to the visible periods, whichever way they were opened.
+  const syncToggle = () => { toggle.textContent = periods.some((p) => !p.hidden && !p.open) ? 'Expand all' : 'Collapse all'; };
+  periods.forEach((p) => p.addEventListener('toggle', syncToggle));
   toggle.addEventListener('click', () => {
-    const open = periods.some((p) => !p.open);
-    periods.forEach((p) => { p.open = open; });
-    toggle.textContent = open ? 'Collapse all' : 'Expand all';
+    const open = periods.some((p) => !p.hidden && !p.open);
+    periods.forEach((p) => { if (!p.hidden) p.open = open; });
   });
 </script>
 </body>
