@@ -938,7 +938,7 @@ a.media-card-title svg {
   position: absolute;
   top: 0;
   right: 0;
-  width: var(--bleed, 0px);
+  width: calc(var(--bleed, 0px) / 2);
   height: 100%;
   pointer-events: none;
 }
@@ -946,7 +946,7 @@ a.media-card-title svg {
 .edge-blur--left {
   right: auto;
   left: 0;
-  width: var(--bleed-left, 0px);
+  width: calc(var(--bleed-left, 0px) / 2);
   transform: scaleX(-1);
 }
 
