@@ -79,6 +79,7 @@ def transcript_html(p: Path, ep: dict) -> str | None:
 
 
 def build() -> None:
+    since = (MEDIA / "episodes.json").stat().st_mtime if (MEDIA / "episodes.json").exists() else 0
     eps = []
     for p in MEDIA.glob("*/*.episode.json"):
         ep = json.loads(p.read_text())
@@ -153,6 +154,13 @@ def build() -> None:
 </rss>
 """)
     subprocess.run(["rclone", "copy", str(MEDIA), REMOTE], check=True)
+    # Cloudflare caches CDN audio for 7 days (a cache rule, so range requests get 206): purge audio written
+    # since the last build, such as a revoicing that overwrote its file. Best effort: a failed purge only warns.
+    new = [f"{CDN}{a.relative_to(MEDIA)}" for a in MEDIA.glob("*/*") if a.suffix in (".mp3", ".m4a") and a.stat().st_mtime > since]
+    for i in range(0, len(new), 30):
+        body = json.dumps({"files": new[i : i + 30]})
+        if subprocess.run(["cf", "cache", "purge", "-z", "maurice-frank.com", "-f", "-q", "--body", body], capture_output=True).returncode:
+            print(f"warning: could not purge {len(new[i : i + 30])} audio files from the CDN cache", file=sys.stderr)
     print(f"built {len(eps)} episodes: {URL}", file=sys.stderr)
 
 
