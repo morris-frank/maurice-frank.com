@@ -28,9 +28,11 @@ html, body {
   background: var(--bg-subtle);
 }
 
+/* Round like home's audio play buttons: each control its own circle. */
 .leaflet-control-zoom {
-  border: 1px solid var(--border-strong) !important;
-  border-radius: 0 !important;
+  display: grid;
+  gap: 6px;
+  border: 0 !important;
   box-shadow: none !important;
   margin: 16px 16px 0 0 !important;
 }
@@ -44,11 +46,8 @@ html, body {
   font-weight: 500 !important;
   color: var(--text-primary) !important;
   background: var(--bg-surface) !important;
-  border-bottom: 1px solid var(--border-hairline) !important;
-}
-
-.leaflet-control-zoom a:last-child {
-  border-bottom: none !important;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: 50% !important;
 }
 
 .leaflet-control-zoom a,
@@ -114,25 +113,37 @@ html, body {
   text-underline-offset: 3px;
 }
 
-.kicker {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-faint);
-  margin-top: 4px;
+/* The page's name in root's subtitle handwriting, as on the other subpages. */
+.site-subtitle {
+  font-family: var(--font-hand);
+  font-size: 1.3rem;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--text-secondary);
 }
 
 .panel-toggle {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
   color: var(--text-muted);
   background: none;
   border: 1px solid var(--border-hairline);
-  padding: 2px 7px;
+  padding: 0;
   cursor: pointer;
   flex-shrink: 0;
+}
+
+.panel-toggle svg {
+  width: 16px;
+  height: 16px;
+  stroke-linecap: square;
+}
+
+.panel-toggle[aria-expanded="true"] .icon-layers,
+.panel-toggle[aria-expanded="false"] .icon-close {
+  display: none;
 }
 
 .panel-toggle:hover {
@@ -156,7 +167,7 @@ html, body {
   margin-top: 14px;
 }
 
-.overlay-section:first-child {
+.map-overlay-body > .overlay-section:first-child {
   margin-top: 0;
 }
 
@@ -324,15 +335,6 @@ legend.section-label {
   font-size: 0.75rem;
   margin-left: auto;
   color: var(--text-muted);
-}
-
-.note {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border-hairline);
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  line-height: 1.5;
 }
 
 @media (prefers-reduced-motion: reduce) {

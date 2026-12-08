@@ -33,12 +33,31 @@
             <div>
                 <a class="brand"
                    href="../">Maurice Frank</a>
-                <div class="kicker">Maps / Alpine tracks</div>
+                <h1 class="site-subtitle">Maps</h1>
             </div>
             <button type="button"
                     class="panel-toggle"
                     id="panel-toggle"
-                    aria-expanded="true">Hide</button>
+                    aria-controls="overlay-body"
+                    aria-expanded="true"
+                    aria-label="Hide layers">
+                <svg class="icon-close"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.6"
+                     aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+                <svg class="icon-layers"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.6"
+                     aria-hidden="true">
+                    <path d="M12 4l9 5-9 5-9-5zM3 14l9 5 9-5" />
+                </svg>
+            </button>
         </div>
         <div class="map-overlay-body"
              id="overlay-body">
@@ -51,8 +70,6 @@
                 </div>
             </fieldset>
             <div id="track-groups"></div>
-            <p class="note">Routes from hikr.org and personal tours. Difficulty grades follow SAC mountaineering: L ·
-                WS− · WS · WS+.</p>
         </div>
     </aside>
 
@@ -99,7 +116,7 @@
         function setCollapsed(collapsed) {
             overlayEl.classList.toggle("is-collapsed", collapsed);
             toggleEl.setAttribute("aria-expanded", String(!collapsed));
-            toggleEl.textContent = collapsed ? "Layers" : "Hide";
+            toggleEl.setAttribute("aria-label", collapsed ? "Show layers" : "Hide layers");
         }
 
         setCollapsed(compact.matches);
