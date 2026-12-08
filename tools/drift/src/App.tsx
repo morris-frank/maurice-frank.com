@@ -48,6 +48,8 @@ export function DriftApp() {
   const [pad, setPad] = useState<string | null>(null);
   const [midiError, setMidiError] = useState<string | null>(null);
   const [latched, setLatched] = useState(false);
+  // Roving focus: the pad grid is one tab stop, arrow keys move within it.
+  const [focus, setFocus] = useState<Cell>({ x: 0, y: 0 });
 
   // One loop draws the stage, the screen grid and the Launchpad from the same frame.
   useEffect(() => {
@@ -114,7 +116,7 @@ export function DriftApp() {
           const [r, g, b] = rgb.map((c) => Math.min(255, c * 2)) as [number, number, number];
           el.style.setProperty("--cell", `rgb(${r} ${g} ${b})`);
           // Dark ink on brightly lit pads so their glyph stays readable.
-          el.classList.toggle("lit", 0.2126 * r + 0.7152 * g + 0.0722 * b > 150);
+          el.classList.toggle("lit", 0.2126 * r + 0.7152 * g + 0.0722 * b > 120);
         }
       }
       raf = requestAnimationFrame(loop);
@@ -255,7 +257,7 @@ export function DriftApp() {
           <button
             type="button"
             className="drift-btn drift-play"
-            aria-pressed={view.running}
+            data-on={view.running}
             onClick={() => (view.running ? engine.stop() : engine.start())}
           >
             {view.running ? "Pause" : "Play"}
@@ -283,11 +285,15 @@ export function DriftApp() {
       </header>
 
       <section className="drift-now" aria-label="Now playing">
-        <p className="drift-scene">
+        <p className="drift-scene" key={view.scene}>
           {scene.title} <span>· {scene.scale} scale</span>
         </p>
         <p className="drift-sound">{scene.sound}</p>
-        <p className="drift-meta mono" role="status" aria-live="polite" aria-atomic="true">
+        {/* Only scene and section changes are announced; the bar counter would speak every bar. */}
+        <p className="drift-sr" role="status">
+          {scene.title}, {SECTION[view.section]}
+        </p>
+        <p className="drift-meta mono" aria-hidden="true">
           {SECTION[view.section]} · bar {view.at + 1}/{view.of} · {view.key}{" "}
           {view.mode.replace("harmonicMinor", "harmonic minor").replace("hijaz", "Phrygian dominant")} ·{" "}
           {roman(view.chord)} · {view.bpm} BPM · seed {view.seed}
@@ -300,9 +306,23 @@ export function DriftApp() {
           role="group"
           aria-label={
             macroPage
-              ? "Macro page: column is a macro, row sets its value"
-              : "Voices: column is a voice, rows set its level"
+              ? "Macro page: column is a macro, row sets its value. Arrow keys move between pads."
+              : "Voices: column is a voice, rows set its level. Arrow keys move between pads."
           }
+          onKeyDown={(e) => {
+            const d = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as const)[
+              e.key as "ArrowLeft"
+            ];
+            if (!d) return;
+            e.preventDefault();
+            const n = {
+              x: Math.min(8, Math.max(0, focus.x + d[0])),
+              y: Math.min(7, Math.max(-1, focus.y + d[1])),
+            };
+            if (n.x === LOGO.x && n.y === LOGO.y) n.x -= 1;
+            setFocus(n);
+            cellRefs.current.get(ledIndex(n))?.focus();
+          }}
         >
           {ROWS.map((y) =>
             COLS.map((x) => {
@@ -326,6 +346,8 @@ export function DriftApp() {
                   aria-label={label}
                   title={label}
                   aria-pressed={x === 8 && y === 7 ? macroPage : undefined}
+                  tabIndex={x === focus.x && y === focus.y ? 0 : -1}
+                  onFocus={() => setFocus(c)}
                   ref={(el) => void (el ? cellRefs.current.set(idx, el) : cellRefs.current.delete(idx))}
                   onPointerDown={(e) => press(c, e)}
                   onPointerUp={() => lift(c)}
@@ -355,6 +377,7 @@ export function DriftApp() {
         <details className="drift-help">
           <summary>How to play</summary>
           <ul>
+            <li>The grid is one tab stop; arrow keys move between pads, Space or Enter presses one.</li>
             <li>Top row: the six scales (keys z-n), auto drift (a), hold for a break.</li>
             <li>
               Each column is a voice: kick, hand drums, shaker and hats, clap, bass, chords, kalimba, voice.

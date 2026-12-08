@@ -42,13 +42,14 @@
         </div>
         <div class="map-overlay-body"
              id="overlay-body">
-            <section class="overlay-section">
-                <div class="section-label">Basemap</div>
+            <fieldset class="overlay-section">
+                <legend class="section-label">Basemap</legend>
                 <div class="seg"
-                     id="basemap-seg"
-                     role="group"
-                     aria-label="Basemap"></div>
-            </section>
+                     id="basemap-seg">
+                    <label><input type="radio" name="base" value="topo" checked><span>Topology</span></label>
+                    <label><input type="radio" name="base" value="avk"><span>Alpine club</span></label>
+                </div>
+            </fieldset>
             <div id="track-groups"></div>
             <p class="note">Routes from hikr.org and personal tours. Difficulty grades follow SAC mountaineering: L ·
                 WS− · WS · WS+.</p>
@@ -63,10 +64,10 @@
     <script>
         const TILESERVER = "https://cdn.maurice-frank.com/osm-tiles/";
 
-        const BASEMAPS = [
-            { id: "topo", label: "Topology", url: TILESERVER + "topo/{z}/{x}/{y}.png" },
-            { id: "avk", label: "Alpine club", url: TILESERVER + "avk/{z}/{x}/{y}.png" },
-        ];
+        const BASEMAPS = {
+            topo: TILESERVER + "topo/{z}/{x}/{y}.png",
+            avk: TILESERVER + "avk/{z}/{x}/{y}.png",
+        };
 
         const TRACK_GROUPS = [
             {
@@ -108,8 +109,8 @@
         });
 
         const baseLayers = {};
-        BASEMAPS.forEach((base) => {
-            baseLayers[base.id] = L.tileLayer(base.url, { maxZoom: 16 });
+        Object.entries(BASEMAPS).forEach(([id, url]) => {
+            baseLayers[id] = L.tileLayer(url, { maxZoom: 16 });
         });
 
         const map = L.map("map", {
@@ -121,29 +122,58 @@
         });
         L.control.zoom({ position: "topright" }).addTo(map);
 
-        const seg = document.getElementById("basemap-seg");
-        BASEMAPS.forEach((base, index) => {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.textContent = base.label;
-            button.setAttribute("aria-pressed", index === 0 ? "true" : "false");
-            button.addEventListener("click", () => {
-                Object.entries(baseLayers).forEach(([id, layer]) => {
-                    if (id === base.id) {
-                        map.addLayer(layer);
-                    } else {
-                        map.removeLayer(layer);
-                    }
-                });
-                Array.from(seg.querySelectorAll("button")).forEach((el) => {
-                    el.setAttribute("aria-pressed", el === button ? "true" : "false");
-                });
+        document.getElementById("basemap-seg").addEventListener("change", (event) => {
+            Object.entries(baseLayers).forEach(([id, layer]) => {
+                if (id === event.target.value) {
+                    map.addLayer(layer);
+                } else {
+                    map.removeLayer(layer);
+                }
             });
-            seg.appendChild(button);
         });
 
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+        // Trace each line of a freshly shown track from its start; skipped under reduced motion.
+        function draw(layer) {
+            if (reduceMotion.matches) return;
+            if (layer.eachLayer) return layer.eachLayer(draw);
+            const path = layer.getElement?.();
+            if (!path) return;
+            const len = path.getTotalLength();
+            path.animate(
+                [{ strokeDasharray: len, strokeDashoffset: len }, { strokeDasharray: len, strokeDashoffset: 0 }],
+                { duration: 400, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+            );
+        }
+
+        // Fetch the GPX ourselves so a failed request surfaces (leaflet-gpx stays silent on non-200).
+        const loads = {};
+        function loadTrack(group, item) {
+            loads[item.id] ??= fetch("./" + item.id + ".gpx")
+                .then((response) => {
+                    if (!response.ok) throw new Error(response.status);
+                    return response.text();
+                })
+                .then((text) => new Promise((resolve, reject) => {
+                    const layer = new L.GPX(text.trim(), {
+                        async: true,
+                        marker_options: { startIconUrl: null, endIconUrl: null, shadowUrl: null },
+                        polyline_options: { color: item.color, opacity: 0.75, weight: 3 },
+                    });
+                    layer.once("loaded", () => resolve(layer)).once("error", reject);
+                    layer.bindTooltip(`${group.name} · ${item.label} (${item.grade})`, { sticky: true, direction: "top" })
+                        .on("mouseover", (e) => e.layer.setStyle?.({ weight: 5 }))
+                        .on("mouseout", (e) => e.layer.setStyle?.({ weight: 3 }));
+                }))
+                .catch((error) => {
+                    delete loads[item.id];
+                    throw error;
+                });
+            return loads[item.id];
+        }
+
         const groupsRoot = document.getElementById("track-groups");
-        const gpxLayers = {};
 
         TRACK_GROUPS.forEach((group) => {
             const section = document.createElement("section");
@@ -162,23 +192,30 @@
                 button.type = "button";
                 button.className = "track-toggle";
                 button.setAttribute("aria-pressed", "false");
-                button.innerHTML = `<span class="swatch" style="background:${item.color}"></span><span>${item.label}</span><span class="grade">${item.grade}</span>`;
-                button.addEventListener("click", () => {
-                    const on = button.getAttribute("aria-pressed") === "true";
-                    if (on) {
-                        map.removeLayer(gpxLayers[item.id]);
+                button.innerHTML = `<span class="swatch" style="--c:${item.color}"></span><span>${item.label}</span><span class="grade">${item.grade}</span>`;
+                const grade = button.querySelector(".grade");
+                let shown = null;
+                button.addEventListener("click", async () => {
+                    if (button.getAttribute("aria-pressed") === "true") {
                         button.setAttribute("aria-pressed", "false");
+                        button.removeAttribute("aria-busy");
+                        if (shown) map.removeLayer(shown);
                         return;
                     }
-                    if (!gpxLayers[item.id]) {
-                        gpxLayers[item.id] = new L.GPX("./" + item.id + ".gpx", {
-                            async: true,
-                            marker_options: { startIconUrl: null, endIconUrl: null, shadowUrl: null },
-                            polyline_options: { color: item.color, opacity: 0.75 },
-                        });
-                    }
-                    map.addLayer(gpxLayers[item.id]);
                     button.setAttribute("aria-pressed", "true");
+                    button.setAttribute("aria-busy", "true");
+                    grade.textContent = item.grade;
+                    try {
+                        const layer = await loadTrack(group, item);
+                        if (button.getAttribute("aria-pressed") !== "true" || map.hasLayer(layer)) return;
+                        shown = layer.addTo(map);
+                        draw(layer);
+                    } catch {
+                        button.setAttribute("aria-pressed", "false");
+                        grade.textContent = "failed";
+                    } finally {
+                        button.removeAttribute("aria-busy");
+                    }
                 });
                 list.appendChild(button);
             });
