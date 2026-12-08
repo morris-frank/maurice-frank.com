@@ -13,7 +13,7 @@
     <link rel="icon"
           href="favicon.jpg">
     <link rel="stylesheet"
-          href="style.css?v=17">
+          href="style.css?v=18">
   <script defer src="https://analytics.maurice-frank.com/script.js" data-website-id="da520d47-746b-405f-a4f7-6a01936b1219" data-domains="maurice-frank.com"></script>
   <script defer src="https://analytics.maurice-frank.com/recorder.js" data-website-id="da520d47-746b-405f-a4f7-6a01936b1219" data-domains="maurice-frank.com"></script>
 </head>
@@ -2839,16 +2839,20 @@
             const sections = document.querySelectorAll('.content-section');
             const navLinks = document.querySelectorAll('.sidebar-nav .nav-link');
 
-            const navBar = document.createElement('span');
-            navBar.className = 'nav-indicator';
-            navBar.setAttribute('aria-hidden', 'true');
-            document.querySelector('.sidebar-nav').append(navBar);
+            /* A hand-drawn squiggle under the current link's text, sliding and stretching between links. */
+            const sidebarNav = document.querySelector('.sidebar-nav');
+            sidebarNav.insertAdjacentHTML('beforeend', '<svg class="nav-indicator" aria-hidden="true" viewBox="0 0 100 6" preserveAspectRatio="none"><path d="M1 4C9 1.5 15 5.5 26 3.5S45 1 56 3.8 78 5.2 86 2.6 96 2.4 99 3.4"/></svg>');
+            const navBar = sidebarNav.lastElementChild;
+            const textRange = document.createRange();
 
             function setActiveNav(id) {
                 navLinks.forEach((link) => {
                     if (link.getAttribute('href') !== `#${id}`) return link.removeAttribute('aria-current');
                     link.setAttribute('aria-current', 'location');
-                    navBar.style.transform = `translateY(${link.offsetTop + 4}px) scaleY(${link.offsetHeight - 8})`;
+                    textRange.selectNodeContents(link);
+                    const text = textRange.getBoundingClientRect(), box = link.getBoundingClientRect();
+                    navBar.style.width = `${text.width}px`;
+                    navBar.style.transform = `translate(${link.offsetLeft + text.left - box.left}px, ${link.offsetTop + text.bottom - box.top}px)`;
                 });
             }
 
@@ -2872,6 +2876,7 @@
             window.addEventListener('resize', updateActiveNav);
             window.addEventListener('hashchange', updateActiveNav);
             updateActiveNav();
+            document.fonts.ready.then(updateActiveNav);
             requestAnimationFrame(() => navBar.classList.add('is-moving'));
 
             const photoScroller = document.getElementById('photo-scroller');
@@ -3377,7 +3382,7 @@ float g_amt;`)
                 .replace('outStrength = strength;', 'strength *= g_amt;\n  outStrength = strength;')
                 .replace('vec2 uv = v_imageUV;', `vec2 uv = v_imageUV;
   float screenY = u_boxTop + (1. - gl_FragCoord.y / u_resolution.y) * u_boxH;
-  float edge = max(clamp((screenY - .5) / .5, 0., 1.), clamp((.3 - screenY) / .3, 0., 1.));
+  float edge = max(clamp((screenY - .75) / .25, 0., 1.), clamp((.15 - screenY) / .15, 0., 1.));
   g_amt = pow(edge, 4.);`)
                 .replace('fragColor = vec4(premult, alpha) * bulgeFade;', 'fragColor = vec4(premult, alpha) * bulgeFade * (1. - smoothstep(.5, 1., g_amt));');
             const base = {
@@ -3401,7 +3406,7 @@ float g_amt;`)
                     const r = l.box.getBoundingClientRect(), h = innerHeight;
                     if (r.bottom < 0 || r.top > h) continue;
                     const top = r.top / h, height = r.height / h;
-                    const hot = top + height > 0.5 || top < 0.3;
+                    const hot = top + height > 0.75 || top < 0.15;
                     if (!hot && !l.hot) continue;
                     l.hot = hot;
                     busy = busy || (hot && e > 0);

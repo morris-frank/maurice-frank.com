@@ -180,7 +180,7 @@ body {
   background-color: var(--bg-subtle);
 }
 
-/* Current section: weight only, so the label keeps its place; one bar slides to it. */
+/* Current section: weight only, so the label keeps its place; a hand-drawn squiggle slides under it. */
 .nav-link[aria-current] {
   color: var(--text-primary);
   font-weight: 600;
@@ -193,15 +193,24 @@ body {
 .nav-indicator {
   position: absolute;
   top: 0;
-  left: -6px;
-  width: 2px;
-  height: 1px;
-  background: var(--text-primary);
-  transform-origin: top;
+  left: 0;
+  width: 0;
+  height: 5px;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--text-primary);
+  stroke-width: 1.4px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.nav-indicator path {
+  vector-effect: non-scaling-stroke;
 }
 
 .nav-indicator.is-moving {
-  transition: transform var(--dur-2) var(--ease-out);
+  transition: transform var(--dur-2) var(--ease-out), width var(--dur-2) var(--ease-out);
 }
 
 @media (max-width: 899px) {
