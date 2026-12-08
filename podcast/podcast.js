@@ -295,7 +295,7 @@ function detail(ep) {
     h('div', { class: 'detail-scroll', tabindex: '0', role: 'region', 'aria-label': 'Summary, sources and transcript' },
       ep.summary.length ? h('div', { class: 'summary' }, ep.summary.map((x) => h('p', {}, x))) : null,
       ...(n ? [h('p', { class: 'label' }, 'Sources'), h('ol', { class: 'sources', 'aria-label': 'Sources' }, ep.sources.map((s) => h('li', {},
-        h('span', {}, s.citation, s.url ? h('a', { href: s.url }, s.url.includes('zotero.org') ? 'Zotero' : 'link') : null))))] : []),
+        h('span', {}, s.citation, s.url ? h('a', { href: s.url }, s.url.includes('doi.org') ? 'DOI' : s.url.includes('zotero.org') ? 'Zotero' : 'link') : null))))] : []),
       h('section', { class: 'detail-transcript', 'aria-label': 'Transcript' },
         ep.transcript?.md ? copyButton(ep, 'transcript-copy') : null,
         h('p', { class: 'label transcript-head' }, 'Transcript',

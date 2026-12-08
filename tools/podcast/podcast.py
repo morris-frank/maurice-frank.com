@@ -69,7 +69,7 @@ def build() -> None:
     items = []
     for ep in eps:
         srcs = "".join(
-            f"<li>{e(s['citation'])}" + (f' <a href="{e(s["url"])}">link</a>' if s.get("url") else "") + "</li>"
+            f"<li>{e(s['citation'])}" + (f' <a href="{e(s["url"])}">{"DOI" if "doi.org" in s["url"] else "link"}</a>' if s.get("url") else "") + "</li>"
             for s in ep["sources"]
         )
         desc = "".join(f"<p>{e(x)}</p>" for x in ep["summary"])
