@@ -14,12 +14,6 @@
   padding: 0;
 }
 
-/* One focus ring site-wide; zero specificity so component rules can still override it. */
-:where(:focus-visible) {
-  outline: 2px solid var(--text-primary);
-  outline-offset: 2px;
-}
-
 html {
   scroll-behavior: smooth;
   scroll-padding-top: var(--space-xl);

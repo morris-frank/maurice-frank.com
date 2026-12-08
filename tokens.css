@@ -11,7 +11,7 @@
   --text-primary: oklch(0.178 0 0);
   --text-secondary: oklch(0.409 0 0);
   --text-muted: oklch(0.54 0 0);
-  --text-faint: oklch(0.55 0 0);
+  --text-faint: oklch(0.54 0 0);
 
   --border-hairline: oklch(0.928 0.0058 265);
   --border-medium: oklch(0.872 0.0093 258);
@@ -63,8 +63,8 @@
 
     --text-primary: oklch(0.961 0 0);
     --text-secondary: oklch(0.783 0 0);
-    --text-muted: oklch(0.640 0 0);
-    --text-faint: oklch(0.632 0 0);
+    --text-muted: oklch(0.662 0 0);
+    --text-faint: oklch(0.662 0 0);
 
     --border-hairline: oklch(0.341 0 0);
     --border-medium: oklch(0.416 0 0);
@@ -80,6 +80,12 @@
     --btn-text-hover: oklch(0.915 0 0);
     --btn-text-active: oklch(1 0 0);
   }
+}
+
+/* One focus ring site-wide; zero specificity so component rules can still override it. */
+:where(:focus-visible) {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
 }
 
 /* Squircle corners wherever there is a radius (Chromium only; elsewhere it stays round). */
