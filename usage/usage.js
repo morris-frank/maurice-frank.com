@@ -1017,9 +1017,7 @@ ${withCost ? (withPaid ? costCell(paidRows[rows.indexOf(row)], paidParts((s) => 
   function render(report, url) {
     const rows = periodsOf(report);
     const { meta } = report;
-    const reporting = meta.providers.filter((p) => p.status === 'ok').length;
-    $('meta').textContent = `Since ${meta.range.since} · updated ${meta.generatedAt.slice(0, 16).replace('T', ' ')} UTC`;
-    if (reporting < meta.providers.length) $('sources-note').textContent = `${reporting} of ${meta.providers.length} sources fully reported; a missing source is unknown, not zero.`;
+    $('meta').textContent = `Updated ${meta.generatedAt.slice(0, 16).replace('T', ' ')} UTC`;
     const { noun, partsOf } = seriesDimension(rows);
     const series = buildSeries(rows, partsOf, meta.costIncluded);
 

@@ -92,6 +92,8 @@ a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text
   font-weight: 400;
   line-height: 1.6;
   color: var(--text-secondary);
+  /* Rock Salt's "A" reaches left of its box; the sidebar scrolls, so it would clip. */
+  padding-left: 0.15em;
 }
 
 .sidebar-back {
@@ -440,21 +442,24 @@ tfoot td {
 .tm rect { stroke: var(--bg-app); stroke-opacity: 0.25; stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .tm-label { position: relative; background: var(--bg-app); padding: 0 0.3em; border-radius: 3px; font-size: 0.8rem; }
 
-/* Sources, notices and method */
-.provenance {
-  margin-top: var(--space-2xl);
-  font-size: 0.875rem;
-}
-
-.provenance summary { cursor: pointer; color: var(--text-muted); font-size: 0.8rem; padding: 4px 0; }
-.provenance h3 { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin: var(--space-xl) 0 var(--space-sm); }
-.provenance p { font-size: 0.8rem; color: var(--text-secondary); margin-top: 6px; max-width: 44rem; }
-.notices { list-style: none; font-size: 0.8rem; color: var(--text-secondary); }
-.notices li { padding: 6px 0; border-bottom: 1px solid var(--border-hairline); overflow-wrap: anywhere; }
+/* Sources, notices and method: a compact disclosure in the sidebar, under the meta line. */
+.provenance { margin-top: var(--space-sm); font-size: 0.8rem; line-height: 1.5; color: var(--text-secondary); width: 100%; }
+.provenance summary { cursor: pointer; color: var(--text-muted); }
+.provenance h3 { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin: var(--space-md) 0 var(--space-2xs); }
+.provenance p { margin-top: 4px; }
+.notices { list-style: none; }
+.notices li { padding: 4px 0; border-bottom: 1px solid var(--border-hairline); overflow-wrap: anywhere; }
 .notices code { font-family: var(--font-mono); font-weight: 600; color: var(--text-primary); }
 .notices .level { color: var(--text-muted); }
-.sources td { overflow-wrap: anywhere; }
-.facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; font-size: 0.8rem; }
+.sources { width: 100%; font-size: inherit; }
+.sources thead { display: none; }
+.sources tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; padding: 4px 0; border-bottom: 1px solid var(--border-hairline); }
+.sources td, .sources td + td { padding: 0; border: 0; font-size: inherit; overflow-wrap: anywhere; }
+.sources td[data-label]::before { content: attr(data-label) " "; display: inline; font-size: inherit; letter-spacing: 0; text-transform: none; color: var(--text-muted); }
+.sources td:first-child { flex: 1 1 auto; }
+.sources td.r { text-align: left; }
+.sources td.detail-col { flex: 1 1 100%; color: var(--text-muted); }
+.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 8px; }
 .facts dt { color: var(--text-muted); }
 .facts dd { margin: 0; overflow-wrap: anywhere; }
 
@@ -466,14 +471,13 @@ tfoot td {
 }
 
 @media (max-width: 550px) {
-  .periods tr, .sources tr { display: flex; flex-wrap: wrap; align-items: baseline; padding: 0.5rem 0; border-bottom: 1px solid var(--border-hairline); }
-  .periods thead, .sources thead { display: none; }
-  .periods td, .sources td { padding: 1px 0; }
+  .periods tr { display: flex; flex-wrap: wrap; align-items: baseline; padding: 0.5rem 0; border-bottom: 1px solid var(--border-hairline); }
+  .periods thead { display: none; }
+  .periods td { padding: 1px 0; }
   td + td { padding-left: 0; }
   .periods .date-col { width: auto; flex: 0 0 100%; }
   .periods .title-col { flex: 1 1 100%; }
-  .periods td.r, .periods td.detail-col.num, .sources td.r { flex: 1 1 0; text-align: left; }
-  .sources td:first-child { flex: 1 1 100%; }
+  .periods td.r, .periods td.detail-col.num { flex: 1 1 0; text-align: left; }
   td[data-label]::before { content: attr(data-label); display: block; font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
   .periods .tm-col { flex: 1 1 100%; }
   tfoot tr { border-top: 1px solid var(--border-medium); }
@@ -504,11 +508,6 @@ tfoot td {
   #table-scrub { flex: 1 1 0; min-height: 0; overflow: hidden; }
   .periods td { padding-block: 0.35rem; }
   .periods tfoot td { position: sticky; bottom: 0; background: var(--bg-app); }
-  /* Open, the disclosure takes the table's slot and scrolls in it; closed, the table is back. */
-  .provenance { flex: none; margin-top: var(--space-xs); }
-  .table-block:has(.provenance[open]) > :not(.provenance) { display: none; }
-  .provenance[open] { flex: 1 1 0; min-height: 0; margin-top: 0; overflow: auto; }
-  .provenance[open] summary { position: sticky; top: 0; background: var(--bg-app); }
 }
 
 /* the phone layout's display:flex on rows would otherwise unhide them */
