@@ -30,7 +30,7 @@ const steps = [
 const plate = k.plateHtml({
   fig: "Fig 1", title: "Rothamsted 1922 · dunged series", hint: "Click a heap · ← → on the field", readout: FIG.readout(),
   body: k.figureSvg({ width: FIG.L.W, height: FIG.L.H, label: "The Rothamsted plot on a map sheet: 12 potato varieties side by side, 3 patches each, each patch three earthed-up drill rows (sulphate of potash, chloride of potash, basal). The height of the potato heap on each row is its yield per plant.", body: `<g id="field">${fieldSvg}</g><g id="measure">${FIG.measureSvg()}</g>` }),
-}).replace('<div class="iso-plate">', '<div class="iso-plate" tabindex="0" aria-label="Field: left and right arrows pick a variety">');
+}).replace('<div class="iso-plate">', `<div class="iso-plate" tabindex="0" role="slider" aria-label="Variety: left and right arrows pick one" aria-valuemin="1" aria-valuemax="${FIG.NV}" aria-valuenow="${FIG.S.sel + 1}" aria-valuetext="${FIG.readout()}">`);
 
 const sw = (c, e) => `<i class="sw" style="background:${c};box-shadow:inset 0 0 0 1.5px ${e}"></i>`;
 const body = `
@@ -39,7 +39,7 @@ const body = `
   <h1>Twelve potato varieties differed a lot; their response to potash did not</h1>
 </header>
 ${plate}
-<div class="keys" id="keys" data-step="0" aria-hidden="true">
+<div class="keys" id="keys" data-step="0">
   <span class="k0">Each heap: one drill row. Height = lb per plant.</span>
   <span class="k1">${sw("#8EDE3D", "#5C9A26")}Sulphate of potash</span><span class="k1">${sw("#D2AE78", "#B48240")}Chloride of potash</span><span class="k1">${sw("#E6E8E7", "#8A908D")}Basal, no potash</span>
 </div>
@@ -51,8 +51,9 @@ ${plate}
       <button id="next" class="ghost" aria-label="Next step">→</button>
     </div>
     <ol class="steps" aria-label="Steps">
-      ${steps.map(([name, claim], i) => `<li class="step${i === 0 ? " on" : ""}"><button aria-pressed="${i === 0}"><span class="n mono">${i + 1}</span><span class="t">${name}<em>${claim}</em></span></button><p class="cap" aria-live="polite">${FIG.caption(i)}</p></li>`).join("")}
+      ${steps.map(([name, claim], i) => `<li class="step${i === 0 ? " on" : ""}"><button${i === 0 ? ' aria-current="step"' : ""}><span class="n mono">${i + 1}</span><span class="t">${name}<em>${claim}</em></span></button><p class="cap">${FIG.caption(i)}</p></li>`).join("")}
     </ol>
+    <button id="tour" class="ghost" hidden>Pause tour</button>
   </div>
   <div class="panel">
     <div class="phead"><p class="ptitle" id="charttitle">Mean per dressing, lb per plant</p>
@@ -67,6 +68,7 @@ ${plate}
     </table>
   </div>
 </div>
+<p id="sr" class="sr" role="status"></p>
 <p class="foot"><strong>Data (historical):</strong> Fisher's worked example of the dunged plots of Eden's 1922 Rothamsted trial, as printed in <em>Statistical Methods for Research Workers</em> (1925), Ex. 41, Table 46: 108 rows, lb per plant; the sums of squares above reproduce his Tables 48–49.
 <strong>What's simplified:</strong> patch positions are schematic (the real patches were scattered); heap height is the row's yield per plant, the heap itself is a drawing; the 1923 paper also analysed an undunged series, not shown; “Product” is the sum model on log yields, a stand-in for the paper's product formula.
 Paper: <a href="https://doi.org/10.1017/S0021859600003592" target="_blank" rel="noopener">doi:10.1017/S0021859600003592</a> · Data: <a href="https://www.yorku.ca/pclassic/Fisher/Methods/chap7.htm" target="_blank" rel="noopener">SMRW ch. VII</a> · Drawn with the <a href="https://github.com/wheresryan22/anatomy" target="_blank" rel="noopener">anatomy</a> iso kit (MIT)</p>`;
@@ -76,7 +78,7 @@ const heap = (name, top, s0, s1, s2, s3, edge) => `.${name} .iso-solid{--anatomy
 const css = `<style>
 .iso-page{width:min(1000px,100% - 24px);margin:14px auto 16px;color:var(--anatomy-text)}
 .mono{font-family:var(--anatomy-mono);font-variant-numeric:tabular-nums}
-.hd .eyebrow{margin:0;font:500 11px var(--anatomy-mono);letter-spacing:.08em;text-transform:uppercase;color:#6D7471}
+.hd .eyebrow{margin:0;font:500 11px var(--anatomy-mono);letter-spacing:.08em;text-transform:uppercase;color:#646A67}
 .hd h1{margin:2px 0 10px;font:600 22px/1.25 Inter,system-ui,sans-serif;color:#29332E}
 .iso-plate{padding:34px 12px 28px;outline:none}
 .iso-plate:focus-visible{box-shadow:0 0 0 2px #29332E}
@@ -92,7 +94,7 @@ ${heap("h-base", "#FFFFFF", "#C9CDCB", "#D6D9D8", "#E1E4E3", "#ECEEED", "#8A908D
 .lbl{font:10.5px Inter,system-ui,sans-serif;fill:#6D7471;cursor:pointer}
 .lbl.on{fill:#29332E;font-weight:650}
 .plab{font:9.5px var(--anatomy-mono);fill:#6D7471;letter-spacing:.04em}
-.keys{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;font-size:12px;color:#6D7471;min-height:1.3em}
+.keys{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;font-size:12px;color:#646A67;min-height:1.3em}
 .keys span{display:inline-flex;align-items:center;gap:6px}
 .keys[data-step="0"] .k1,.keys[data-step="1"] .k1,.keys[data-step="2"] .k0,.keys[data-step="3"] .k0{display:none}
 .sw{display:inline-block;width:14px;height:10px;border-radius:2px}
@@ -102,23 +104,24 @@ button.ghost{background:#fff;color:#29332E;box-shadow:inset 0 0 0 1px #CED0CF}
 button.ghost:hover{background:#F5F6F6}
 button.ghost[aria-pressed="true"]{background:#29332E;color:#fff;box-shadow:none}
 button:focus-visible{outline:2px solid #29332E;outline-offset:2px}
-.controls{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#6D7471;margin-bottom:6px}
+.controls{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#646A67;margin-bottom:6px}
 .phone{display:none}
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .step button{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:baseline;width:100%;cursor:pointer;padding:6px 10px 0}
 .step button:focus-visible{outline:2px solid #29332E;outline-offset:1px}
 .step{border-left:3px solid transparent;border-radius:2px;padding-bottom:6px}
 .step.on{border-left-color:#8EDE3D;background:#fff;box-shadow:0 0 0 1px #E6E8E7}
-.step .n{font-size:11px;color:#6D7471}
+.step .n{font-size:11px;color:#646A67}
 .step .t{font:600 13.5px Inter,system-ui,sans-serif;color:#29332E}
-.step .t em{font-style:normal;font-weight:400;color:#6D7471;margin-left:6px}
-.step .cap{display:none;margin:2px 10px 0 31px;font-size:12px;line-height:1.45;color:#6D7471}
+.step .t em{font-style:normal;font-weight:400;color:#646A67;margin-left:6px}
+.step .cap{display:none;margin:2px 10px 0 31px;font-size:12px;line-height:1.45;color:#646A67}
 .step .cap b{color:#29332E;font-weight:600}
 .step.on .cap{display:block}
 .panel svg{display:block;width:100%;height:auto}
+#tour{margin-top:8px}
 .phead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
 .seg{display:flex;gap:4px}.seg button{padding:3px 9px;font-size:11.5px}
-.ptitle{margin:0 0 4px;font-size:12px;color:#6D7471}
+.ptitle{margin:0 0 4px;font-size:12px;color:#646A67}
 .phead .ptitle{margin:0}
 #chart .tick{font:10px Inter,system-ui,sans-serif;fill:#6D7471}
 #chart .tick.strong{fill:#29332E;font-weight:600}
@@ -127,14 +130,22 @@ button:focus-visible{outline:2px solid #29332E;outline-offset:2px}
 table{width:100%;border-collapse:collapse;font:11.5px var(--anatomy-mono);font-variant-numeric:tabular-nums}
 th,td{text-align:right;padding:3px 4px;border-bottom:1px solid #E6E8E7;white-space:nowrap}
 th:first-child,td:first-child{text-align:left;font-family:Inter,system-ui,sans-serif}
-th{font:500 11px Inter,system-ui,sans-serif;color:#6D7471}
-td.bar{width:28%}td.bar span{display:block;height:7px;background:#CED0CF;border-radius:2px;transition:width .5s ease}
+th{font:500 11px Inter,system-ui,sans-serif;color:#646A67}
+td.bar{width:28%}td.bar span{display:block;height:7px;background:#CED0CF;border-radius:2px;transition:width .25s cubic-bezier(.16,1,.3,1)}
 tr.on td{color:#29332E;font-weight:600}tr.on td:first-child{box-shadow:inset 3px 0 0 #8EDE3D;padding-left:8px}
 tr.on td.bar span{background:#29332E}
-tr:not(.on) td{color:#6D7471}
-.foot{margin:14px 0 0;padding-top:8px;border-top:1px solid #CED0CF;font-size:11.5px;line-height:1.5;color:#6D7471}
+tr:not(.on) td{color:#646A67}
+.foot{margin:14px 0 0;padding-top:8px;border-top:1px solid #CED0CF;font-size:11.5px;line-height:1.5;color:#646A67}
 .foot a{color:#29332E}
 @media (max-width:900px){.story{grid-template-columns:1fr 1fr}.stepcol{grid-column:1 / -1}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.iso-plate-corner[data-corner=hint],.iso-plate-corner[data-corner=title]{color:#646A67}
+button{transition:transform .15s cubic-bezier(.25,1,.5,1),background-color .15s ease}
+button:active{transform:scale(.96)}button.ghost:active{background:#E6E8E7}.step button:active{transform:none}
+.step{position:relative}
+.steps.touring .step.on::after{content:"";position:absolute;left:31px;right:10px;bottom:2px;height:2px;background:#29332E;transform-origin:left;transform:scaleX(var(--left,1))}
+@media (prefers-reduced-motion:reduce){button:active{transform:none}}
+@media (max-width:680px){.controls button{min-height:44px;min-width:44px}}
 @media (max-width:680px){
   .story{grid-template-columns:1fr;gap:14px}
   .phone{display:flex}

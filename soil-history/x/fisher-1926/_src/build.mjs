@@ -42,7 +42,7 @@ const body = `
 <div class="story">
   <div class="figcol">
     ${plate}
-    <div class="keys" aria-hidden="true">
+    <div class="keys">
       <span class="key"><i class="sw a"></i>A manured</span>
       <span class="key"><i class="sw b"></i>B unmanured</span>
       <span class="key"><i class="sw soil"></i>poorer → richer soil</span>
@@ -53,6 +53,7 @@ const body = `
       <button id="next" class="ghost phone" aria-label="Next layout">→</button>
       <button id="harvest">Harvest</button>
       <button id="harvest20" class="ghost">Harvest ×20</button>
+      <button id="tour" class="ghost" hidden>Pause tour</button>
       <label>True effect <input id="effect" type="range" min="0" max="10" step="1" value="5"> <span id="effectv" class="mono">+5</span></label>
     </div>
     <div class="panel"><p class="ptitle">Each harvest: estimate ± 95% bar · gold line = true effect</p>
@@ -60,7 +61,7 @@ const body = `
   </div>
   <div class="side">
     <ol class="steps" aria-label="Plot layout">
-      ${steps.map(([d, name, claim, cap], i) => `<li class="step${i === 0 ? " on" : ""}" data-d="${d}"><button aria-pressed="${i === 0}"><span class="n mono">${i + 1}</span><span class="t">${name}<em>${claim}</em></span></button><p class="cap">${cap}</p></li>`).join("")}
+      ${steps.map(([d, name, claim, cap], i) => `<li class="step${i === 0 ? " on" : ""}" data-d="${d}"><button${i === 0 ? ' aria-current="step"' : ""}><span class="n mono">${i + 1}</span><span class="t">${name}<em>${claim}</em></span></button><p class="cap">${cap}</p></li>`).join("")}
     </ol>
     <table aria-label="Real versus estimated error by layout, 100+ simulated harvests each">
       <thead><tr><th>Layout</th><th>Real error</th><th>Estimated</th><th>Bars catch truth</th></tr></thead>
@@ -70,24 +71,25 @@ const body = `
     <svg id="perm" viewBox="0 0 400 92" role="img" aria-label="Randomization distribution of the difference">${p.svg}</svg></div>
   </div>
 </div>
+<p id="sr" class="sr" role="status"></p>
 <p class="foot"><strong>What's simplified:</strong> illustrative data, a simulated field and yields, not Rothamsted data. Two treatments (manured A, unmanured B) on 16 plots; a true Latin square has as many treatments as rows, so here it is the two-treatment version of its row-and-column balance. Each harvest re-draws the layout on the same field with fresh plot noise; crop density is drawn in proportion to plot yield. The randomization test in the lower panel is the form Fisher made explicit later, in <em>The Design of Experiments</em> (1935).
 Source: R. A. Fisher (1926), <a href="https://doi.org/10.23637/ROTHAMSTED.8V61Q" target="_blank" rel="noopener">The Arrangement of Field Experiments</a>, <em>J. Ministry of Agriculture</em> 33.</p>`;
 
 const css = `<style>
 .iso-page{width:min(1000px,100% - 24px);margin:14px auto 16px;color:var(--anatomy-text)}
 .mono{font-family:var(--anatomy-mono);font-variant-numeric:tabular-nums}
-.hd .eyebrow{margin:0;font:500 11px var(--anatomy-mono);letter-spacing:.08em;text-transform:uppercase;color:#6D7471}
+.hd .eyebrow{margin:0;font:500 11px var(--anatomy-mono);letter-spacing:.08em;text-transform:uppercase;color:#646A67}
 .hd h1{margin:2px 0 2px;font:600 22px/1.25 Inter,system-ui,sans-serif;color:#29332E}
-.hd .lede{margin:0 0 12px;font-size:13px;color:#6D7471}
+.hd .lede{margin:0 0 12px;font-size:13px;color:#646A67}
 .story{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
 .iso-plate{padding:38px 14px;cursor:pointer}
 .iso-plate:focus-visible{outline:2px solid #29332E;outline-offset:2px}
-.keys{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;font-size:12px;color:#6D7471}
+.keys{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;font-size:12px;color:#646A67}
 .key{display:inline-flex;align-items:center;gap:6px}
 .sw{display:inline-block;width:14px;height:10px;border-radius:2px}
 .sw.a{background:#8EDE3D;box-shadow:inset 0 0 0 2px #5C9A26}.sw.b{background:#B7C79A;box-shadow:inset 0 0 0 2px #B48240}
 .sw.soil{width:30px;background:linear-gradient(90deg,#EEE8DF,#9A7853);box-shadow:inset 0 0 0 1px #B8956A}
-.controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:8px;font-size:12.5px;color:#6D7471}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:8px;font-size:12.5px;color:#646A67}
 .controls label{display:flex;align-items:center;gap:6px}
 button{font:500 12.5px Inter,system-ui,sans-serif;border:0;border-radius:6px;background:#29332E;color:#fff;padding:6px 12px;cursor:pointer}
 button.ghost{background:#fff;color:#29332E;box-shadow:inset 0 0 0 1px #CED0CF}
@@ -100,24 +102,32 @@ input[type=range]{accent-color:#5C9A26;width:100px}
 .step button:focus-visible{outline:2px solid #29332E;outline-offset:1px}
 .step{border-left:3px solid transparent;border-radius:2px;padding-bottom:6px}
 .step.on{border-left-color:#8EDE3D;background:#fff;box-shadow:0 0 0 1px #E6E8E7}
-.step .n{font-size:11px;color:#6D7471}
+.step .n{font-size:11px;color:#646A67}
 .step .t{font:600 13.5px Inter,system-ui,sans-serif;color:#29332E}
-.step .t em{font-style:normal;font-weight:400;color:#6D7471;margin-left:6px}
-.step .cap{display:none;margin:2px 10px 0 31px;font-size:12px;line-height:1.45;color:#6D7471}
+.step .t em{font-style:normal;font-weight:400;color:#646A67;margin-left:6px}
+.step .cap{display:none;margin:2px 10px 0 31px;font-size:12px;line-height:1.45;color:#646A67}
 .step .cap q{color:#29332E}
 .step.on .cap{display:block}
 table{width:100%;border-collapse:collapse;margin-top:12px;font:11.5px var(--anatomy-mono);font-variant-numeric:tabular-nums}
 th,td{text-align:right;padding:3px 4px;border-bottom:1px solid #E6E8E7}
 th:first-child,td:first-child{text-align:left;font-family:Inter,system-ui,sans-serif}
-th{font:500 11px Inter,system-ui,sans-serif;color:#6D7471}
+th{font:500 11px Inter,system-ui,sans-serif;color:#646A67}
 tr.on td{color:#29332E;font-weight:600}tr.on td:first-child{box-shadow:inset 3px 0 0 #8EDE3D;padding-left:8px}
-tr:not(.on) td{color:#6D7471}
+tr:not(.on) td{color:#646A67}
 .iso-figure{margin:0}
 .panel{margin-top:12px}
 .panel svg{display:block;width:100%;height:auto}
-.ptitle{margin:0 0 4px;font-size:12px;color:#6D7471}
-.foot{margin:14px 0 0;padding-top:8px;border-top:1px solid #CED0CF;font-size:11.5px;line-height:1.5;color:#6D7471}
+.ptitle{margin:0 0 4px;font-size:12px;color:#646A67}
+.foot{margin:14px 0 0;padding-top:8px;border-top:1px solid #CED0CF;font-size:11.5px;line-height:1.5;color:#646A67}
 .foot a{color:#29332E}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.iso-plate-corner[data-corner=hint],.iso-plate-corner[data-corner=title]{color:#646A67}
+button{transition:transform .15s cubic-bezier(.25,1,.5,1),background-color .15s ease}
+button:active{transform:scale(.96)}button.ghost:active{background:#E6E8E7}.step button:active{transform:none}
+.step{position:relative}
+.steps.touring .step.on::after{content:"";position:absolute;left:31px;right:10px;bottom:2px;height:2px;background:#29332E;transform-origin:left;transform:scaleX(var(--left,1))}
+@media (prefers-reduced-motion:reduce){button:active{transform:none}}
+@media (max-width:680px){.controls button{min-height:44px;min-width:44px}}
 @media (max-width:680px){
   .story{display:flex;flex-direction:column;gap:0}
   .figcol,.side{display:contents}
