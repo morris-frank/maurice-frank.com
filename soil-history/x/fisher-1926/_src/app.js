@@ -45,8 +45,15 @@
   $('effect').addEventListener('input', user(e => { S.effect = +e.target.value; $('effectv').textContent = '+' + S.effect; FIG.prefill(); harvest(1); }));
 
   // Embed contract.
-  function post() { if (parent !== window) parent.postMessage({ type: 'explorable:height', slug: 'fisher-1926-soilytix', height: document.documentElement.scrollHeight }, '*'); }
-  new ResizeObserver(post).observe(document.body);
+  // Measure the content wrapper, not documentElement.scrollHeight, which never shrinks inside an iframe.
+  const page = document.querySelector('.iso-page');
+  function post() {
+    if (parent === window) return;
+    const cs = getComputedStyle(page);
+    const height = Math.ceil(page.getBoundingClientRect().height + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom));
+    parent.postMessage({ type: 'explorable:height', slug: 'fisher-1926', height }, '*');
+  }
+  new ResizeObserver(post).observe(page);
   addEventListener('load', post);
 
   FIG.prefill();
