@@ -82,16 +82,35 @@ function player(ep) {
   const playing = (on) => {
     el.classList.toggle('is-playing', on);
     btn.setAttribute('aria-label', `${on ? 'Pause' : 'Play'} ${name}`);
-    rows.get(ep.id)?.classList.toggle('is-playing', on);
+    const row = rows.get(ep.id);
+    row?.classList.toggle('is-playing', on);
+    row?.querySelector('.ep-playing')?.remove();
+    if (on) row?.querySelector('.ep-link').append(h('span', { class: 'visually-hidden ep-playing' }, ' (playing)'));
   };
 
   btn.addEventListener('click', () => {
     if (!audio.paused) return audio.pause();
+    // After an error, a press retries from where the stream dropped.
+    if (el.classList.contains('is-error')) {
+      el.classList.remove('is-error');
+      time.replaceChildren(cur, h('span', { class: 'audio-player-sep' }, '/'), dur);
+      retries = 0;
+      audio.load();
+      if (last) { const at = last; audio.addEventListener('loadedmetadata', () => { audio.currentTime = at; }, { once: true }); }
+    }
     if (audio.readyState < 3) pending(true);
     audio.play().catch(() => pending(false));
   });
   seek.addEventListener('pointerdown', () => { seeking = true; });
-  seek.addEventListener('pointerup', () => { seeking = false; });
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) seek.addEventListener(t, () => { seeking = false; });
+  // Arrow keys step 5 s, Page keys 30 s; dragging keeps the fine 1/1000 resolution.
+  seek.addEventListener('keydown', (e) => {
+    const by = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5, PageUp: 30, PageDown: -30 }[e.key];
+    if (!by || !total()) return;
+    e.preventDefault();
+    audio.currentTime = Math.min(total(), Math.max(0, audio.currentTime + by));
+    sync();
+  });
   seek.addEventListener('input', () => {
     const r = Number(seek.value) / 1000;
     el.style.setProperty('--audio-progress', `${r * 100}%`);
@@ -123,7 +142,10 @@ function player(ep) {
       return;
     }
     pending(false);
-    time.textContent = 'unavailable';
+    playing(false);
+    el.classList.add('is-error');
+    time.replaceChildren('unavailable, press play to retry');
+    announce(`${name}: audio unavailable`);
   });
   audio.addEventListener('playing', () => { retries = 0; });
   audio.addEventListener('timeupdate', sync);
@@ -145,13 +167,19 @@ dockTitle.addEventListener('click', (ev) => {
   ev.preventDefault();
   go(docked.ep.id);
 });
-dockClose.addEventListener('click', () => { docked?.audio.pause(); undock(); });
-function undock() {
-  dockEl.remove();
+dockClose.addEventListener('click', () => { docked?.audio.pause(); undock(!still.matches); });
+// Leaving by ×, the card drops and fades, faster than it came; a new dock() cancels that.
+let leavingAnim = null;
+function undock(animate = false) {
   docked = null;
+  if (!animate || !dockEl.isConnected) return dockEl.remove();
+  const a = leavingAnim = dockEl.animate({ opacity: [1, 0], translate: ['0 0', '0 12px'] }, { duration: 200, easing: 'ease-in' });
+  a.finished.then(() => { if (leavingAnim === a) { leavingAnim = null; dockEl.remove(); } }, () => {});
 }
 const playingPlayer = () => [...players.values()].find((p) => !p.audio.paused && p.ep.id !== openId);
 function dock(p, from) {
+  leavingAnim?.cancel();
+  leavingAnim = null;
   dockTitle.textContent = p.ep.title;
   dockTitle.href = hrefOf(p.ep.id);
   dockEl.insertBefore(p.el, dockClose);
@@ -190,6 +218,7 @@ function downloadButton(url, icon, text, label, name, ep) {
     ev.preventDefault();
     if (a.classList.contains('is-pending')) return;
     a.classList.add('is-pending');
+    a.setAttribute('aria-busy', 'true');
     try {
       const r = await fetch(url);
       if (!r.ok) throw new Error(r.status);
@@ -198,6 +227,7 @@ function downloadButton(url, icon, text, label, name, ep) {
       location.href = url; // let the browser open it instead
     } finally {
       a.classList.remove('is-pending');
+      a.removeAttribute('aria-busy');
     }
   });
   return a;
@@ -380,8 +410,14 @@ function show(ep, focus) {
   const d = $('detail');
   const leaving = docked ? null : playingPlayer();
   const from = leaving?.el.getBoundingClientRect();
+  const back = docked?.ep.id === ep.id ? docked.el.getBoundingClientRect() : null;
   d.replaceChildren(...detail(ep));
-  if (docked?.ep.id === ep.id) undock();
+  if (back) {
+    undock();
+    // The docked player glides back into the detail, the dock's glide in reverse.
+    const el = players.get(ep.id).el, to = el.getBoundingClientRect();
+    if (!still.matches && !narrow.matches) el.animate({ translate: [`${back.left - to.left}px ${back.top - to.top}px`, '0 0'] }, { duration: 400, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+  }
   if (leaving) dock(leaving, from);
   d.scrollTop = 0;
   // Scrolling the detail folds date, notebook and file actions away; CSS springs between the two states (wide layout only).

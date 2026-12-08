@@ -188,6 +188,9 @@ a:hover {
     overflow-y: auto;
     margin-right: calc(-1 * var(--col-gap));
     padding-right: var(--col-gap);
+    /* room on the left so the scroller doesn't clip the rows' outset box, marker and focus ring */
+    margin-left: -12px;
+    padding-left: 12px;
   }
   .is-detail .site-main { max-width: none; }
   .is-detail .detail {
@@ -326,6 +329,19 @@ a:hover {
 
 .ep:has(.ep-link[aria-current]) {
   background-color: var(--bg-subtle);
+  box-shadow: inset 2px 0 0 var(--text-primary);
+}
+
+/* The playing episode's row: a small ink dot before its title. */
+.ep.is-playing h2::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 6px 1px 0;
+  border-radius: 50%;
+  background: var(--text-primary);
+  vertical-align: middle;
 }
 
 .ep:has(.ep-link:focus-visible) {
@@ -415,17 +431,31 @@ a:hover {
   background: transparent;
 }
 
+/* Copy shrinks out and the check grows in, both in one grid cell. */
+.icon-btn-copy,
+.icon-btn-done {
+  grid-area: 1 / 1;
+  transition: opacity var(--dur-1) ease-out, transform var(--dur-1) ease-out;
+}
+
 .icon-btn-done,
 .icon-btn.is-done .icon-btn-copy {
-  display: none;
+  opacity: 0;
+  transform: scale(0.5);
 }
 
 .icon-btn.is-done .icon-btn-done {
-  display: block;
+  opacity: 1;
+  transform: none;
 }
 
 .icon-btn.is-pending {
   animation: audio-pending 1s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-btn-copy, .icon-btn-done { transform: none !important; }
+  .icon-btn.is-pending { animation: none; opacity: 0.6; }
 }
 
 /* The detail column, in the sidebar's type scale and rhythm. */
@@ -700,7 +730,15 @@ a:hover {
   color: var(--text-primary);
   cursor: pointer;
   appearance: none;
+  transition: var(--transition-fast), transform 0.1s ease-out;
 }
+
+.audio-player-play:hover {
+  background: var(--text-primary);
+  color: var(--bg-app);
+}
+
+.audio-player-play:active { transform: scale(0.94); }
 
 .audio-player-play:focus-visible,
 .audio-player-seek:focus-visible {
@@ -723,14 +761,15 @@ a:hover {
   }
 }
 
-.audio-icon-pause,
-.is-playing .audio-icon-play {
-  display: none;
+/* Play and pause cross-fade in one cell, each turning a quarter as it goes. */
+.audio-player-play svg {
+  grid-area: 1 / 1;
+  transition: opacity 200ms ease-out, rotate 200ms ease-out;
 }
 
-.is-playing .audio-icon-pause {
-  display: block;
-}
+.audio-icon-pause { opacity: 0; rotate: 90deg; }
+.is-playing .audio-icon-play { opacity: 0; rotate: -90deg; }
+.is-playing .audio-icon-pause { opacity: 1; rotate: 0deg; }
 
 .audio-player-seek {
   flex: 1 1 auto;
@@ -739,7 +778,7 @@ a:hover {
   margin: 0;
   appearance: none;
   -webkit-appearance: none;
-  background: linear-gradient(to right, var(--text-primary) 0 var(--audio-progress), var(--border-hairline) var(--audio-progress) 100%) center / 100% 2px no-repeat;
+  background: linear-gradient(to right, var(--text-primary) 0 var(--audio-progress), var(--border-control) var(--audio-progress) 100%) center / 100% 2px no-repeat;
   accent-color: var(--text-primary);
   cursor: pointer;
 }
@@ -757,7 +796,7 @@ a:hover {
   inset: 0;
   width: 100%;
   height: 100%;
-  fill: var(--border-medium);
+  fill: var(--border-control);
 }
 
 .audio-player-wave:has(:focus-visible) {
@@ -823,6 +862,8 @@ a:hover {
   .is-pending .audio-player-play {
     animation: none;
   }
+  .audio-player-play:active { transform: none; }
+  .audio-player-play svg { rotate: none !important; }
 }
 
 /* The playing episode's player, floating once its episode is closed or left (podcast.js dock). */
@@ -835,8 +876,9 @@ a:hover {
   transform: translateX(-50%);
   padding: 0.65rem 2.25rem 0.5rem 0.75rem;
   border: 1px solid var(--border-medium);
+  border-radius: 10px;
   background: var(--bg-surface);
-  box-shadow: 0 2px 8px oklch(0 0 0 / 0.08);
+  box-shadow: var(--shadow-card);
 }
 
 .player-float-title {
@@ -905,8 +947,7 @@ a:hover {
   vertical-align: -2px;
 }
 
-/* The voicing switch: barely there, the chosen one in ink. */
-.voices { opacity: 0.6; }
+/* The voicing switch: quiet, the chosen one in ink and bold. */
 
 .voice {
   font: inherit;
@@ -917,5 +958,6 @@ a:hover {
   cursor: pointer;
 }
 
-.voice[aria-pressed="true"] { color: var(--text-primary); }
+.voice[aria-pressed="false"] { color: var(--text-muted); }
+.voice[aria-pressed="true"] { color: var(--text-primary); font-weight: 600; }
 .voice:hover { text-decoration: underline; }
