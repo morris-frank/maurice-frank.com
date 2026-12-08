@@ -972,6 +972,8 @@ a.media-card-title svg {
   content: "";
   position: absolute;
   inset: 0;
+  /* Capped at half strength: a fully opaque end band read as a white gap before the edge. */
+  opacity: 0.5;
   background: linear-gradient(90deg,
     color-mix(in srgb, var(--bg-app) 0%, transparent) 0%,
     color-mix(in srgb, var(--bg-app) 1.5625%, transparent) 12.5%,
