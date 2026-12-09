@@ -181,7 +181,7 @@ body {
   background-color: var(--bg-subtle);
 }
 
-/* Current section: weight only, so the label keeps its place; a hand-drawn squiggle slides under it. */
+/* Current section: weight only, so the label keeps its place; a hand-drawn squiggle draws in under it. */
 .nav-link[aria-current] {
   color: var(--text-primary);
   font-weight: 600;
@@ -208,10 +208,18 @@ body {
 
 .nav-indicator path {
   vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
 }
 
-.nav-indicator.is-moving {
-  transition: transform var(--dur-2) var(--ease-out), width var(--dur-2) var(--ease-out);
+.nav-indicator.is-drawn path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--dur-2) var(--ease-out);
+}
+
+.nav-indicator.is-erased path {
+  stroke-dashoffset: -1;
+  transition: stroke-dashoffset var(--dur-2) ease-in;
 }
 
 @media (max-width: 899px) {
@@ -1985,7 +1993,8 @@ html:has(.photo-lightbox.is-open) {
   .audio-player.is-pending .audio-player-play {
     animation: none;
   }
-  .nav-indicator.is-moving,
+  .nav-indicator.is-drawn path,
+  .nav-indicator.is-erased path,
   .venture-logo img,
   button.pub-authors {
     transition: none;
