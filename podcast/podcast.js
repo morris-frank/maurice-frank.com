@@ -406,7 +406,7 @@ function show(ep, focus) {
   if (openId) rows.get(openId)?.querySelector('.ep-link').removeAttribute('aria-current');
   openId = ep.id;
   const row = rows.get(ep.id);
-  row.querySelector('.ep-link').setAttribute('aria-current', 'page');
+  row?.querySelector('.ep-link').setAttribute('aria-current', 'page'); // unlisted episodes have no row
   const d = $('detail');
   const leaving = docked ? null : playingPlayer();
   const from = leaving?.el.getBoundingClientRect();
@@ -477,7 +477,7 @@ async function main() {
     $('note').textContent = `${data.disclaimer} Summaries and transcripts are machine-made.`;
     $('totals').textContent = `${plural(data.count, 'episode')} · ${hours(data.duration)}`;
     data.episodes.forEach((ep) => episodes.set(ep.id, ep));
-    $('episodes').append(...data.episodes.map(episode));
+    $('episodes').append(...data.episodes.filter((ep) => !ep.unlisted).map(episode));
     status.hidden = true;
     route(false);
     addEventListener('popstate', () => route(true));

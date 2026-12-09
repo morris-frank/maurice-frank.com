@@ -5,7 +5,7 @@
   rm ID            delete an episode folder locally and in the bucket, then build
   note ID          edit the episode's <id>.notes.md (tags, and one note per `- ` line, `mm:ss` optional), then build
 
-An episode with a <id>.unlisted file beside its episode file stays in the bucket but leaves the list and feed.
+An episode with a <id>.unlisted file beside its episode file opens from its direct link but is left out of the list and feed.
 
 Notes live beside the episode file, not in it, because nblm rewrites its episode files on every publish.
 
@@ -84,8 +84,6 @@ def build() -> None:
     since = (MEDIA / "episodes.json").stat().st_mtime if (MEDIA / "episodes.json").exists() else 0
     eps = []
     for p in MEDIA.glob("*/*.episode.json"):
-        if p.with_suffix("").with_suffix(".unlisted").exists():
-            continue
         ep = json.loads(p.read_text())
         ep.setdefault("notebook", {"id": None, "title": ""})
         a = p.parent / ep["audio"]["url"].rsplit("/", 1)[-1]
@@ -100,11 +98,13 @@ def build() -> None:
                                "size": x.stat().st_size, "type": "audio/x-m4a" if x.suffix == ".m4a" else "audio/mpeg"} for x in vs]
         if url := transcript_html(p, ep):
             ep["transcript"]["html"] = url
+        ep["unlisted"] = p.with_suffix("").with_suffix(".unlisted").exists()
         eps.append(ep)
     eps.sort(key=lambda ep: ep["date"], reverse=True)
     e = html.escape
     items = []
-    for ep in eps:
+    listed = [ep for ep in eps if not ep["unlisted"]]
+    for ep in listed:
         srcs = "".join(
             f"<li>{e(s['citation'])}" + (f' <a href="{e(s["url"])}">{"DOI" if "doi.org" in s["url"] else "link"}</a>' if s.get("url") else "") + "</li>"
             for s in ep["sources"]
@@ -131,13 +131,13 @@ def build() -> None:
         "feed": f"{URL}feed.xml",
         "disclaimer": DISCLAIMER,
         "updated": datetime.now(UTC).isoformat(timespec="seconds"),
-        "count": len(eps),
-        "duration": sum(ep["duration"] for ep in eps),
+        "count": len(listed),
+        "duration": sum(ep["duration"] for ep in listed),
         "episodes": eps,
     }
     (MEDIA / "episodes.json").write_text(json.dumps(channel, indent=1, ensure_ascii=False))
     icon = "https://maurice-frank.com/favicon.jpg"
-    built = format_datetime(datetime.fromisoformat(eps[0]["date"])) if eps else ""
+    built = format_datetime(datetime.fromisoformat(listed[0]["date"])) if listed else ""
     (MEDIA / "feed.xml").write_text(f"""<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:podcast="https://podcastindex.org/namespace/1.0">
 <channel>
@@ -165,7 +165,7 @@ def build() -> None:
         body = json.dumps({"files": new[i : i + 30]})
         if subprocess.run(["cf", "cache", "purge", "-z", "maurice-frank.com", "-f", "-q", "--body", body], capture_output=True).returncode:
             print(f"warning: could not purge {len(new[i : i + 30])} audio files from the CDN cache", file=sys.stderr)
-    print(f"built {len(eps)} episodes: {URL}", file=sys.stderr)
+    print(f"built {len(listed)} episodes: {URL}", file=sys.stderr)
 
 
 def add(src: Path, title: str | None, date: str | None, kind: str, sources: list[str]) -> None:
