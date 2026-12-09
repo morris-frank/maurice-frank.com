@@ -5,6 +5,8 @@
   rm ID            delete an episode folder locally and in the bucket, then build
   note ID          edit the episode's <id>.notes.md (tags, and one note per `- ` line, `mm:ss` optional), then build
 
+An episode with a <id>.unlisted file beside its episode file stays in the bucket but leaves the list and feed.
+
 Notes live beside the episode file, not in it, because nblm rewrites its episode files on every publish.
 
 nblm writes its own episode files and runs `build`; other tools never know about this site: `add` pulls from them.
@@ -82,6 +84,8 @@ def build() -> None:
     since = (MEDIA / "episodes.json").stat().st_mtime if (MEDIA / "episodes.json").exists() else 0
     eps = []
     for p in MEDIA.glob("*/*.episode.json"):
+        if p.with_suffix("").with_suffix(".unlisted").exists():
+            continue
         ep = json.loads(p.read_text())
         ep.setdefault("notebook", {"id": None, "title": ""})
         a = p.parent / ep["audio"]["url"].rsplit("/", 1)[-1]
