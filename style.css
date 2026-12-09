@@ -701,7 +701,9 @@ button.pub-authors:active {
 
 .pub-authors strong {
   color: var(--text-secondary);
-  font-weight: 600;
+  font-family: var(--font-hand);
+  font-weight: 400;
+  font-size: 0.85em;
 }
 
 .pub-list .cv-detail-col {
@@ -817,8 +819,6 @@ button.pub-authors:active {
   width: 32px;
   height: 32px;
   border-radius: 7px;
-  /* Icons are transparent; the tile follows the theme. */
-  background: light-dark(#ededea, #181818);
 }
 
 .software-icon--logo {
@@ -1229,6 +1229,7 @@ a.media-card-title svg {
 .video-card {
   flex: 0 0 var(--card-w);
   padding: 0;
+  border: 0;
   overflow: hidden;
   justify-content: flex-start;
   scroll-snap-align: start;
