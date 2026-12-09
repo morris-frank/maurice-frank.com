@@ -1,0 +1,8 @@
+repos:
+  - repo: local
+    hooks:
+      - id: no-fingernail-borders
+        name: no fingernail borders
+        entry: node tools/check-no-fingernails.mjs
+        language: system
+        pass_filenames: false

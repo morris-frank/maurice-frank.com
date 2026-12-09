@@ -110,14 +110,13 @@
     color:var(--ink-soft);
     background:var(--paper-raised);
     border:1px solid var(--rule-soft);
-    border-left:3px solid transparent;
     padding:7px 10px;
     white-space:nowrap;
     transition:border-color .15s ease, color .15s ease;
   }
   .rail a:hover{ color:var(--ink); }
   .rail a.active{
-    border-left-color:var(--accent);
+    border-color:var(--accent);
     color:var(--accent-strong);
   }
   @media (max-width:1180px){
@@ -134,8 +133,8 @@
       padding:8px 12px;
       margin:0 0 8px;
     }
-    .rail a{ border:none; border-bottom:3px solid transparent; padding:6px 10px; }
-    .rail a.active{ border-bottom-color:var(--accent); border-left-color:transparent; }
+    .rail a{ border-color:transparent; padding:6px 10px; }
+    .rail a.active{ border-color:var(--accent); }
     .page{ padding-top:8px; }
   }
 
@@ -186,7 +185,7 @@
     margin:34px 0;
     padding:16px 18px 16px 20px;
     background:var(--accent-soft);
-    border-left:3px solid var(--accent);
+    border:1px solid var(--accent);
     color:var(--accent-ink);
     font-size:0.92rem;
   }

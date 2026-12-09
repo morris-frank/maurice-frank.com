@@ -1,3 +1,6 @@
+[tools]
+prek = "latest"
+
 [tasks.gallery]
 description = "Run the local gallery editor"
 run = "python3 tools/gallery/server.py"
@@ -26,3 +29,7 @@ run = "python3 tools/music/music.py"
 [tasks."podcast:note"]
 description = "Edit a podcast episode's notes and tags in $EDITOR, then rebuild"
 run = "python3 tools/podcast/podcast.py note"
+
+[tasks.check]
+description = "Fail on any fingernail border (one-sided accent/state border)"
+run = "node tools/check-no-fingernails.mjs"
