@@ -92,11 +92,21 @@
             video.append(webm, mp4);
             button.append(video);
 
-            const play = () => video.play().catch(() => { });
+            // With sound once the page has had a click; browsers refuse it before, so fall back to muted.
+            const play = () => {
+                video.muted = false;
+                video.play().catch(() => {
+                    video.muted = true;
+                    video.play().catch(() => { });
+                });
+            };
             button.addEventListener("mouseenter", play);
             button.addEventListener("mouseleave", () => video.pause());
             button.addEventListener("click", () => (video.paused ? play() : video.pause()));
-            video.addEventListener("play", () => button.setAttribute("aria-pressed", "true"));
+            video.addEventListener("play", () => {
+                button.setAttribute("aria-pressed", "true");
+                document.querySelectorAll("video.motion-still").forEach((other) => other !== video && other.pause());
+            });
             video.addEventListener("pause", () => button.setAttribute("aria-pressed", "false"));
             return button;
         }
@@ -143,24 +153,29 @@
 
                 const headings = Array.from(document.querySelectorAll(".year-break"));
                 const links = Array.from(nav.querySelectorAll("a"));
-                // One frame slides to the active year.
-                const indicator = document.createElement("span");
-                indicator.className = "year-ind";
-                indicator.setAttribute("aria-hidden", "true");
-                nav.parentElement.appendChild(indicator);
+                // Root's hand-drawn squiggle under the active year: the old one is rubbed out while the new one draws in.
+                const squiggle = '<svg class="nav-indicator" aria-hidden="true" viewBox="0 0 100 6" preserveAspectRatio="none"><path d="M1 4C9 1.5 15 5.5 26 3.5S45 1 56 3.8 78 5.2 86 2.6 96 2.4 99 3.4"/></svg>';
+                nav.parentElement.insertAdjacentHTML("beforeend", squiggle + squiggle);
+                let [navBar, spareBar] = nav.parentElement.querySelectorAll(".nav-indicator");
+                let activeId;
+                const textRange = document.createRange();
 
                 function setActive(id) {
                     links.forEach((link) => {
-                        const on = link.getAttribute("href") === `#${id}`;
-                        link.classList.toggle("active", on);
-                        if (on) {
-                            link.setAttribute("aria-current", "location");
-                            indicator.style.width = link.offsetWidth + "px";
-                            indicator.style.height = link.offsetHeight + "px";
-                            indicator.style.transform = `translate(${link.offsetLeft}px, ${link.offsetTop}px)`;
-                        } else {
-                            link.removeAttribute("aria-current");
+                        if (link.getAttribute("href") !== `#${id}`) return link.removeAttribute("aria-current");
+                        link.setAttribute("aria-current", "location");
+                        if (id !== activeId) {
+                            if (activeId) [navBar, spareBar] = [spareBar, navBar];
+                            spareBar.classList.replace("is-drawn", "is-erased");
+                            navBar.classList.remove("is-erased");
+                            void navBar.getBoundingClientRect();
+                            navBar.classList.add("is-drawn");
+                            activeId = id;
                         }
+                        textRange.selectNodeContents(link);
+                        const text = textRange.getBoundingClientRect(), box = link.getBoundingClientRect();
+                        navBar.style.width = `${text.width}px`;
+                        navBar.style.transform = `translate(${link.offsetLeft + text.left - box.left}px, ${link.offsetTop + text.bottom - box.top}px)`;
                     });
                 }
 
@@ -177,9 +192,7 @@
                     });
                     if (force || current.id !== lastId) setActive((lastId = current.id));
                 }
-                indicator.style.transition = "none";
                 sync(true);
-                requestAnimationFrame(() => requestAnimationFrame(() => (indicator.style.transition = "")));
                 window.addEventListener("scroll", () => {
                     if (!queued) {
                         queued = true;

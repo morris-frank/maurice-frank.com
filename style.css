@@ -206,20 +206,19 @@ body {
   vector-effect: non-scaling-stroke;
 }
 
-.nav-indicator path {
-  vector-effect: non-scaling-stroke;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
+/* Drawn and rubbed out with a clip, left to right; a dash pattern doesn't span a stretched non-scaling stroke. */
+.nav-indicator {
+  clip-path: inset(-3px 100% -3px 0);
 }
 
-.nav-indicator.is-drawn path {
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset var(--dur-2) var(--ease-out);
+.nav-indicator.is-drawn {
+  clip-path: inset(-3px 0 -3px 0);
+  transition: clip-path var(--dur-2) var(--ease-out);
 }
 
-.nav-indicator.is-erased path {
-  stroke-dashoffset: -1;
-  transition: stroke-dashoffset var(--dur-2) ease-in;
+.nav-indicator.is-erased {
+  clip-path: inset(-3px 0 -3px 100%);
+  transition: clip-path var(--dur-2) ease-in;
 }
 
 @media (max-width: 899px) {
@@ -965,10 +964,6 @@ a.media-card-title svg {
   height: 13px;
 }
 
-.tech-word + .tech-word::before {
-  content: "· ";
-}
-
 .section-header + .software-group-label {
   margin-top: 0;
 }
@@ -1109,6 +1104,10 @@ a.media-card-title:focus-visible {
   font-size: 0.95rem;
   font-weight: 600;
   color: var(--text-primary);
+}
+
+.media-card-title--lead {
+  font-size: 1.35rem;
 }
 
 .media-card-desc {
@@ -1992,8 +1991,8 @@ html:has(.photo-lightbox.is-open) {
   .audio-player.is-pending .audio-player-play {
     animation: none;
   }
-  .nav-indicator.is-drawn path,
-  .nav-indicator.is-erased path,
+  .nav-indicator.is-drawn,
+  .nav-indicator.is-erased,
   .venture-logo img,
   button.pub-authors {
     transition: none;

@@ -107,8 +107,8 @@ a {
   padding: var(--space-lg) 0 var(--space-3xl);
 }
 
-/* Years, in root's section-nav place: a row under the back link, a column from 900px.
-   One frame slides to the active year. */
+/* Years, in root's section-nav place and look: a row under the back link, a column from 900px,
+   the current year in weight with root's hand-drawn squiggle under it. */
 .year-nav {
   position: relative;
   margin-top: var(--space-sm);
@@ -123,18 +123,18 @@ a {
 
 .nav-link {
   display: block;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   color: var(--text-muted);
   text-decoration: none;
   padding: 2px 6px;
   margin: 0 -6px;
-  border: 1px solid transparent;
+  border-radius: var(--btn-radius);
+  transition: var(--transition-fast);
 }
 
 .nav-link:hover {
   color: var(--text-primary);
-  background: var(--bg-hover);
+  background-color: var(--bg-subtle);
 }
 
 .nav-link[aria-current] {
@@ -142,13 +142,34 @@ a {
   font-weight: 600;
 }
 
-.year-ind {
+.nav-indicator {
   position: absolute;
-  left: 0;
   top: 0;
-  border: 1px solid var(--border-strong);
+  left: 0;
+  width: 0;
+  height: 5px;
+  overflow: visible;
   pointer-events: none;
-  transition: transform var(--dur-2) var(--ease-out), width var(--dur-2) var(--ease-out);
+  fill: none;
+  stroke: var(--text-primary);
+  stroke-width: 1.4px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  clip-path: inset(-3px 100% -3px 0);
+}
+
+.nav-indicator path {
+  vector-effect: non-scaling-stroke;
+}
+
+.nav-indicator.is-drawn {
+  clip-path: inset(-3px 0 -3px 0);
+  transition: clip-path var(--dur-2) var(--ease-out);
+}
+
+.nav-indicator.is-erased {
+  clip-path: inset(-3px 0 -3px 100%);
+  transition: clip-path var(--dur-2) ease-in;
 }
 
 @media (min-width: 900px) {
@@ -160,7 +181,9 @@ a {
     gap: var(--gutter);
   }
   .site-sidebar {
-    width: clamp(240px, 11.628vw + 135.35px, var(--sidebar-width));
+    /* 8px bled left so the scroll box doesn't clip the nav's hover chips and focus rings, as on root. */
+    width: calc(clamp(240px, 11.628vw + 135.35px, var(--sidebar-width)) + 8px);
+    margin-left: -8px;
     flex-shrink: 0;
     position: sticky;
     top: 0;
@@ -169,7 +192,7 @@ a {
     scrollbar-width: none;
     border-bottom: none;
     border-right: 1px solid var(--border-hairline);
-    padding: var(--space-xl) var(--side-gutter) var(--space-lg) 0;
+    padding: var(--space-xl) var(--side-gutter) var(--space-lg) 8px;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -244,18 +267,14 @@ a {
 /* Grey at rest, colour while playing. */
 .motion-still {
   width: 100%;
-  aspect-ratio: 1;
+  /* The stills are 3:4 portrait; 4:5 keeps the grid regular for the odd landscape one. */
+  aspect-ratio: 4 / 5;
   object-fit: cover;
   display: block;
   background: var(--bg-subtle);
-  border: 1px solid var(--border-hairline);
   pointer-events: none;
   filter: grayscale(1);
-  transition: filter var(--dur-2) var(--ease-out), border-color var(--dur-1) var(--ease-out);
-}
-
-.still:hover .motion-still {
-  border-color: var(--border-strong);
+  transition: filter var(--dur-2) var(--ease-out);
 }
 
 .still[aria-pressed="true"] .motion-still {
@@ -281,7 +300,8 @@ a {
   }
 
   .motion-still,
-  .year-ind {
+  .nav-indicator.is-drawn,
+  .nav-indicator.is-erased {
     transition: none;
   }
 }
