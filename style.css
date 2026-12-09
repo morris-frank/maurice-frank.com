@@ -991,7 +991,6 @@ a.media-card-title svg {
   column-gap: var(--space-sm);
   row-gap: var(--space-2xs);
   padding: var(--space-sm);
-  border: 1px solid var(--border-hairline);
   border-radius: 10px;
   transition: var(--transition-fast);
 }
