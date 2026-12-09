@@ -311,6 +311,31 @@ a:hover {
   white-space: nowrap;
 }
 
+/* Search: one plain field above the list; a transcript hit quotes its passage under the row. */
+.search {
+  display: block;
+  width: 100%;
+  margin: var(--space-lg) 0 var(--space-sm);
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  background: var(--bg-app);
+  border: 1px solid var(--border-control);
+  border-radius: 10px;
+}
+
+.ep-hit {
+  margin-top: 2px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.ep-hit mark {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
 /* Episodes: compact rows as root's lists (no rules, box hover); the link covers the row. */
 .ep {
   position: relative;

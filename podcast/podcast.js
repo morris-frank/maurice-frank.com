@@ -468,6 +468,41 @@ function close() {
   route(true);
 }
 
+/* Search: every term must appear in the episode's title, summary, tags, notes, sources or transcript.
+   Transcripts (search.json) load on first use; a transcript hit shows its passage under the row. */
+let texts = null;
+function search(eps) {
+  const input = $('search');
+  const hay = (ep) => [ep.title, ...ep.summary, ...(ep.tags || []), ...(ep.notes || []), ...ep.sources.map((s) => s.citation), texts?.[ep.id] || ''].join(' ').toLowerCase();
+  const run = () => {
+    const terms = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let n = 0;
+    for (const ep of eps) {
+      const row = rows.get(ep.id), hit = terms.every((t) => hay(ep).includes(t));
+      row.hidden = !hit;
+      row.querySelector('.ep-hit')?.remove();
+      if (!hit) continue;
+      n++;
+      const t = texts?.[ep.id] || '', i = terms.length ? t.toLowerCase().indexOf(terms[0]) : -1;
+      if (i < 0) continue;
+      const a = Math.max(0, t.lastIndexOf(' ', i - 60) + 1), b = t.indexOf(' ', i + terms[0].length + 80);
+      row.querySelector('.ep-main').append(h('p', { class: 'ep-hit' }, a ? '…' : '', t.slice(a, i),
+        h('mark', {}, t.slice(i, i + terms[0].length)), t.slice(i + terms[0].length, b < 0 ? undefined : b), b < 0 ? '' : '…'));
+    }
+    announce(terms.length ? plural(n, 'episode') : '');
+  };
+  let timer;
+  input.addEventListener('input', () => {
+    if (!texts) texts = fetch(base + 'search.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((x) => { texts = x; run(); });
+    clearTimeout(timer);
+    timer = setTimeout(run, 150);
+  });
+  input.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && input.value) { ev.preventDefault(); input.value = ''; run(); }
+  });
+  input.hidden = false;
+}
+
 async function main() {
   const status = $('status');
   try {
@@ -477,7 +512,9 @@ async function main() {
     $('note').textContent = `${data.disclaimer} Summaries and transcripts are machine-made.`;
     $('totals').textContent = `${plural(data.count, 'episode')} · ${hours(data.duration)}`;
     data.episodes.forEach((ep) => episodes.set(ep.id, ep));
-    $('episodes').append(...data.episodes.filter((ep) => !ep.unlisted).map(episode));
+    const listed = data.episodes.filter((ep) => !ep.unlisted);
+    $('episodes').append(...listed.map(episode));
+    search(listed);
     status.hidden = true;
     route(false);
     addEventListener('popstate', () => route(true));

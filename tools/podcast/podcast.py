@@ -136,6 +136,12 @@ def build() -> None:
         "episodes": eps,
     }
     (MEDIA / "episodes.json").write_text(json.dumps(channel, indent=1, ensure_ascii=False))
+    # the page's full-text search loads every listed transcript as plain text, once, on first search
+    text = {}
+    for ep in listed:
+        if (u := (ep.get("transcript") or {}).get("json")) and (j := MEDIA / u.removeprefix(CDN)).exists():
+            text[ep["id"]] = " ".join(t["text"] for t in json.loads(j.read_text())["turns"])
+    (MEDIA / "search.json").write_text(json.dumps(text, ensure_ascii=False, separators=(",", ":")))
     icon = "https://maurice-frank.com/favicon.jpg"
     built = format_datetime(datetime.fromisoformat(listed[0]["date"])) if listed else ""
     (MEDIA / "feed.xml").write_text(f"""<?xml version="1.0" encoding="UTF-8"?>
