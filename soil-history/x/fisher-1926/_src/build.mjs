@@ -112,7 +112,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font:11.5px var(--anat
 th,td{text-align:right;padding:3px 4px;border-bottom:1px solid #E6E8E7}
 th:first-child,td:first-child{text-align:left;font-family:Inter,system-ui,sans-serif}
 th{font:500 11px Inter,system-ui,sans-serif;color:#646A67}
-tr.on td{color:#29332E;font-weight:600}tr.on td:first-child{box-shadow:inset 3px 0 0 #8EDE3D;padding-left:8px}
+tr.on td{color:#29332E;font-weight:600;background:#fff}
 tr:not(.on) td{color:#646A67}
 .iso-figure{margin:0}
 .panel{margin-top:12px}
