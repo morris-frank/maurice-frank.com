@@ -311,27 +311,89 @@ a:hover {
   white-space: nowrap;
 }
 
-/* Search: one plain field above the list; a transcript hit quotes its passage under the row. */
+/* Search: ⌘K opens an overlay with the field and its results; a transcript hit quotes its passage. */
+.search-open {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.search-open kbd {
+  font: inherit;
+  color: var(--text-faint);
+}
+
+.search-dialog {
+  margin: 12vh auto auto;
+  width: min(640px, calc(100vw - 2 * var(--space-md)));
+  max-height: 72vh;
+  padding: var(--space-sm);
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
+}
+
+.search-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.search-dialog::backdrop {
+  background: var(--bg-overlay);
+}
+
 .search {
   display: block;
   width: 100%;
-  margin: var(--space-lg) 0 var(--space-sm);
   padding: 0.5rem 0.75rem;
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 1rem;
   color: var(--text-primary);
   background: var(--bg-app);
   border: 1px solid var(--border-control);
   border-radius: 10px;
 }
 
-.ep-hit {
+.search-count {
+  padding: var(--space-xs) 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.search-count:empty { display: none; }
+
+.search-results {
+  overflow-y: auto;
+}
+
+.search-result {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  text-decoration: none;
+}
+
+.search-result[aria-selected="true"],
+.search-result:hover {
+  background: var(--bg-subtle);
+}
+
+.search-title {
+  display: block;
+  font-weight: 600;
+}
+
+.search-hit {
+  display: block;
   margin-top: 2px;
   font-size: 0.8rem;
   color: var(--text-secondary);
 }
 
-.ep-hit mark {
+.search-hit mark {
   background: var(--bg-hover);
   color: var(--text-primary);
 }

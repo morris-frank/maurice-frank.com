@@ -468,39 +468,67 @@ function close() {
   route(true);
 }
 
-/* Search: every term must appear in the episode's title, summary, tags, notes, sources or transcript.
-   Transcripts (search.json) load on first use; a transcript hit shows its passage under the row. */
+/* Search (⌘K / Ctrl+K): every term must appear in the episode's title, summary, tags, notes, sources or
+   transcript. Results show in an overlay; transcripts (search.json) load on first open; a transcript hit
+   quotes its passage. Arrow keys pick a result, Enter opens it. */
 let texts = null;
 function search(eps) {
-  const input = $('search');
+  const dlg = $('search-dialog'), input = $('search'), list = $('search-results');
   const hay = (ep) => [ep.title, ...ep.summary, ...(ep.tags || []), ...(ep.notes || []), ...ep.sources.map((s) => s.citation), texts?.[ep.id] || ''].join(' ').toLowerCase();
+  const passage = (t, term) => {
+    const i = t.toLowerCase().indexOf(term);
+    if (i < 0) return null;
+    const a = Math.max(0, t.lastIndexOf(' ', i - 60) + 1), b = t.indexOf(' ', i + term.length + 80);
+    return h('span', { class: 'search-hit' }, a ? '…' : '', t.slice(a, i), h('mark', {}, t.slice(i, i + term.length)),
+      t.slice(i + term.length, b < 0 ? undefined : b), b < 0 ? '' : '…');
+  };
+  let sel = 0;
+  const pick = (i) => {
+    const items = [...list.children];
+    if (!items.length) return;
+    sel = (i + items.length) % items.length;
+    items.forEach((x, k) => x.setAttribute('aria-selected', String(k === sel)));
+    items[sel].scrollIntoView({ block: 'nearest' });
+  };
+  const open = (id) => { dlg.close(); go(id); };
   const run = () => {
     const terms = input.value.toLowerCase().split(/\s+/).filter(Boolean);
-    let n = 0;
-    for (const ep of eps) {
-      const row = rows.get(ep.id), hit = terms.every((t) => hay(ep).includes(t));
-      row.hidden = !hit;
-      row.querySelector('.ep-hit')?.remove();
-      if (!hit) continue;
-      n++;
-      const t = texts?.[ep.id] || '', i = terms.length ? t.toLowerCase().indexOf(terms[0]) : -1;
-      if (i < 0) continue;
-      const a = Math.max(0, t.lastIndexOf(' ', i - 60) + 1), b = t.indexOf(' ', i + terms[0].length + 80);
-      row.querySelector('.ep-main').append(h('p', { class: 'ep-hit' }, a ? '…' : '', t.slice(a, i),
-        h('mark', {}, t.slice(i, i + terms[0].length)), t.slice(i + terms[0].length, b < 0 ? undefined : b), b < 0 ? '' : '…'));
-    }
-    announce(terms.length ? plural(n, 'episode') : '');
+    const found = terms.length ? eps.filter((ep) => terms.every((t) => hay(ep).includes(t))) : [];
+    list.replaceChildren(...found.map((ep) => {
+      const a = h('a', { class: 'search-result', href: hrefOf(ep.id), 'aria-selected': 'false' },
+        h('span', { class: 'search-title' }, ep.title),
+        h('span', { class: 'ep-meta' }, day(ep.date), ep.duration ? ` · ${clock(ep.duration)}` : null),
+        passage(texts?.[ep.id] || '', terms[0]));
+      a.addEventListener('click', (ev) => {
+        if (ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+        ev.preventDefault();
+        open(ep.id);
+      });
+      return a;
+    }));
+    $('search-count').textContent = !terms.length ? '' : texts instanceof Promise ? 'Loading transcripts…' : plural(found.length, 'episode');
+    pick(0);
+  };
+  const show = () => {
+    if (dlg.open) return input.select();
+    if (!texts) texts = fetch(base + 'search.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((x) => { texts = x; run(); });
+    dlg.showModal();
+    input.select();
   };
   let timer;
-  input.addEventListener('input', () => {
-    if (!texts) texts = fetch(base + 'search.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((x) => { texts = x; run(); });
-    clearTimeout(timer);
-    timer = setTimeout(run, 150);
+  input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 120); });
+  dlg.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') ev.stopPropagation(); // the dialog closes itself; don't also close the episode
+    else if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); pick(sel + (ev.key === 'ArrowDown' ? 1 : -1)); }
+    else if (ev.key === 'Enter' && list.children[sel]) { ev.preventDefault(); list.children[sel].click(); }
   });
-  input.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape' && input.value) { ev.preventDefault(); input.value = ''; run(); }
+  dlg.addEventListener('click', (ev) => { if (ev.target === dlg) dlg.close(); }); // a click on the backdrop
+  addEventListener('keydown', (ev) => {
+    if (ev.key.toLowerCase() === 'k' && (ev.metaKey || ev.ctrlKey) && !ev.altKey && !ev.shiftKey) { ev.preventDefault(); show(); }
   });
-  input.hidden = false;
+  $('search-open').addEventListener('click', show);
+  if (!/Mac|iP/.test(navigator.platform)) $('search-open').querySelector('kbd').textContent = 'Ctrl K';
+  $('search-open').hidden = false;
 }
 
 async function main() {
