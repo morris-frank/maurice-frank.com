@@ -3393,7 +3393,8 @@ float g_amt;`)
   float screenY = u_boxTop + (1. - gl_FragCoord.y / u_resolution.y) * u_boxH;
   float edge = max(clamp((screenY - .75) / .25, 0., 1.), clamp((.15 - screenY) / .15, 0., 1.));
   g_amt = pow(edge, 4.);`)
-                .replace('fragColor = vec4(premult, alpha) * bulgeFade;', 'fragColor = vec4(premult, alpha) * bulgeFade * (1. - smoothstep(.5, 1., g_amt));');
+                /* Fade capped at half strength: a full fade read as a white gap before the screen edge. */
+                .replace('fragColor = vec4(premult, alpha) * bulgeFade;', 'fragColor = vec4(premult, alpha) * bulgeFade * (1. - .5 * smoothstep(.5, 1., g_amt));');
             const base = {
                 u_spread: 1, u_bias: 0, u_angle: 0, u_perspective: 0, u_count: 40, u_dispersion: 1,
                 u_dispersionShift: 0, u_dispersionColor: 0.6, u_focusCenter: 0, u_focusEdges: 0, u_swirl: 0,
