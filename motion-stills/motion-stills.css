@@ -215,6 +215,7 @@ a {
   gap: 8px;
 }
 
+/* ui-slop-ok: mono-eyebrow — the label is the heading itself, not a kicker above one (year group heading) */
 .year-break {
   grid-column: 1 / -1;
   font-family: var(--font-mono);

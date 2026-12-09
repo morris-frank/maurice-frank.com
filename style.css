@@ -150,6 +150,7 @@ body {
   margin-bottom: var(--space-xl);
 }
 
+/* ui-slop-ok: mono-eyebrow — the label is the heading itself, not a kicker above one (sidebar nav and group headings) */
 .nav-label {
   font-family: var(--font-mono);
   font-size: 0.68rem;
@@ -360,6 +361,7 @@ body {
 
 /* Mobile has no sidebar nav, so the titles show as labels under each separator. */
 @media (max-width: 899px) {
+  /* ui-slop-ok: mono-eyebrow — the label is the heading itself, not a kicker above one (mobile section titles) */
   .section-title {
     position: static;
     width: auto;
@@ -459,6 +461,7 @@ body {
   }
 }
 
+/* ui-slop-ok: mono-eyebrow — the label is the heading itself, not a kicker above one */
 .focus-col h4 {
   font-family: var(--font-mono);
   font-size: 0.72rem;

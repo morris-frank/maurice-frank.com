@@ -171,6 +171,7 @@ html, body {
   margin-top: 0;
 }
 
+/* ui-slop-ok: mono-eyebrow — the label is the heading itself, not a kicker above one (track group heading) */
 .section-label {
   font-family: var(--font-mono);
   font-size: 0.68rem;

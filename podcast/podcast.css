@@ -284,6 +284,7 @@ a:hover {
 
 .label,
 .status,
+/* ui-slop-ok: mono-eyebrow — speaker names, status line and the Sources heading; no heading follows */
 .who {
   font-family: var(--font-mono);
   font-size: 0.68rem;
