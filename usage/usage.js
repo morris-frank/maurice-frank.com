@@ -963,11 +963,23 @@ ${withCost ? (withPaid ? costCell(paidRows[rows.indexOf(row)], paidParts((s) => 
     return lines;
   }
 
-  /** `openrouter:https://…` → a link labelled openrouter; `litellm@2026-12-10` stays text. */
+  /** A price source as its name, linked: `openrouter:https://…` to its URL, `litellm@2026-12-10` to litellm's price table. */
+  const LITELLM = 'https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json';
   const priceSource = (src) => {
-    const m = /^([^:]+):(https?:\/\/\S+)$/.exec(src);
-    return m ? `<a href="${esc(m[2])}">${esc(m[1])}</a>` : esc(src);
+    const m = /^([^:@]+)(?::(https?:\/\/\S+)|@(\S+))?$/.exec(src);
+    if (!m) return esc(src);
+    const href = m[2] ?? (m[1] === 'litellm' ? LITELLM : null);
+    return href ? `<a href="${esc(href)}" title="${esc(src)}">${esc(m[1])}</a>` : `<span title="${esc(src)}">${esc(m[1])}</span>`;
   };
+
+  /* Desktop: sources and run facts fill the sidebar's first screen, notices and method start just below it. */
+  function fold() {
+    const prov = $('provenance'), bar = prov.closest('.site-sidebar');
+    prov.style.minHeight = '';
+    if (!matchMedia('(min-width: 900px)').matches) return;
+    prov.style.minHeight = `${bar.clientHeight - prov.offsetTop}px`;
+  }
+  addEventListener('resize', () => { if ($('provenance').firstChild) fold(); });
 
   function renderProvenance(report, rows, series, noun, url) {
     const { meta } = report;
@@ -990,7 +1002,8 @@ ${withCost ? (withPaid ? costCell(paidRows[rows.indexOf(row)], paidParts((s) => 
       ['Tool', `${meta.tool} ${meta.version}`, 'https://github.com/morris-frank/aiusage'],
     ];
     $('provenance').innerHTML = `${sources}
-<h3>Run</h3><dl class="facts">${facts.map(([k, v, href, html]) => `<dt>${esc(k)}</dt><dd>${href ? `<a href="${esc(href)}">${esc(v)}</a>` : html ? v : esc(v)}</dd>`).join('')}</dl>`;
+<dl class="facts">${facts.map(([k, v, href, html]) => `<dt>${esc(k)}</dt><dd>${href ? `<a href="${esc(href)}">${esc(v)}</a>` : html ? v : esc(v)}</dd>`).join('')}</dl>`;
+    fold();
     // The update time reads in the reader's zone; pressing it copies the UTC timestamp.
     const copy = $('provenance').querySelector('.copy-utc');
     copy.addEventListener('click', () => navigator.clipboard?.writeText(meta.generatedAt).then(() => {

@@ -450,15 +450,15 @@ button.social-link { width: 100%; }
   background-color: var(--bg-subtle);
 }
 
-.ep:has(.ep-link[aria-current]) {
-  background-color: var(--bg-subtle);
-  box-shadow: inset 0 0 0 1px var(--text-primary);
+/* The open and the keyboard-focused episode rise by surface, a step above hover, never by an ink ring;
+   in dark mode a light hairline adds the edge. */
+.ep:has(.ep-link[aria-current]),
+.ep:has(.ep-link:focus-visible) {
+  background-color: var(--bg-hover);
 }
 
-
-.ep:has(.ep-link:focus-visible) {
-  outline: 2px solid var(--text-primary);
-  outline-offset: 2px;
+@media (prefers-color-scheme: dark) {
+  .ep:has(.ep-link[aria-current]) { box-shadow: inset 0 0 0 1px var(--border-hairline); }
 }
 
 .ep h2 {
