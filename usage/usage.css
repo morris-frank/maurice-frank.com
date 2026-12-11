@@ -427,7 +427,9 @@ tfoot td {
 .periods .tm-col:last-child { width: 12rem; }
 .periods .tm-col + .tm-col { padding-left: 10px; }
 .tm { position: relative; display: flex; align-items: center; justify-content: center; height: 1.7rem; }
-.tm svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* One column per vendor group, a 3px gap between groups; parts within a group keep the faint seam. */
+.tm-groups { position: absolute; inset: 0; display: flex; gap: 3px; }
+.tm svg { flex: 1 1 0; min-width: 0; height: 100%; }
 .tm rect { stroke: var(--bg-app); stroke-opacity: 0.25; stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .tm-label { position: relative; background: var(--bg-app); padding: 0 0.3em; border-radius: 3px; font-size: 0.8rem; }
 
