@@ -276,25 +276,82 @@
     return true;
   }
 
+  /*
+   * Audio, derived from model names alone: the report has no modality field. OpenRouter's
+   * two audio categories, and only names that say so: tts, voice, speech, ElevenLabs and
+   * Kokoro are speech; transcribe, whisper and stt transcription. Names that don't say
+   * (s2.1-pro, drama-3, jev-1.14) stay text.
+   */
+  function audioOf(modelName) {
+    const name = String(modelName).toLowerCase().replace(/^\[[^\]]+\]\s*/, '').replace(/^.*\//, '');
+    if (/(^|-)(transcribe|whisper|stt)(-|$)/.test(name)) return 'transcription';
+    if (/(^|-)(tts|voice|speech)(-|$)|^(eleven|kokoro)-/.test(name)) return 'speech';
+    return null;
+  }
+
   /**
    * Usage type, from where each agent row came: rows read from local agent logs
    * (ccusage) are coding-agent use, rows from a platform's API (Anthropic, OpenAI,
    * OpenRouter) API use. A row reporting both cannot be split and is drawn as such.
+   * Audio models (audioOf) then leave whichever of those held them.
    * Chat apps (claude.ai, ChatGPT) report to no source here, so there is no chat series.
    */
   function typeSeries(rows) {
     if (!rows.some((row) => Array.isArray(row.agentBreakdowns))) return null;
-    const kinds = [['agent', 'Coding agents', 'var(--tc-0)'], ['api', 'API', 'var(--tc-2)'], ['mixed', 'Agents and API, unsplit', 'var(--tc-3)']]
+    const kinds = [['agent', 'Coding agents', 'var(--tc-0)'], ['api', 'API (text)', 'var(--tc-1)'], ['speech', 'Speech', 'var(--tc-2)'],
+      ['transcription', 'Transcription', 'var(--tc-3)'], ['mixed', 'Agents and API, unsplit', 'var(--text-muted)']]
       .map(([key, label, colour]) => ({ key, label, colour, cost: rows.map(() => 0), tokens: rows.map(() => 0) }));
+    const of = (key) => kinds.find((k) => k.key === key);
     rows.forEach((row, i) => {
+      const kindOf = new Map();
       for (const b of row.agentBreakdowns ?? []) {
         const local = (b.providers ?? []).filter((p) => p === 'ccusage').length;
-        const kind = kinds[local === 0 ? 1 : local === b.providers.length ? 0 : 2];
+        const kind = of(local === 0 ? 'api' : local === b.providers.length ? 'agent' : 'mixed');
+        kindOf.set(b.id ?? b.name, kind);
         kind.cost[i] += b.cost ?? 0;
         kind.tokens[i] += b.totalTokens ?? 0;
       }
+      for (const m of row.modelBreakdowns ?? []) {
+        const audio = audioOf(m.modelName);
+        if (!audio) continue;
+        for (const a of m.agentBreakdowns ?? []) {
+          const from = kindOf.get(a.id ?? a.name) ?? of('api');
+          from.cost[i] -= a.cost ?? 0;
+          from.tokens[i] -= a.totalTokens ?? 0;
+          of(audio).cost[i] += a.cost ?? 0;
+          of(audio).tokens[i] += a.totalTokens ?? 0;
+        }
+      }
     });
-    return kinds.filter((k) => k.tokens.some((v) => v > 0));
+    return kinds.filter((k) => k.tokens.some((v) => v > 0) || k.cost.some((v) => v > 0));
+  }
+
+  /*
+   * The API value tab's series: who sends the bill. An agent bills through its company
+   * (VENDOR_GROUPS: Claude Code and the Anthropic platform are Anthropic's, Codex and the
+   * OpenAI platform OpenAI's, Gemini CLI and Antigravity Google's), or through the platform
+   * the report's local-overlap-removed notice names (AIUSAGE_LOCAL_BILLED_VIA: pi through
+   * OpenRouter). Models bought on OpenRouter stay OpenRouter's, Claude and GPT included.
+   * Colours as vendorColour's decisions: Anthropic its clay, OpenAI ink, OpenRouter its own.
+   */
+  const BILLERS = { Anthropic: ['anthropic', '#D97757'], OpenAI: ['openai', 'var(--text-primary)'], OpenRouter: ['openrouter', 'var(--brand-openrouter)'], Google: ['gemini', '#3186FF'] };
+
+  function billerSeries(report, series) {
+    const ids = new Map(report.meta.providers.map((p) => [p.label, p.id]));
+    const via = new Map();
+    for (const n of report.meta.notices) {
+      const m = n.code === 'local-overlap-removed' && /says (\S+) is billed through ([^,.]+)/.exec(n.message);
+      if (m) via.set(m[1], canonicalName(ids.get(m[2]) ?? m[2]));
+    }
+    const groups = new Map();
+    for (const s of series) {
+      const name = via.get(s.key) ?? groupOf(s.vendor, s.label);
+      const [vendor, colour] = BILLERS[name] ?? [s.vendor, s.colour];
+      const g = groups.get(name) ?? { key: name, label: name, vendor, colour, cost: s.cost.map(() => 0), tokens: s.tokens.map(() => 0), costTotal: 0 };
+      s.cost.forEach((v, i) => { g.cost[i] += v; g.tokens[i] += s.tokens[i]; g.costTotal += v; });
+      groups.set(name, g);
+    }
+    return [...groups.values()].sort((a, b) => b.costTotal - a.costTotal);
   }
 
   // ---- Plans ---------------------------------------------------------------
@@ -725,16 +782,16 @@
   }
   const axisMax = (max) => { const step = niceStep(max); return Math.max(step, Math.ceil(max / step) * step); };
 
-  function setupChart(report, rows, series, types, billed) {
+  function setupChart(report, rows, series, types, billed, billers) {
     const usd = report.meta.costIncluded;
     // [key, tab label, hover title, series, the series' field drawn]. "Type" draws API value
     // (tokens without cost): token counts don't compare across models.
     const views = [
       ['tokens', 'Tokens', 'Tokens per period, by series', series, 'tokens'],
-      ...(usd ? [['cost', 'API value', 'What the usage would cost at API rates', series, 'cost']] : []),
+      ...(usd ? [['cost', 'API value', 'What the usage would cost at API rates, by who bills it: an agent under its company, pi under OpenRouter as the report states', billers, 'cost']] : []),
       ...(billed ? [['billed', 'Billed', 'What was paid under the stated plans: metered at API cost, credits nothing, a subscription its daily fee on each day with usage', series, 'billed']] : []),
       ['mix', 'Token mix', 'Share of input, output and cache tokens', null, null],
-      ...(types?.length ? [['type', 'Type', `Coding agents (local logs) against API use, at ${usd ? 'API value' : 'tokens'}; chat apps are not reported`, types, usd ? 'cost' : 'tokens']] : []),
+      ...(types?.length ? [['type', 'Type', `Coding agents (local logs), API text, speech and transcription, at ${usd ? 'API value' : 'tokens'}. Audio is told apart by model name alone (tts, voice, transcribe…), as the report gives no modality; unclear names count as text. Chat apps are not reported`, types, usd ? 'cost' : 'tokens']] : []),
     ];
     let view = views[0];
     const tabs = $('tabs');
@@ -849,7 +906,7 @@
       const at = Math.min(Math.max(centre(i), box.left + 28), box.right - 28);
       parts.push(`<text x="${at.toFixed(1)}" y="${box.bottom + 16}" text-anchor="middle">${esc(row.period)}</text>`);
     });
-    const label = `${title} per period${view === 'mix' ? '' : view === 'type' ? ', stacked by usage type' : ', stacked by series'}`;
+    const label = `${title} per period${view === 'mix' ? '' : view === 'type' ? ', stacked by usage type' : view === 'cost' ? ', stacked by billing provider' : ', stacked by series'}`;
     // The plot area carries the dot matrix (as do the boxes).
     const plot = `<div class="plot-dots" style="left:${box.left}px;top:${box.top}px;width:${box.right - box.left}px;height:${box.bottom - box.top}px"></div>`;
     return `${plot}<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${esc(label)}">${parts.join('')}</svg>`;
@@ -975,8 +1032,15 @@ ${withCost ? (withPaid ? costCell(paidRows[rows.indexOf(row)], paidParts(rows.in
         if (!later) kept += 1;
       }
       more.hidden = all || kept <= SHOWN;
+      // Dashboard: only the rows that fit whole, so the Total follows the last at a row's gap.
+      const first = trs.find((tr) => !tr.hidden);
+      if (!DASHBOARD.matches || !first) return;
+      const table = $('periods');
+      let fit = Math.floor(($('table-scrub').clientHeight - table.tHead.offsetHeight - table.tFoot.offsetHeight) / first.offsetHeight);
+      for (const tr of trs) if (!tr.hidden && (fit -= 1) < 0) tr.hidden = true;
     };
     DASHBOARD.addEventListener('change', apply);
+    new ResizeObserver(apply).observe($('table-scrub'));
     more.textContent = `Show all ${rows.length} ${periodNoun(report, true).toLowerCase()}`;
     // Focus moves to the first newly shown row, and the shown rows fade in, a few at a time.
     more.onclick = () => {
@@ -1048,7 +1112,7 @@ ${withCost ? (withPaid ? costCell(paidRows[rows.indexOf(row)], paidParts(rows.in
   function renderProvenance(report, rows, series, noun, url) {
     const { meta } = report;
     const sourceCost = (p) => (p.totalCost == null || p.costSource === 'unavailable' ? ABSENT : wholeUsd(p.totalCost));
-    const sources = `<ul class="sources">${meta.providers.map((p) => `<li><span class="src">${mark(vendorOf(p.id))} ${esc(p.label)}</span> <span class="badge ${esc(p.status)}">${esc(p.status)}</span><span class="src-sub num">${p.recordCount.toLocaleString('en-US')} rows${meta.costIncluded ? ` · ${sourceCost(p)}` : ''}</span></li>`).join('')}</ul>`;
+    const sources = `<ul class="sources">${meta.providers.map((p) => `<li><span class="src">${mark(vendorOf(p.id))} ${esc(p.label)}</span><span class="state ${esc(p.status)}">${esc(p.status)}</span><span class="src-sub num">${p.recordCount.toLocaleString('en-US')} rows${meta.costIncluded ? ` · ${sourceCost(p)}` : ''}</span></li>`).join('')}</ul>`;
     const notices = meta.notices.length === 0
       ? '<p>None.</p>'
       : `<ul class="notices">${meta.notices.map((n) => `<li><code>${esc(n.code)}</code> <span class="level">${esc([n.level, n.provider].filter(Boolean).join(' · '))}</span><span class="msg">${esc(n.message)}</span></li>`).join('')}</ul>`;
@@ -1088,7 +1152,7 @@ ${withCost ? (withPaid ? costCell(paidRows[rows.indexOf(row)], paidParts(rows.in
 
     $('report').hidden = false;
     const billed = addBilled(report, rows, series);
-    const markChart = setupChart(report, rows, series, typeSeries(rows), billed);
+    const markChart = setupChart(report, rows, series, typeSeries(rows), billed, billerSeries(report, series));
     const followTable = renderTable(report, rows, series);
     renderProvenance(report, rows, series, noun, url);
     const model = estimateModel(report);

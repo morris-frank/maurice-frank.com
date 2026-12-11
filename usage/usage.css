@@ -149,7 +149,8 @@ a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text
   /* The method notes sit at the sidebar's foot. */
   .site-sidebar { display: flex; flex-direction: column; align-items: flex-start; }
   /* Sources at the top, run facts pushed down onto the notices and method at the foot. */
-  #provenance { flex-grow: 1; display: flex; flex-direction: column; }
+  /* Clear of the header; the facts end one top padding above the sidebar's bottom edge (fold() sizes it to that edge). */
+  #provenance { flex-grow: 1; display: flex; flex-direction: column; margin-top: var(--space-xl); padding-bottom: var(--space-xl); }
   #provenance > .facts { margin-top: auto; padding-top: var(--space-md); }
   .method { padding-top: var(--space-lg); }
   .sidebar-header { display: block; }
@@ -363,7 +364,7 @@ tfoot td {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 4px 20px;
-  margin-top: var(--space-md);
+  margin-top: var(--space-xs);
   font-size: 0.8rem;
 }
 
@@ -380,21 +381,6 @@ tfoot td {
 .title-col .model .mark { margin-right: 4px; }
 .share { color: var(--text-muted); font-weight: 400; font-size: 0.75rem; }
 .models { display: block; font-weight: 400; font-size: 0.75rem; color: var(--text-muted); }
-
-.badge {
-  display: inline-block;
-  font-size: 0.68rem;
-  letter-spacing: 0.04em;
-  line-height: 1.5;
-  padding: 0 6px;
-  border: 1px solid var(--border-medium);
-  border-radius: 999px;
-  color: var(--text-secondary);
-  white-space: nowrap;
-}
-
-/* Only an absent figure or a failed source is marked out, and in ink, not a hue. */
-.badge.unavailable, .badge.error { border-color: var(--border-strong); border-style: dashed; color: var(--text-primary); }
 
 .more {
   font: inherit;
@@ -444,6 +430,11 @@ tfoot td {
 .notices .level { color: var(--text-muted); }
 .notices .msg, .src-sub { display: block; font-size: 0.72rem; color: var(--text-muted); }
 .sources .src { font-weight: 500; color: var(--text-primary); }
+/* Name left, status right as plain text; only an absent or failed source is in ink. */
+.sources li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: baseline; }
+.sources .src-sub { grid-column: 1 / -1; }
+.sources .state { color: var(--text-muted); }
+.sources .state:is(.unavailable, .error) { color: var(--text-primary); }
 .facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 8px; }
 .facts dt { color: var(--text-muted); }
 .facts dd { margin: 0; overflow-wrap: anywhere; }
