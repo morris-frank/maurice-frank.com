@@ -5,6 +5,8 @@
 
 /* Token classes (input → cache read): a monochrome ramp, dark to light on paper. */
 :root { --tc-0: #262626; --tc-1: #5C5C5C; --tc-2: #939393; --tc-3: #CFCFCF; }
+/* OpenRouter's brand colour flips with the theme (usage.js vendorColour). */
+:root { --brand-openrouter: #7624F4; }
 
 /* The dot matrix (boxes, plot area). Every layer
    that draws dots uses the same 8px tile fixed to the viewport, so they share one pitch and phase. */
@@ -12,6 +14,7 @@
 :root { --dots: radial-gradient(circle, var(--dot) 0.8px, transparent 0.9px) fixed 0 0 / 8px 8px; }
 
 @media (prefers-color-scheme: dark) {
+  :root { --brand-openrouter: #C8FF01; }
   :root { --tc-0: #EDEDED; --tc-1: #B5B5B5; --tc-2: #7A7A7A; --tc-3: #474747; --dot: #ffffff1a; --scrub-col: #ededed29; }
 }
 
@@ -145,7 +148,10 @@ a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text
   }
   /* The method notes sit at the sidebar's foot. */
   .site-sidebar { display: flex; flex-direction: column; align-items: flex-start; }
-  .method { margin-top: auto; padding-top: var(--space-lg); }
+  /* Sources at the top, run facts pushed down onto the notices and method at the foot. */
+  #provenance { flex-grow: 1; display: flex; flex-direction: column; }
+  #provenance > h3 { margin-top: auto; }
+  .method { padding-top: var(--space-lg); }
   .sidebar-header { display: block; }
   .sidebar-portrait { width: 9rem; height: 9rem; margin-bottom: var(--space-md); }
   .site-title { font-size: 1.65rem; margin-bottom: var(--space-xs); }
@@ -317,10 +323,6 @@ tfoot td {
 /* Chart */
 .tabs { position: relative; display: flex; gap: 4px; margin-bottom: var(--space-md); }
 .tabs button[aria-pressed="true"] { font-weight: 600; }
-/* The chosen measure's ink underline: 1px wide, scaled to the button and moved under it. */
-.tabs-ink { position: absolute; left: 0; bottom: 0; width: 1px; height: 1.5px; background: var(--text-primary); transform-origin: 0 0; pointer-events: none; }
-.tabs-ink.is-moving { transition: translate var(--dur-2) cubic-bezier(0.16, 1, 0.3, 1), scale var(--dur-2) cubic-bezier(0.16, 1, 0.3, 1); }
-@media (prefers-reduced-motion: reduce) { .tabs-ink.is-moving { transition: none; } }
 
 .tabs button {
   font: inherit;
@@ -446,6 +448,8 @@ tfoot td {
 .facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 8px; }
 .facts dt { color: var(--text-muted); }
 .facts dd { margin: 0; overflow-wrap: anywhere; }
+.copy-utc { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: copy; text-align: left; }
+.copy-utc:hover { text-decoration: underline; }
 
 /* One line per row at every width, so scrubbing never jumps: names shorten
    with an ellipsis (the full list on hover). */

@@ -1,0 +1,28 @@
+/* Desktop sidebars, every page: once the sidebar's own content scrolls, its header compacts to a small
+   portrait with name and page beside it and stays on top; the rest scrolls under it (sidebar.js). */
+@media (min-width: 900px) {
+  .site-sidebar { overflow-anchor: none; }
+  .site-sidebar .sidebar-header {
+    position: sticky;
+    top: calc(-1 * var(--space-xl)); /* the scroller's top padding: pinned to its very edge */
+    z-index: 2;
+    align-self: stretch;
+    background: var(--bg-app);
+  }
+  .site-sidebar.is-scrolled .sidebar-header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--space-sm);
+    margin-bottom: 0;
+    padding: var(--space-md) 0 var(--space-sm);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+  .site-sidebar.is-scrolled .sidebar-portrait-link,
+  .site-sidebar.is-scrolled .sidebar-header > .sidebar-portrait { grid-row: 1 / 3; }
+  .site-sidebar.is-scrolled .sidebar-portrait { width: 2.5rem; height: 2.5rem; margin: 0; }
+  .site-sidebar.is-scrolled .site-title { font-size: 1rem; margin: 0; }
+  .site-sidebar.is-scrolled .site-subtitle { font-size: 0.9rem; line-height: 1.3; margin: 0; }
+  .site-sidebar.is-scrolled .sidebar-bio { display: none; }
+  .site-sidebar.is-scrolled::after { content: ""; display: block; flex-shrink: 0; height: var(--shrink, 0px); }
+}

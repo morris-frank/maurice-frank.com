@@ -25,18 +25,27 @@
     { key: 'cacheReadTokens', label: 'cache read', colour: 'var(--tc-3)' },
   ];
 
-  const SERIES_COLOURS = ['#19C37D', '#D97757', '#3186FF', '#AB68FF', '#F9C322', '#C8FF01', '#000000', '#4A4A44'];
+  const SERIES_COLOURS = ['#19C37D', '#3186FF', '#AB68FF', '#F9C322', '#2E9C8F', '#9C6B3C'];
 
+  /* Brand colours as the vendors publish them, legibility or not. Where two would share one:
+     - Anthropic: Claude Code (and Claude models) take the brand clay #D97757; the Anthropic platform (API)
+       a fixed deviation, the clay darkened to #B45A3C.
+     - OpenAI's brand is black, as is pi's. OpenAI keeps it: Codex is drawn in ink (black on paper, white in
+       dark mode); the OpenAI platform (API) and GPT models a fixed deviation, 55% grey #737373. pi, whose
+       black is only a default, steps aside to a light grey #B8B8B8.
+     - OpenRouter's brand flips with the theme: #7624F4 on paper, #C8FF01 in dark mode (usage.css). */
   function vendorColour(vendor) {
     switch (vendor) {
       case 'claude': case 'claudecode': return '#D97757';
       case 'anthropic': return '#B45A3C';
-      case 'openai': return '#19C37D';
+      case 'codex': return 'var(--text-primary)';
+      case 'openai': return '#737373';
       case 'gemini': case 'googlecloud': return '#3186FF';
       case 'antigravity': return '#A142F4';
-      case 'openrouter': return '#C8FF01';
-      case 'pi': case 'zai': return '#000000';
-      default: return '#4A4A44';
+      case 'openrouter': return 'var(--brand-openrouter)';
+      case 'pi': case 'zai': return '#B8B8B8';
+      case 'local': return 'var(--text-secondary)';
+      default: return '#D4D4CF';
     }
   }
 
@@ -47,7 +56,8 @@
     if (/^claude$|claude[-\s]code/.test(key)) return 'claudecode';
     if (/(^|[/\s[])claude/.test(key)) return 'claude';
     if (/(^|[/\s[])anthropic/.test(key)) return 'anthropic';
-    if (/(^|[/\s[])(openai|gpt-|codex|o[134]-)/.test(key)) return 'openai';
+    if (/(^|[/\s[])codex/.test(key)) return 'codex';
+    if (/(^|[/\s[])(openai|gpt-|o[134]-)/.test(key)) return 'openai';
     if (/(^|[/\s[])antigravity/.test(key)) return 'antigravity';
     if (/(^|[/\s[])(vertex|gcp|google[-\s]cloud)/.test(key)) return 'googlecloud';
     if (/(^|[/\s[])gemini/.test(key)) return 'gemini';
@@ -57,27 +67,7 @@
     return 'other';
   }
 
-  /** The colour itself when it holds 3:1 on white, else the same hue darkened until it does. */
-  function inkOf(colour) {
-    const rgb = [1, 3, 5].map((at) => Number.parseInt(colour.slice(at, at + 2), 16) / 255);
-    if (rgb.some(Number.isNaN)) return colour;
-    const lum = (c) => {
-      const [r, g, b] = c.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-      return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05);
-    };
-    let scale = 1;
-    while (lum(rgb.map((v) => v * scale)) < 3 && scale > 0) scale -= 0.02;
-    if (scale === 1) return colour;
-    return `#${rgb.map((v) => Math.round(v * scale * 255).toString(16).padStart(2, '0')).join('')}`;
-  }
-
-  /** Series paint: black (pi, Z.ai) follows the ink so it survives dark mode; light fills get an edge. */
-  function paint(colour) {
-    if (colour === '#000000') return 'fill:var(--text-primary)';
-    const edge = inkOf(colour);
-    return edge === colour ? `fill:${colour}` : `fill:${colour};stroke:${edge};stroke-width:0.75`;
-  }
-  const swatchFill = (colour) => (colour === '#000000' ? 'var(--text-primary)' : colour);
+  const paint = (colour) => `fill:${colour}`;
 
   const CANONICAL_NAMES = {
     anthropic: 'Anthropic', openrouter: 'OpenRouter', openai: 'OpenAI', gemini: 'Gemini',
@@ -103,12 +93,12 @@
 
   /** A vendor mark as inline SVG; local usage a terminal prompt, an unknown name a neutral ring. */
   function mark(vendor, colour = vendorColour(vendor)) {
-    const fill = swatchFill(inkOf(colour));
+    const fill = colour;
     const stroke = `fill="none" stroke="${fill}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"`;
     let inner;
     if (vendor === 'local') inner = `<rect x="1.5" y="3" width="21" height="18" rx="3" ${stroke}/><path d="M7 9l4 3-4 3" ${stroke}/>`;
-    else if (vendor === 'other' || !VENDOR_PATHS[vendor]) inner = `<circle cx="12" cy="12" r="9" ${stroke}/>`;
-    else inner = `<g fill="${fill}" fill-rule="evenodd">${VENDOR_PATHS[vendor].map((d) => `<path d="${d}"/>`).join('')}</g>`;
+    else if (vendor === 'other' || !(VENDOR_PATHS[vendor] || vendor === 'codex')) inner = `<circle cx="12" cy="12" r="9" ${stroke}/>`;
+    else inner = `<g style="fill:${fill}" fill-rule="evenodd">${(VENDOR_PATHS[vendor] ?? VENDOR_PATHS.openai).map((d) => `<path d="${d}"/>`).join('')}</g>`;
     return `<svg class="mark" viewBox="0 0 24 24" aria-hidden="true">${inner}</svg>`;
   }
 
@@ -694,8 +684,7 @@
     const views = [['tokens', 'Tokens'], ...(report.meta.costIncluded ? [['cost', 'Cost']] : []), ['mix', 'Token mix']];
     let view = views[0][0];
     const tabs = $('tabs');
-    tabs.innerHTML = views.map(([key, label]) => `<button type="button" data-view="${key}">${esc(label)}</button>`).join('') + '<span class="tabs-ink" aria-hidden="true"></span>';
-    const ink = tabs.querySelector('.tabs-ink');
+    tabs.innerHTML = views.map(([key, label]) => `<button type="button" data-view="${key}">${esc(label)}</button>`).join('') ;
     const figure = $('chart');
     let asOf;
     let shownRows = rows;
@@ -720,10 +709,6 @@
     };
     const draw = () => {
       for (const button of tabs.querySelectorAll('button')) button.setAttribute('aria-pressed', String(button.dataset.view === view));
-      // One ink underline under the chosen measure, sliding between them (CSS transition).
-      const on = tabs.querySelector('[aria-pressed="true"]');
-      ink.style.translate = `${on.offsetLeft}px 0`;
-      ink.style.scale = `${on.offsetWidth} 1`;
       const width = Math.max(260, Math.floor(figure.clientWidth));
       figure.innerHTML = chartSvg(rows, series, view, width);
       shownRows = rows;
@@ -734,7 +719,6 @@
       const button = event.target.closest('button');
       if (!button) return;
       view = button.dataset.view;
-      ink.classList.add('is-moving');
       draw();
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) figure.lastElementChild?.animate({ opacity: [0, 1] }, { duration: 150, easing: 'ease-out' });
     });
@@ -979,6 +963,12 @@ ${withCost ? (withPaid ? costCell(paidRows[rows.indexOf(row)], paidParts((s) => 
     return lines;
   }
 
+  /** `openrouter:https://…` → a link labelled openrouter; `litellm@2026-12-10` stays text. */
+  const priceSource = (src) => {
+    const m = /^([^:]+):(https?:\/\/\S+)$/.exec(src);
+    return m ? `<a href="${esc(m[2])}">${esc(m[1])}</a>` : esc(src);
+  };
+
   function renderProvenance(report, rows, series, noun, url) {
     const { meta } = report;
     const sourceCost = (p) => (p.totalCost == null || p.costSource === 'unavailable' ? ABSENT : wholeUsd(p.totalCost));
@@ -992,17 +982,21 @@ ${withCost ? (withPaid ? costCell(paidRows[rows.indexOf(row)], paidParts((s) => 
     const facts = [
       ['Tokens', totals.totalTokens.toLocaleString('en-US')],
       // Requests are summed only where a source counts them; local agent logs do not.
-      ['Requests', totals.requests == null ? '—' : `${totals.requests.toLocaleString('en-US')} (where a source counts them)`],
+      ['Requests', totals.requests == null ? '—' : totals.requests.toLocaleString('en-US')],
       ['Cache reads', inputSide > 0 ? `${percent(totals.cacheReadTokens / inputSide)} of input tokens` : '—'],
-      ['Window', `${meta.range.since} to ${meta.range.until} (${meta.granularity})`],
-      ['Timezone', meta.timezone],
-      ['Generated', `${meta.generatedAt} (${generated.toLocaleString()} local)`],
-      ['Price sources', meta.priceSources.length ? meta.priceSources.join(', ') : 'none'],
+      ['Window', `${meta.range.since} to ${meta.range.until}`],
+      ['Updated', `<button type="button" class="copy-utc" title="Copy as UTC">${esc(generated.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }))}</button>`, null, true],
+      ['Prices', meta.priceSources.length ? meta.priceSources.map(priceSource).join(', ') : 'none', null, true],
       ['Tool', `${meta.tool} ${meta.version}`, 'https://github.com/morris-frank/aiusage'],
-      ['Data', url, url],
     ];
     $('provenance').innerHTML = `${sources}
-<h3>Run</h3><dl class="facts">${facts.map(([k, v, href]) => `<dt>${esc(k)}</dt><dd>${href ? `<a href="${esc(href)}">${esc(v)}</a>` : esc(v)}</dd>`).join('')}</dl>`;
+<h3>Run</h3><dl class="facts">${facts.map(([k, v, href, html]) => `<dt>${esc(k)}</dt><dd>${href ? `<a href="${esc(href)}">${esc(v)}</a>` : html ? v : esc(v)}</dd>`).join('')}</dl>`;
+    // The update time reads in the reader's zone; pressing it copies the UTC timestamp.
+    const copy = $('provenance').querySelector('.copy-utc');
+    copy.addEventListener('click', () => navigator.clipboard?.writeText(meta.generatedAt).then(() => {
+      copy.title = 'Copied';
+      setTimeout(() => { copy.title = 'Copy as UTC'; }, 2000);
+    }));
     $('method').innerHTML = `<h3>Notices (${meta.notices.length})</h3>${notices}
 <h3>Method and provenance</h3>${captionLines(report, rows, series, noun).map((line) => `<p>${esc(line)}</p>`).join('')}`;
   }
@@ -1012,7 +1006,6 @@ ${withCost ? (withPaid ? costCell(paidRows[rows.indexOf(row)], paidParts((s) => 
   function render(report, url) {
     const rows = periodsOf(report);
     const { meta } = report;
-    $('meta').textContent = `Updated ${meta.generatedAt.slice(0, 16).replace('T', ' ')} UTC`;
     const { noun, partsOf } = seriesDimension(rows);
     const series = buildSeries(rows, partsOf, meta.costIncluded);
 
