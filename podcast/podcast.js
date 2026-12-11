@@ -424,9 +424,17 @@ function show(ep, focus) {
   }
   if (leaving) dock(leaving, from);
   d.scrollTop = 0;
-  // Scrolling the detail folds date, notebook and file actions away; CSS springs between the two states (wide layout only).
+  // Scrolling down folds date, notebook and file actions away, scrolling up 32px brings them back (headroom);
+  // CSS springs between the two states (wide layout only). At the bottom, folding's own scroll clamp is ignored.
   const sc = d.querySelector('.detail-scroll');
-  sc.addEventListener('scroll', () => d.style.setProperty('--fold', sc.scrollTop > 24 ? 1 : 0), { passive: true });
+  let last = 0, up = 0;
+  sc.addEventListener('scroll', () => {
+    const y = sc.scrollTop, dy = y - last, end = y + sc.clientHeight >= sc.scrollHeight - 2;
+    last = y;
+    up = dy < 0 && !end ? up - dy : 0;
+    const fold = y <= 24 || up > 32 ? 0 : dy > 0 ? 1 : null;
+    if (fold !== null) d.style.setProperty('--fold', fold);
+  }, { passive: true });
   d.style.setProperty('--fold', 0);
   // The column slides in once (CSS, on first show); switching episodes only cross-fades its content.
   if (switching && !narrow.matches && !still.matches) for (const c of d.children) c.animate({ opacity: [0, 1] }, { duration: 150, easing: 'ease-out' });
