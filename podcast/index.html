@@ -33,6 +33,7 @@
     <h1 class="site-subtitle">Audio overviews</h1>
   </header>
   <a class="sidebar-back" href="../">← maurice-frank.com</a>
+  <nav class="tag-filters" id="tags" aria-label="Topics" hidden></nav>
   <p class="sidebar-meta">Papers and topics I'm reading, as audio to listen to on the move.</p>
   <p class="sidebar-meta"><span id="totals"></span></p>
   <p class="sidebar-meta" id="note"></p>
@@ -48,6 +49,7 @@
 </div>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search episodes">
   <input class="search" id="search" type="search" placeholder="Search titles, summaries and transcripts" aria-label="Search episodes" autocomplete="off">
+  <p class="search-ask" id="search-ask" hidden><a id="ask-claude" target="_blank" rel="noopener">Ask Claude</a><a id="ask-chatgpt" target="_blank" rel="noopener">Ask ChatGPT</a></p>
   <p class="search-count" id="search-count" role="status"></p>
   <div class="search-results" id="search-results"></div>
 </dialog>

@@ -472,6 +472,10 @@ function close() {
    transcript. Results show in an overlay; transcripts (search.json) load on first open; a transcript hit
    quotes its passage. Arrow keys pick a result, Enter opens it. */
 let texts = null;
+// The search handed to Claude or ChatGPT: where the episodes and transcripts are, and what to answer with.
+const ask = (q) => `Search Maurice Frank's audio overviews (${location.origin}${location.pathname}) for: ${q}
+
+The episode index, with titles, summaries, tags, notes and sources, is ${base}episodes.json. The full transcripts, as plain text keyed by episode id, are in ${base}search.json. Fetch both, find the episodes that match best, and for each give its title, its link (${location.origin}${location.pathname}#<id>) and the passage that matches, quoted.`;
 function search(eps) {
   const dlg = $('search-dialog'), input = $('search'), list = $('search-results');
   const hay = (ep) => [ep.title, ...ep.summary, ...(ep.tags || []), ...(ep.notes || []), ...ep.sources.map((s) => s.citation), texts?.[ep.id] || ''].join(' ').toLowerCase();
@@ -507,6 +511,12 @@ function search(eps) {
       return a;
     }));
     $('search-count').textContent = !terms.length ? '' : texts instanceof Promise ? 'Loading transcripts…' : plural(found.length, 'episode');
+    $('search-ask').hidden = !terms.length;
+    if (terms.length) {
+      const q = encodeURIComponent(ask(input.value.trim()));
+      $('ask-claude').href = `https://claude.ai/new?q=${q}`;
+      $('ask-chatgpt').href = `https://chatgpt.com/?q=${q}`;
+    }
     pick(0);
   };
   const show = () => {
@@ -531,6 +541,26 @@ function search(eps) {
   $('search-open').hidden = false;
 }
 
+/* Topics: the episodes' tags as a filter in the sidebar; one at a time, pressing it again shows all. */
+function topics(eps) {
+  const n = new Map();
+  for (const ep of eps) for (const t of ep.tags || []) n.set(t, (n.get(t) || 0) + 1);
+  if (!n.size) return;
+  let on = null;
+  const btns = [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([t, k]) => {
+    const b = h('button', { type: 'button', class: 'social-link tag-filter', 'aria-pressed': 'false' }, t, h('span', { class: 'tag-count' }, String(k)));
+    b.addEventListener('click', () => {
+      on = on === t ? null : t;
+      for (const x of btns) x.setAttribute('aria-pressed', String(x === b && Boolean(on)));
+      for (const ep of eps) rows.get(ep.id).hidden = Boolean(on) && !ep.tags?.includes(on);
+      announce(on ? `${plural(k, 'episode')} on ${t}` : 'All episodes');
+    });
+    return b;
+  });
+  $('tags').append(...btns);
+  $('tags').hidden = false;
+}
+
 async function main() {
   const status = $('status');
   try {
@@ -543,6 +573,7 @@ async function main() {
     const listed = data.episodes.filter((ep) => !ep.unlisted);
     $('episodes').append(...listed.map(episode));
     search(listed);
+    topics(listed);
     status.hidden = true;
     route(false);
     addEventListener('popstate', () => route(true));

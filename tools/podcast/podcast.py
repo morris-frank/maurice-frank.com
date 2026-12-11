@@ -96,6 +96,10 @@ def build() -> None:
         if len(vs) > 1:
             ep["voicings"] = [{"label": "revoiced" if ".revoiced." in x.name else "original", "url": ep["audio"]["url"].rsplit("/", 1)[0] + "/" + x.name,
                                "size": x.stat().st_size, "type": "audio/x-m4a" if x.suffix == ".m4a" else "audio/mpeg"} for x in vs]
+            # the original voice is the default, on the page and in the feed; the revoicing stays a switch away
+            if orig := next((v for v in ep["voicings"] if v["label"] == "original"), None):
+                ep["audio"] = {k: v for k, v in orig.items() if k != "label"}
+                ep["duration"] = duration(p.parent / orig["url"].rsplit("/", 1)[-1]) or ep["duration"]
         if url := transcript_html(p, ep):
             ep["transcript"]["html"] = url
         ep["unlisted"] = p.with_suffix("").with_suffix(".unlisted").exists()

@@ -84,6 +84,7 @@ a:hover {
   font-weight: 400;
   line-height: 1.6;
   color: var(--text-secondary);
+  padding-left: 0.15em; /* Rock Salt's A reaches left of its box; the scrolling sidebar would clip it */
 }
 
 .sidebar-back {
@@ -107,7 +108,7 @@ a:hover {
 
 /* The feed link, styled like the homepage's sidebar links. */
 .social-link {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 6px;
   margin-top: var(--space-md);
@@ -118,6 +119,14 @@ a:hover {
 }
 .social-link svg { width: 13px; height: 13px; flex-shrink: 0; }
 .social-link:hover { color: var(--text-primary); }
+
+/* Topic filter: the tags as sidebar rows, the episode count at the end; the chosen one filled. */
+.tag-filters { display: flex; flex-direction: column; align-self: stretch; margin-top: var(--space-sm); }
+.tag-filter { margin-top: 0; padding: 2px 0; background: none; border: 0; cursor: pointer; text-align: left; }
+.tag-count, .search-open kbd { margin-left: auto; }
+.tag-filter[aria-pressed="true"] { color: var(--text-primary); font-weight: 600; background-color: var(--bg-subtle); }
+.ep[hidden] { display: none; }
+button.social-link { width: 100%; }
 
 .site-main {
   flex-grow: 1;
@@ -149,13 +158,15 @@ a:hover {
   }
   /* The caption, totals and feed link sit at the sidebar's foot. */
   .site-sidebar { display: flex; flex-direction: column; align-items: flex-start; }
-  .sidebar-back + .sidebar-meta { margin-top: auto; }
+  .tag-filters + .sidebar-meta { margin-top: auto; }
   .sidebar-header { display: block; }
   .sidebar-portrait { width: 9rem; height: 9rem; margin-bottom: var(--space-md); }
   .site-title { font-size: 1.65rem; margin-bottom: var(--space-xs); }
   .sidebar-back { margin: var(--space-lg) 0 var(--space-md); }
   .sidebar-meta { margin-top: var(--space-sm); }
-  .social-link { padding: 2px 6px; margin: var(--space-md) -6px 0; border-radius: 2px; }
+  .social-link { align-self: stretch; padding: 2px 6px; margin: var(--space-md) -6px 0; border-radius: 2px; }
+  .tag-filter { margin-top: 0; }
+  button.social-link { width: auto; }
   .social-link:hover { background-color: var(--bg-subtle); }
   /* The first row's box lines up with the top of the portrait. */
   .site-main { padding: var(--space-xl) 0 var(--space-lg); }
@@ -318,9 +329,16 @@ a:hover {
   cursor: pointer;
 }
 
+/* A key cap: a full hairline ring around the shortcut. */
 .search-open kbd {
+  padding: 0 5px;
   font: inherit;
-  color: var(--text-faint);
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-control);
+  border-radius: 4px;
 }
 
 .search-dialog {
@@ -364,6 +382,20 @@ a:hover {
 }
 
 .search-count:empty { display: none; }
+
+/* The same search, handed to Claude or ChatGPT with how to search this page. */
+.search-ask { display: flex; gap: var(--space-xs); padding: var(--space-xs) 0.75rem 0; }
+.search-ask[hidden] { display: none; }
+.search-ask a {
+  padding: 2px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  text-decoration: none;
+  border: 1px solid var(--border-control);
+  border-radius: 999px;
+}
+.search-ask a:hover { color: var(--text-primary); background: var(--bg-subtle); }
 
 .search-results {
   overflow-y: auto;
