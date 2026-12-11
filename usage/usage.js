@@ -279,13 +279,14 @@
   /*
    * Audio, derived from model names alone: the report has no modality field. OpenRouter's
    * two audio categories, and only names that say so: tts, voice, speech, ElevenLabs and
-   * Kokoro are speech; transcribe, whisper and stt transcription. Names that don't say
-   * (s2.1-pro, drama-3, jev-1.14) stay text.
+   * Kokoro are speech; transcribe, whisper and stt transcription. Named by hand: the S2/S3
+   * family and drama-3 are speech models; jev-1.14 is counted as speech too, a judgement: it is
+   * only ever used on days the speech pipeline ran (with s2.1-pro and assemblyai-tts-1).
    */
   function audioOf(modelName) {
     const name = String(modelName).toLowerCase().replace(/^\[[^\]]+\]\s*/, '').replace(/^.*\//, '');
     if (/(^|-)(transcribe|whisper|stt)(-|$)/.test(name)) return 'transcription';
-    if (/(^|-)(tts|voice|speech)(-|$)|^(eleven|kokoro)-/.test(name)) return 'speech';
+    if (/(^|-)(tts|voice|speech)(-|$)|^(eleven|kokoro)-|^s[23](\.\d+)?-pro$|^drama-|^jev-/.test(name)) return 'speech';
     return null;
   }
 
