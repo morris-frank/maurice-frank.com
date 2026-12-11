@@ -434,6 +434,9 @@ tfoot td {
 .provenance h3 { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin: var(--space-md) 0 var(--space-2xs); }
 .provenance p { margin-top: 4px; }
 .method { font-size: 0.72rem; color: var(--text-muted); }
+/* Notices and method sit collapsed at the sidebar's foot. */
+.method summary { cursor: pointer; font-size: 0.75rem; color: var(--text-muted); }
+.method summary:hover { color: var(--text-primary); }
 .notices, .sources { list-style: none; }
 .notices li, .sources li { padding: 4px 0; border-bottom: 1px solid var(--border-hairline); overflow-wrap: anywhere; }
 .notices code { font-family: var(--font-mono); font-weight: 600; color: var(--text-primary); }

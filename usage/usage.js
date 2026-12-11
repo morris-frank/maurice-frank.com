@@ -1002,9 +1002,9 @@ ${withCost ? (withPaid ? costCell(paidRows[rows.indexOf(row)], paidParts((s) => 
       ['Data', url, url],
     ];
     $('provenance').innerHTML = `${sources}
-<h3>Run</h3><dl class="facts">${facts.map(([k, v, href]) => `<dt>${esc(k)}</dt><dd>${href ? `<a href="${esc(href)}">${esc(v)}</a>` : esc(v)}</dd>`).join('')}</dl>
-<h3>Notices (${meta.notices.length})</h3>${notices}`;
-    $('method').innerHTML = `<h3>Method and provenance</h3>${captionLines(report, rows, series, noun).map((line) => `<p>${esc(line)}</p>`).join('')}`;
+<h3>Run</h3><dl class="facts">${facts.map(([k, v, href]) => `<dt>${esc(k)}</dt><dd>${href ? `<a href="${esc(href)}">${esc(v)}</a>` : esc(v)}</dd>`).join('')}</dl>`;
+    $('method').innerHTML = `<h3>Notices (${meta.notices.length})</h3>${notices}
+<h3>Method and provenance</h3>${captionLines(report, rows, series, noun).map((line) => `<p>${esc(line)}</p>`).join('')}`;
   }
 
   // ---- Wiring ----------------------------------------------------------------------

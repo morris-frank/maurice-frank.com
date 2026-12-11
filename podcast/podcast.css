@@ -123,7 +123,8 @@ a:hover {
 /* Topic filter: the tags as sidebar rows, the episode count at the end; the chosen one filled. */
 .tag-filters { display: flex; flex-direction: column; align-self: stretch; margin-top: var(--space-sm); }
 .tag-filter { margin-top: 0; padding: 2px 0; background: none; border: 0; cursor: pointer; text-align: left; }
-.tag-count, .search-open kbd { margin-left: auto; }
+.tag-count, .search-open .keys { margin-left: auto; }
+.keys { display: inline-flex; gap: 3px; }
 .tag-filter[aria-pressed="true"] { color: var(--text-primary); font-weight: 600; background-color: var(--bg-subtle); }
 .ep[hidden] { display: none; }
 button.social-link { width: 100%; }
@@ -331,7 +332,9 @@ button.social-link { width: 100%; }
 
 /* A key cap: a full hairline ring around the shortcut. */
 .search-open kbd {
-  padding: 0 5px;
+  min-width: 1.5em;
+  padding: 0 4px;
+  text-align: center;
   font: inherit;
   font-size: 0.7rem;
   line-height: 1.5;
@@ -452,17 +455,6 @@ button.social-link { width: 100%; }
   box-shadow: inset 0 0 0 1px var(--text-primary);
 }
 
-/* The playing episode's row: a small ink dot before its title. */
-.ep.is-playing h2::before {
-  content: "";
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin: 0 6px 1px 0;
-  border-radius: 50%;
-  background: var(--text-primary);
-  vertical-align: middle;
-}
 
 .ep:has(.ep-link:focus-visible) {
   outline: 2px solid var(--text-primary);
@@ -703,6 +695,13 @@ button.social-link { width: 100%; }
   max-width: 40rem;
 }
 
+.summary-title {
+  margin-bottom: var(--space-xs);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
 .summary p + p {
   margin-top: var(--space-sm);
 }
@@ -769,11 +768,8 @@ button.social-link { width: 100%; }
   padding-top: 0.1em;
 }
 
-.sources a {
-  margin-left: var(--space-xs);
-  color: var(--text-muted);
-  font-size: 0.75rem;
-}
+.sources a { color: inherit; text-decoration: none; }
+.sources a:hover { color: var(--text-primary); text-decoration: underline; }
 
 /* Transcript: each turn a faint rounded box, voice A filled, voice B outlined in secondary ink.
    A label shows once per run. */
@@ -1067,17 +1063,19 @@ button.social-link { width: 100%; }
   vertical-align: -2px;
 }
 
-/* The voicing switch: quiet, the chosen one in ink and bold. */
-
+/* The voicing switch: a tiny superscript on the play button's corner, "orig" or "rev"; press to swap. */
+.audio-player { position: relative; }
 .voice {
-  font: inherit;
-  color: inherit;
+  position: absolute;
+  top: -0.55rem;
+  left: 1.65rem;
+  padding: 0 2px;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  line-height: 1;
+  color: var(--text-muted);
   background: none;
   border: 0;
-  padding: 0;
   cursor: pointer;
 }
-
-.voice[aria-pressed="false"] { color: var(--text-muted); }
-.voice[aria-pressed="true"] { color: var(--text-primary); font-weight: 600; }
-.voice:hover { text-decoration: underline; }
+.voice:hover { color: var(--text-primary); text-decoration: underline; }
