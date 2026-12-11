@@ -50,6 +50,13 @@ export function DriftApp() {
   const [latched, setLatched] = useState(false);
   // Roving focus: the pad grid is one tab stop, arrow keys move within it.
   const [focus, setFocus] = useState<Cell>({ x: 0, y: 0 });
+  // On a phone, a few seconds into playback the intro and LCD give way to a one-line header (CSS gates it by width).
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (!view.running) return setSettled(false);
+    const t = setTimeout(() => setSettled(true), 4000);
+    return () => clearTimeout(t);
+  }, [view.running]);
 
   // One loop draws the stage, the screen grid and the Launchpad from the same frame.
   useEffect(() => {
@@ -242,8 +249,18 @@ export function DriftApp() {
   const macroPage = shift || latched;
 
   return (
-    <main className="drift">
+    <main className="drift" data-settled={settled}>
       <div className="drift-stage" ref={stageRef} aria-hidden="true" />
+
+      <header className="drift-bar">
+        <span className="drift-bar-title">Drift</span>
+        <a href="https://maurice-frank.com/" rel="author">
+          by Maurice Frank
+        </a>
+        <span className="drift-bar-scene">
+          {scene.title} · {view.key}
+        </span>
+      </header>
 
       <header className="drift-head">
         <h1>

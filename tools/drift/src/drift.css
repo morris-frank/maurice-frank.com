@@ -307,10 +307,68 @@ button {
   .drift-help {
     max-width: none;
   }
+  /* The surface sits on the bottom edge with the same gap as the sides. */
+  .drift-surface {
+    align-self: end;
+  }
+  .drift-head,
+  .drift-now,
+  .drift-bar {
+    transition:
+      opacity 0.6s ease,
+      display 0.6s allow-discrete;
+  }
+  .drift[data-settled="true"] {
+    grid-template-areas: "bar" "surface";
+    grid-template-rows: auto 1fr;
+  }
+  .drift[data-settled="true"] :is(.drift-head, .drift-now) {
+    display: none;
+    opacity: 0;
+  }
+  .drift[data-settled="true"] .drift-bar {
+    display: flex;
+    opacity: 1;
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+
+/* One-line header on a phone once playing: name, signature, current scene and key. */
+.drift-bar {
+  grid-area: bar;
+  position: relative;
+  display: none;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  white-space: nowrap;
+  font-size: 12px;
+  color: #c9cdd3;
+  text-shadow: 0 1px 3px #000;
+}
+.drift-bar a {
+  color: inherit;
+  text-decoration: none;
+}
+.drift-bar-title {
+  font-family: var(--font-hand);
+  font-size: 18px;
+  color: rgb(244 241 232 / 0.92);
+}
+.drift-bar-scene {
+  margin-left: auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .drift-plate {
+  .drift-plate,
+  .drift-head,
+  .drift-now,
+  .drift-bar {
     transition: none;
   }
 }
