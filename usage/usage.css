@@ -143,13 +143,13 @@ a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text
     border-right: 1px solid var(--border-hairline);
     padding: var(--space-xl) var(--side-gutter) var(--space-lg) 0;
   }
-  /* The notes sit at the sidebar's foot. */
+  /* The method notes sit at the sidebar's foot. */
   .site-sidebar { display: flex; flex-direction: column; align-items: flex-start; }
-  .sidebar-back + .sidebar-meta { margin-top: auto; }
+  .method { margin-top: auto; padding-top: var(--space-lg); }
   .sidebar-header { display: block; }
   .sidebar-portrait { width: 9rem; height: 9rem; margin-bottom: var(--space-md); }
   .site-title { font-size: 1.65rem; margin-bottom: var(--space-xs); }
-  .sidebar-back { margin: var(--space-lg) 0 var(--space-md); }
+  .sidebar-back { margin: var(--space-lg) 0 0; }
   .sidebar-meta { margin-top: var(--space-sm); }
   .site-main { padding: var(--space-xl) 0 var(--space-lg); }
 }
@@ -225,22 +225,9 @@ th.r, td.r { text-align: right; }
 
 .title-col { font-weight: 500; }
 
-.detail-col {
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  text-align: right;
-}
-
 tfoot td {
   border-top: 1px solid var(--border-medium);
   font-weight: 500;
-}
-
-.sources caption {
-  text-align: left;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  padding-bottom: var(--space-sm);
 }
 
 /* Estimates: hairline-boxed, flat. */
@@ -264,8 +251,6 @@ tfoot td {
 .estimate-cell .foot { font-size: 0.75rem; color: var(--text-muted); min-height: 1.5em; padding-top: 3px; }
 
 .estimate .label { font-size: 0.75rem; color: var(--text-muted); }
-/* Marks an estimate as modelled or derived, not measured. */
-.estimate .kind { font-style: italic; }
 .estimate .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 /* The headline number in the site's handwriting. */
 .estimate .value { font-family: var(--font-hand); font-size: 1.25rem; line-height: 1.6; }
@@ -429,6 +414,8 @@ tfoot td {
    panning stays the page's. */
 .scrub { touch-action: pan-y; cursor: ew-resize; overscroll-behavior-x: contain; }
 .scrub:focus-visible { outline-offset: 4px; }
+/* Focus given by a click or touch shows no frame; keyboard focus keeps it. */
+.scrub[data-pointer]:focus-visible { outline: none; }
 
 /* The dot matrix sits only in the boxes and the plot area. */
 .estimate { background: var(--dots), var(--bg-app); }
@@ -442,32 +429,26 @@ tfoot td {
 .tm rect { stroke: var(--bg-app); stroke-opacity: 0.25; stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .tm-label { position: relative; background: var(--bg-app); padding: 0 0.3em; border-radius: 3px; font-size: 0.8rem; }
 
-/* Sources, notices and method: a compact disclosure in the sidebar, under the meta line. */
+/* Sources, run facts and notices in the sidebar; the method notes at its foot. */
 .provenance { margin-top: var(--space-sm); font-size: 0.8rem; line-height: 1.5; color: var(--text-secondary); width: 100%; }
-.provenance summary { cursor: pointer; color: var(--text-muted); }
 .provenance h3 { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin: var(--space-md) 0 var(--space-2xs); }
 .provenance p { margin-top: 4px; }
-.notices { list-style: none; }
-.notices li { padding: 4px 0; border-bottom: 1px solid var(--border-hairline); overflow-wrap: anywhere; }
+.method { font-size: 0.72rem; color: var(--text-muted); }
+.notices, .sources { list-style: none; }
+.notices li, .sources li { padding: 4px 0; border-bottom: 1px solid var(--border-hairline); overflow-wrap: anywhere; }
 .notices code { font-family: var(--font-mono); font-weight: 600; color: var(--text-primary); }
 .notices .level { color: var(--text-muted); }
-.sources { width: 100%; font-size: inherit; }
-.sources thead { display: none; }
-.sources tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; padding: 4px 0; border-bottom: 1px solid var(--border-hairline); }
-.sources td, .sources td + td { padding: 0; border: 0; font-size: inherit; overflow-wrap: anywhere; }
-.sources td[data-label]::before { content: attr(data-label) " "; display: inline; font-size: inherit; letter-spacing: 0; text-transform: none; color: var(--text-muted); }
-.sources td:first-child { flex: 1 1 auto; }
-.sources td.r { text-align: left; }
-.sources td.detail-col { flex: 1 1 100%; color: var(--text-muted); }
+.notices .msg, .src-sub { display: block; font-size: 0.72rem; color: var(--text-muted); }
+.sources .src { font-weight: 500; color: var(--text-primary); }
 .facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 8px; }
 .facts dt { color: var(--text-muted); }
 .facts dd { margin: 0; overflow-wrap: anywhere; }
 
-/* One line per row, so scrubbing never jumps: names shorten
+/* One line per row at every width, so scrubbing never jumps: names shorten
    with an ellipsis (the full list on hover). */
-@media (min-width: 701px) {
+.periods .title-col, .periods .models { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 551px) {
   .periods .title-col { width: 34%; max-width: 0; }
-  .periods .title-col, .periods .models { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 
 @media (max-width: 550px) {
@@ -476,8 +457,8 @@ tfoot td {
   .periods td { padding: 1px 0; }
   td + td { padding-left: 0; }
   .periods .date-col { width: auto; flex: 0 0 100%; }
-  .periods .title-col { flex: 1 1 100%; }
-  .periods td.r, .periods td.detail-col.num { flex: 1 1 0; text-align: left; }
+  .periods .title-col { flex: 1 1 100%; min-width: 0; }
+  .periods td.r { flex: 1 1 0; text-align: left; }
   td[data-label]::before { content: attr(data-label); display: block; font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
   .periods .tm-col { flex: 1 1 100%; }
   tfoot tr { border-top: 1px solid var(--border-medium); }

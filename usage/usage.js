@@ -382,11 +382,11 @@
     const paidDaily = days.map((day) => paidOf(byDay.has(day) ? [byDay.get(day)] : [], 1, meta.billing)?.usd ?? 0);
     const hasPaid = meta.costIncluded && paidOf(report.daily, 1, meta.billing) !== null;
     const cards = [];
-    const card = (label, title, kind) => {
+    const card = (label, title) => {
       // Each box with a footnote line under it (empty for most), so the boxes stay level.
       const cell = document.createElement('div');
       cell.className = 'estimate-cell';
-      cell.innerHTML = `<div class="estimate"><div class="label">${esc(label)}${kind ? ` <span class="kind">· ${kind}</span>` : ''}</div><div class="row"><span class="value num"></span></div><div class="sub"></div><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg></div><div class="foot"></div>`;
+      cell.innerHTML = `<div class="estimate"><div class="label">${esc(label)}</div><div class="row"><span class="value num"></span></div><div class="sub"></div><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg></div><div class="foot"></div>`;
       cell.firstChild.title = title;
       cards.push(cell);
       return { value: cell.querySelector('.value'), sub: cell.querySelector('.sub'), svg: cell.querySelector('svg'), foot: cell.querySelector('.foot') };
@@ -467,7 +467,7 @@
       const ticks = Array.from({ length: BARS }, (_, i) => lo + ((i + 0.5) / BARS) * (hi - lo));
       const floor = (hi - lo) / 400;
       const f = frames[last];
-      const c = card(model.unit === 'usd' ? 'Daily spend' : 'Daily tokens', `Posterior daily rate ≈ ${compactValue(model.unit, f.mean)} ± ${compactValue(model.unit, 1.96 * f.sd)}; ${f.nEff.toFixed(1)} effective days; flat ${WINDOW_DAYS}-day mean ${compactValue(model.unit, f.flat)}. Days weighted by age (half-life ${HALF_LIFE_DAYS} days). ${year} projected: the year's days in the window plus every other day at that rate. Modelled, not billed.`, 'modelled');
+      const c = card(model.unit === 'usd' ? 'Daily spend' : 'Daily tokens', `Posterior daily rate ≈ ${compactValue(model.unit, f.mean)} ± ${compactValue(model.unit, 1.96 * f.sd)}; ${f.nEff.toFixed(1)} effective days; flat ${WINDOW_DAYS}-day mean ${compactValue(model.unit, f.flat)}. Days weighted by age (half-life ${HALF_LIFE_DAYS} days). ${year} projected: the year's days in the window plus every other day at that rate. Modelled, not billed.`);
       firsts.push(first);
       // Bars ease toward each new day's bell (time constant TAU), so the shape glides
       // instead of jumping; the numbers update at once. Reduced motion snaps.
@@ -550,7 +550,7 @@
         floor = upper;
         return { lower, upper, colour: vendorColour(vendor), name: canonicalName(names.get(vendor) ?? vendor) };
       });
-      const c = card('Price per M tokens', `API-rate cost per million tokens (input, output and cache writes; cache reads excluded, their cost included), decayed with a ${HALF_LIFE_DAYS}-day half-life over ${WINDOW_DAYS} days. Shaded: each agent's share of those tokens, decayed the same way. Derived, not billed.`, 'derived');
+      const c = card('Price per M tokens', `API-rate cost per million tokens (input, output and cache writes; cache reads excluded, their cost included), decayed with a ${HALF_LIFE_DAYS}-day half-life over ${WINDOW_DAYS} days. Shaded: each agent's share of those tokens, decayed the same way. Derived, not billed.`);
       firsts.push(first);
       painters.push((at) => {
         const path = levelPath(series, first, top, at);
@@ -565,7 +565,7 @@
         const lev = days.map((_, d) => { api += cost[d]; out += paidDaily[d]; return out > 0 ? api / out : 0; });
         const lfirst = Math.max(0, lev.findIndex((v) => v > 0));
         const ltop = Math.max(...lev.slice(lfirst)) * 1.04;
-        const l = card('Plan leverage', `Cumulative API-rate cost over cumulative actually paid, ${meta.range.since} to ${days[last]}. Modelled from the stated plans; not a bill.`, 'modelled');
+        const l = card('Plan leverage', `Cumulative API-rate cost over cumulative actually paid, ${meta.range.since} to ${days[last]}. Modelled from the stated plans; not a bill.`);
         firsts.push(lfirst);
         painters.push((at) => {
           const path = levelPath(lev, 0, ltop, at);
@@ -645,8 +645,11 @@
         if (sideways) wheel(event, event.deltaX);
         else if (DASHBOARD.matches || document.activeElement === zone) wheel(event, -event.deltaY);
       }, { passive: false });
+      // A pointer-given focus shows no frame; a key brings it back.
+      zone.addEventListener('blur', () => { delete zone.dataset.pointer; });
       zone.addEventListener('keydown', (event) => {
         touched = true;
+        delete zone.dataset.pointer;
         const by = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -7, PageUp: 7 }[event.key];
         if (event.key === 'Home') go(first); else if (event.key === 'End') go(last); else if (by) go(Math.round(target) + by); else return;
         event.preventDefault();
@@ -656,6 +659,7 @@
         touched = true;
         if (event.button !== 0 || event.target.closest('button, a, .plan-pop')) return;
         if (event.pointerType === 'mouse') event.preventDefault();
+        zone.dataset.pointer = '';
         zone.focus({ preventScroll: true });
         drag = { x: event.clientX, from: target, id: event.pointerId };
       });
@@ -977,20 +981,11 @@ ${withCost ? (withPaid ? costCell(paidRows[rows.indexOf(row)], paidParts((s) => 
 
   function renderProvenance(report, rows, series, noun, url) {
     const { meta } = report;
-    const answered = (p) => {
-      const c = p.capabilities ?? {};
-      const splits = [c.splitByModel && 'model', c.splitByApiKey && 'key', c.splitByAccount && 'account', c.splitByWorkspace && 'workspace', c.hourly && 'hourly'].filter(Boolean);
-      return splits.length ? splits.join(', ') : 'no splits';
-    };
     const sourceCost = (p) => (p.totalCost == null || p.costSource === 'unavailable' ? ABSENT : wholeUsd(p.totalCost));
-    const sources = `<table class="sources">
-<caption>What each source answered in this run. A source that is not <em>ok</em> may leave totals incomplete; its absent usage is unknown, not zero.</caption>
-<thead><tr><th>Source</th><th>Status</th><th class="r">Rows</th>${meta.costIncluded ? '<th class="r">Cost</th>' : ''}<th>Answered</th></tr></thead>
-<tbody>${meta.providers.map((p) => `<tr><td class="title-col">${mark(vendorOf(p.id))} ${esc(p.label)}</td><td><span class="badge ${esc(p.status)}">${esc(p.status)}</span></td><td class="r num" data-label="Rows">${p.recordCount.toLocaleString('en-US')}</td>${meta.costIncluded ? `<td class="r num" data-label="Cost">${sourceCost(p)}</td>` : ''}<td class="detail-col" style="text-align:left">${esc(answered(p))}</td></tr>`).join('')}</tbody>
-</table>`;
+    const sources = `<ul class="sources">${meta.providers.map((p) => `<li><span class="src">${mark(vendorOf(p.id))} ${esc(p.label)}</span> <span class="badge ${esc(p.status)}">${esc(p.status)}</span><span class="src-sub num">${p.recordCount.toLocaleString('en-US')} rows${meta.costIncluded ? ` · ${sourceCost(p)}` : ''}</span></li>`).join('')}</ul>`;
     const notices = meta.notices.length === 0
       ? '<p>None.</p>'
-      : `<ul class="notices">${meta.notices.map((n) => `<li><code>${esc(n.code)}</code> <span class="level">${esc([n.level, n.provider].filter(Boolean).join(' · '))}</span> — ${esc(n.message)}</li>`).join('')}</ul>`;
+      : `<ul class="notices">${meta.notices.map((n) => `<li><code>${esc(n.code)}</code> <span class="level">${esc([n.level, n.provider].filter(Boolean).join(' · '))}</span><span class="msg">${esc(n.message)}</span></li>`).join('')}</ul>`;
     const generated = new Date(meta.generatedAt);
     const { totals } = report;
     const inputSide = totals.inputTokens + totals.cacheCreationTokens + totals.cacheReadTokens;
@@ -1006,10 +1001,10 @@ ${withCost ? (withPaid ? costCell(paidRows[rows.indexOf(row)], paidParts((s) => 
       ['Tool', `${meta.tool} ${meta.version}`, 'https://github.com/morris-frank/aiusage'],
       ['Data', url, url],
     ];
-    $('provenance').innerHTML = `<h3>Sources</h3>${sources}
-<h3>Notices (${meta.notices.length})</h3>${notices}
-<h3>Method and provenance</h3>${captionLines(report, rows, series, noun).map((line) => `<p>${esc(line)}</p>`).join('')}
-<h3>Run</h3><dl class="facts">${facts.map(([k, v, href]) => `<dt>${esc(k)}</dt><dd>${href ? `<a href="${esc(href)}">${esc(v)}</a>` : esc(v)}</dd>`).join('')}</dl>`;
+    $('provenance').innerHTML = `${sources}
+<h3>Run</h3><dl class="facts">${facts.map(([k, v, href]) => `<dt>${esc(k)}</dt><dd>${href ? `<a href="${esc(href)}">${esc(v)}</a>` : esc(v)}</dd>`).join('')}</dl>
+<h3>Notices (${meta.notices.length})</h3>${notices}`;
+    $('method').innerHTML = `<h3>Method and provenance</h3>${captionLines(report, rows, series, noun).map((line) => `<p>${esc(line)}</p>`).join('')}`;
   }
 
   // ---- Wiring ----------------------------------------------------------------------
