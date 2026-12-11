@@ -358,6 +358,57 @@ function turnsOf(ep) {
   return transcripts.get(ep.id);
 }
 
+/* Aligned turns follow the player: a speaker mark seeks to its turn (in the voice playing) and plays, the turn
+   under the playhead gets a fill, and while playing it scrolls into view unless the reader scrolled in the last
+   4 s. The listeners go with the transcript: the first event after it leaves the page drops them. */
+function follow(ep, data, el) {
+  if (!el.querySelector('[data-turn]')) return;
+  const { audio, btn: play } = player(ep);
+  const divs = [...el.children];
+  const at = (i) => data[i].starts?.[/\.revoiced\./.test(audio.currentSrc || ep.audio.url) ? 'revoiced' : 'original'];
+  const ac = new AbortController();
+  const on = (t, evs, f) => evs.forEach((e) => t.addEventListener(e, f, { signal: ac.signal, passive: true }));
+  const label = () => divs.forEach((d, i) => {
+    const b = d.querySelector('[data-turn]'), s = at(i);
+    if (!b) return;
+    b.disabled = s == null;
+    b.setAttribute('aria-label', s == null ? `Speaker ${data[i].speaker}` : `Play from ${clock(s)}`);
+  });
+  label();
+  el.addEventListener('click', (e) => {
+    const s = at(divs.indexOf(e.target.closest('[data-turn]')?.parentElement));
+    if (s == null) return;
+    const go = () => { audio.currentTime = Math.max(0, s - 0.2); }; // a breath early, so the first syllable isn't clipped
+    if (audio.readyState < 1) audio.addEventListener('loadedmetadata', go, { once: true }); else go();
+    if (audio.paused) play.click();
+  });
+  let cur = -1, manual = 0;
+  const sync = () => {
+    if (!el.isConnected) return ac.abort();
+    let i = -1;
+    for (let k = 0; audio.currentTime > 0 && k < data.length; k++) {
+      const s = at(k);
+      if (s == null) continue;
+      if (s > audio.currentTime + 0.25) break;
+      i = k;
+    }
+    if (i === cur) return;
+    divs[cur]?.classList.remove('is-current');
+    cur = i;
+    if (i < 0) return;
+    divs[i].classList.add('is-current');
+    if (!audio.paused && openId === ep.id && Date.now() - manual > 4000) divs[i].scrollIntoView({ block: 'center', behavior: still.matches ? 'instant' : 'smooth' });
+  };
+  on(audio, ['timeupdate', 'seeked', 'play'], sync);
+  on(audio, ['loadstart'], () => { label(); sync(); }); // a voice switch loads the other file, with its own starts
+  const scrolled = (e) => {
+    if (!el.isConnected) return ac.abort();
+    if (e.type !== 'keydown' || /^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/.test(e.key)) manual = Date.now();
+  };
+  on(window, ['wheel', 'touchmove', 'keydown'], scrolled);
+  on(el.closest('.detail-scroll') ?? window, ['pointerdown'], (e) => { if (e.target === e.currentTarget) scrolled(e); }); // its scrollbar
+}
+
 function detail(ep) {
   const n = ep.sources.length;
   const turns = h('div', { class: 'turns' });
@@ -393,11 +444,14 @@ function detail(ep) {
       turns.append(...t.turns.map((x) => {
         const same = x.speaker === prev;
         prev = x.speaker;
-        return h('div', { class: `turn${x.speaker === 'B' ? ' turn-b' : ''}${same ? ' turn-cont' : ''}` },
-          h('span', { class: 'who' }, h('span', { class: 'visually-hidden' }, 'Speaker '), x.speaker),
-          h('p', {}, x.text));
+        // An aligned turn's speaker mark plays from its start: x.starts is {voicing label: seconds}, per audio file.
+        const who = x.starts && playable(ep)
+          ? h('button', { type: 'button', class: 'who who-play', 'data-turn': '' }, x.speaker)
+          : h('span', { class: 'who' }, h('span', { class: 'visually-hidden' }, 'Speaker '), x.speaker);
+        return h('div', { class: `turn${x.speaker === 'B' ? ' turn-b' : ''}${same ? ' turn-cont' : ''}` }, who, h('p', {}, x.text));
       }));
       status.hidden = true;
+      follow(ep, t.turns, turns);
     }, (err) => { status.textContent = `Could not load the transcript: ${err.message}`; });
   }
   return view;

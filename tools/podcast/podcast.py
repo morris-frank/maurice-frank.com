@@ -14,6 +14,7 @@ nblm writes its own episode files and runs `build`; other tools never know about
 
 import argparse
 import array
+import hashlib
 import html
 import json
 import os
@@ -32,6 +33,7 @@ CDN = "https://cdn.maurice-frank.com/morris-media/podcast/"
 URL = "https://maurice-frank.com/podcast/"
 TITLE, AUTHOR = "Audio overviews", "Maurice Frank"
 DISCLAIMER = "AI-generated audio, not a publication."
+ALIGN = Path(__file__).with_name("align.py")
 KINDS = ("notebooklm", "narration", "explainer", "recording")
 PROMPT = """Below is the transcript of a podcast episode. Reply with only a JSON object:
 {"title": "<a plain title of at most eight words>", "summary": ["<paragraph>", "<paragraph>"]}
@@ -80,7 +82,53 @@ def transcript_html(p: Path, ep: dict) -> str | None:
     return ep["transcript"]["json"].removesuffix(".json") + ".html"
 
 
+def align() -> None:
+    """Each turn's start in each audio file, by forced alignment (align.py, which uv runs), into the transcript JSON
+    as `starts`: {voicing label as in voicings ("original", "revoiced"): seconds}. Cached per audio file in
+    <stem>.align.json beside it, keyed by its size, mtime and the turns' text; a file whose alignment looked
+    wrong is cached with the reason and its turns get no start."""
+    eps, jobs = [], []
+    for p in MEDIA.glob("*/*.episode.json"):
+        ep = json.loads(p.read_text())
+        if not (u := (ep.get("transcript") or {}).get("json")) or not (j := p.parent / u.rsplit("/", 1)[-1]).exists():
+            continue
+        stem = ep["audio"]["url"].rsplit("/", 1)[-1].split(".")[0]
+        texts = [t["text"] for t in json.loads(j.read_text())["turns"]]
+        th = hashlib.sha256("\n".join(texts).encode()).hexdigest()[:16]
+        c = p.parent / f"{stem}.align.json"
+        cache = json.loads(c.read_text()) if c.exists() else {}
+        keys = {a.name: f"{a.stat().st_size}:{int(a.stat().st_mtime)}:{th}" for a in p.parent.glob(f"{stem}.*") if a.suffix in (".m4a", ".mp3")}
+        jobs += [{"audio": str(p.parent / a), "texts": texts, "key": k} for a, k in keys.items() if cache.get(a, {}).get("key") != k]
+        eps.append((j, c, keys))
+    if jobs and shutil.which("uv"):
+        print(f"aligning {len(jobs)} audio files", file=sys.stderr)
+        proc = subprocess.Popen(["uv", "run", "-q", "--script", str(ALIGN)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        proc.stdin.write(json.dumps(jobs))
+        proc.stdin.close()
+        key = {x["audio"]: x["key"] for x in jobs}
+        for line in proc.stdout:  # one result per file, cached as it comes so an interrupted run keeps its work
+            r = json.loads(line)
+            a = Path(r["audio"])
+            c = a.parent / f"{a.name.split('.')[0]}.align.json"
+            cache = json.loads(c.read_text()) if c.exists() else {}
+            cache[a.name] = {"key": key[r["audio"]], "starts": r["starts"], "reason": r["reason"]}
+            c.write_text(json.dumps(cache))
+            print(f"  {a.name}: {r['reason'] or 'aligned'}", file=sys.stderr)
+        proc.wait()
+    for j, c, keys in eps:
+        cache = json.loads(c.read_text()) if c.exists() else {}
+        ok = {("revoiced" if ".revoiced." in a else "original"): r["starts"] for a, r in cache.items() if r["key"] == keys.get(a) and r["starts"]}
+        d = json.loads(j.read_text())
+        new = {**d, "turns": [{k: v for k, v in t.items() if k != "starts"} for t in d["turns"]]}
+        for i, t in enumerate(new["turns"]):
+            if s := {v: st[i] for v, st in ok.items() if st[i] is not None}:
+                t["starts"] = s
+        if new != d:
+            j.write_text(json.dumps(new, indent=1, ensure_ascii=False))
+
+
 def build() -> None:
+    align()
     since = (MEDIA / "episodes.json").stat().st_mtime if (MEDIA / "episodes.json").exists() else 0
     eps = []
     for p in MEDIA.glob("*/*.episode.json"):

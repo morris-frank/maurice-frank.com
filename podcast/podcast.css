@@ -818,6 +818,30 @@ button.social-link { width: 100%; }
   visibility: hidden;
 }
 
+/* An aligned turn's speaker mark plays from there; the turn under the playhead rises a step above hover. */
+.who-play {
+  justify-self: start;
+  align-self: start;
+  margin-top: 0.4rem;
+  padding: 0.35em 0;
+  width: 1.5rem;
+  margin-left: -0.25rem;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.turn-cont .who-play { visibility: visible; color: transparent; }
+.turn-cont:hover .who-play, .turn-cont .who-play:focus-visible { color: var(--text-muted); }
+.who-play:hover, .who-play:focus-visible { outline: none; color: var(--text-primary); background: var(--bg-hover); }
+.who-play:disabled { cursor: default; background: none; }
+
+.turn.is-current p,
+.turn-b.is-current p {
+  background: var(--bg-hover);
+}
+
 /* Custom audio player, from style.css */
 .audio-player,
 .ep {
