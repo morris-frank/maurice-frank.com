@@ -294,7 +294,6 @@ function episode(ep) {
       h('p', { class: 'ep-meta' },
         h('time', { datetime: ep.date.slice(0, 10) }, day(ep.date)), ' · ', plural(n, 'source'),
         ep.duration ? [' · ', h('span', { class: 'ep-dur' }, clock(ep.duration))] : null,
-        ep.tags?.length ? [' · ', h('span', { class: 'ep-tags' }, ep.tags.join(', '))] : null,
         ep.notes?.length ? [' · ', h('span', { class: 'ep-notes' }, h('img', { src: '../favicon.jpg', alt: '' }), plural(ep.notes.length, 'note'))] : null)),
     ep.transcript?.md ? copyButton(ep, 'ep-copy') : h('span'));
   rows.set(ep.id, row);
