@@ -258,7 +258,10 @@ export function DriftApp() {
           by Maurice Frank
         </a>
         <span className="drift-bar-scene">
-          {scene.title} · {view.key}
+          <span>
+            {scene.title} · {view.key}
+          </span>
+          <small>{view.mode.replace("harmonicMinor", "harmonic minor").replace("hijaz", "Phrygian dominant")}</small>
         </span>
       </header>
 

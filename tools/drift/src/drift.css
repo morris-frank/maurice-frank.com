@@ -357,11 +357,24 @@ button {
   font-size: 18px;
   color: rgb(244 241 232 / 0.92);
 }
+/* Scene and root, the mode stacked under them in small type. */
 .drift-bar-scene {
   margin-left: auto;
   min-width: 0;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.2;
+}
+.drift-bar-scene > * {
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.drift-bar-scene small {
+  font-size: 9px;
+  opacity: 0.7;
 }
 
 @media (prefers-reduced-motion: reduce) {
