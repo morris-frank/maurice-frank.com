@@ -82,12 +82,12 @@ def transcript_html(p: Path, ep: dict) -> str | None:
     return ep["transcript"]["json"].removesuffix(".json") + ".html"
 
 
-def align() -> None:
+def align() -> bool:
     """Each turn's start in each audio file, by forced alignment (align.py, which uv runs), into the transcript JSON
     as `starts`: {voicing label as in voicings ("original", "revoiced"): seconds}. Cached per audio file in
     <stem>.align.json beside it, keyed by its size, mtime and the turns' text; a file whose alignment looked
-    wrong is cached with the reason and its turns get no start."""
-    eps, jobs = [], []
+    wrong is cached with the reason and its turns get no start. True if any transcript changed."""
+    eps, jobs, changed = [], [], False
     for p in MEDIA.glob("*/*.episode.json"):
         ep = json.loads(p.read_text())
         if not (u := (ep.get("transcript") or {}).get("json")) or not (j := p.parent / u.rsplit("/", 1)[-1]).exists():
@@ -125,10 +125,18 @@ def align() -> None:
                 t["starts"] = s
         if new != d:
             j.write_text(json.dumps(new, indent=1, ensure_ascii=False))
+            changed = True
+    return changed
 
 
 def build() -> None:
-    align()
+    """Publish first so new episodes go live at once, then align and publish again if any transcript gained starts."""
+    publish()
+    if align():
+        publish()
+
+
+def publish() -> None:
     since = (MEDIA / "episodes.json").stat().st_mtime if (MEDIA / "episodes.json").exists() else 0
     eps = []
     for p in MEDIA.glob("*/*.episode.json"):
