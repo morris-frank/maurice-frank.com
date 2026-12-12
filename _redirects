@@ -8,3 +8,5 @@
 /proposals/* / 301
 /podcast/feed.xml https://cdn.maurice-frank.com/morris-media/podcast/feed.xml 302
 /podcast/t/* /podcast/transcript?e=:splat 301
+/artifacts/when-does-the-body-reach-the-mind-during-sleep /writing/when-does-the-body-reach-the-mind-during-sleep 301
+/artifacts/when-does-the-body-reach-the-mind-during-sleep.html /writing/when-does-the-body-reach-the-mind-during-sleep 301
