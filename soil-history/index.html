@@ -29,7 +29,7 @@
     .questions small { margin-left: auto; white-space: nowrap; font-size: 0.8rem; color: var(--text-muted); }
 
     .explorable { margin: var(--space-xl) 0; }
-    .explorable iframe { display: block; width: 100%; height: 640px; border: 1px solid var(--border-hairline); border-radius: 8px; background: var(--bg-app); transition: height var(--dur-2) ease; }
+    .explorable iframe { display: block; width: 100%; height: 640px; border: 0; background: var(--bg-app); transition: height var(--dur-2) ease; }
     .explorable figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem var(--space-md); margin-top: var(--space-sm); font-size: 0.9rem; color: var(--text-secondary); }
     .explorable figcaption b { color: var(--text-primary); font-weight: 600; }
     .explorable figcaption a { white-space: nowrap; }
@@ -42,7 +42,6 @@
     .legend li { margin: 0.2rem 0; }
     .legend b { color: var(--text-primary); }
 
-    details.period { border-top: 1px solid var(--border-hairline); }
     details.period > summary { cursor: pointer; padding: 0.6rem 6px; margin: 0 -6px; border-radius: var(--btn-radius); transition: var(--transition-fast); }
     details.period > summary:hover { background: var(--bg-subtle); }
     details.period > summary .when-range { font-weight: 600; margin-right: var(--space-sm); font-variant-numeric: tabular-nums; }
@@ -90,7 +89,6 @@
   <header class="intro">
     <h1>From soil maps to causal models</h1>
     <p class="lede">More than three centuries of people trying to learn from land that never holds still: surveyors, soil scientists, field statisticians, epidemiologists and the people who taught computers to sample. Their question kept changing shape, and the shape it has now only makes sense in light of the earlier ones.</p>
-    <p class="byline">Maurice Frank · 6 December 2026 · four interactive figures</p>
     <ol class="questions" aria-label="The five questions">
       <li><a href="#where"><span>What is where?</span><small>1662–1859</small></a></li>
       <li><a href="#kinds"><span>What kinds of environments are there?</span><small>1870s–1910s</small></a></li>

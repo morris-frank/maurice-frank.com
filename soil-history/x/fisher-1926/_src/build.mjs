@@ -153,7 +153,8 @@ const darkScript = `<script>(()=>{const q=matchMedia("(prefers-color-scheme: dar
 const uiVars = (css) => css.replace(/([{;]\s*)([a-z][a-z-]*\s*:)([^;}]*)/g, (_, a, p, v) => a + p + v.replace(/#([0-9A-Fa-f]{6}|fff)\b/g, (h, x) => DARK[x.toUpperCase()] ? `var(--ui-${x.toUpperCase()},${h})` : h));
 const darkMode = (html) => html
   .replace(/<style>((?:(?!<style>)[\s\S])*?)<\/style><\/head>/, (_, css) => `<style>${uiVars(css)}</style>${darkCss}</head>`)
-  .replace('<body class="iso sx" data-theme="light">', (m) => m + darkScript);
+  .replace('<body class="iso sx" data-theme="light">', (m) => m + darkScript)
+  .replace("</head>", '<link rel="stylesheet" href="/soil-history/x/site.css"></head>'); // the site's look, last: ../site.css
 
 const html = sxPage({ title: "Fisher 1926 · Randomize, and the error bar tells the truth", body, width: 1000, script: `/* Isometric kit from the soilytix-illustration skill, vendored from the anatomy skill (https://github.com/wheresryan22/anatomy).\n\n${readFileSync(join(SKILL, "kit/LICENSE-anatomy"), "utf8").trim()}\n*/\n` + kit + "\n" + figure + "\n" + app })
   .replace("</head>", `${css}</head>`)

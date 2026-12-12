@@ -1,0 +1,22 @@
+/* The figures in the site's look, loaded last by each figure page: flat on the page background (no plate,
+   no corner labels, no rules) and buttons as the site's fills. tokens.css follows the OS scheme, as the figures do. */
+@import url('/tokens.css');
+
+body { background: transparent; }
+.iso-plate { background: none; box-shadow: none; padding-left: 0; padding-right: 0; }
+.iso-plate-corner[data-corner="fig"], .iso-plate-corner[data-corner="title"], .iso-plate-corner[data-corner="hint"] { display: none; }
+
+th, td { border-bottom: 0; }
+tr.on td { background: none; }
+.foot { border-top: 0; padding-top: 0; }
+
+.step.on { background: var(--bg-subtle); box-shadow: none; }
+
+button, button.ghost {
+  background: var(--btn-bg); color: var(--text-primary); box-shadow: none; filter: none;
+  border-radius: var(--btn-radius); transition: var(--transition-fast);
+}
+button:hover, button.ghost:hover { background: var(--btn-bg-hover); filter: none; }
+button:active, button.ghost:active { background: var(--btn-bg-active); }
+button.ghost[aria-pressed="true"], .seg button[aria-pressed="true"] { background: var(--btn-bg-active); color: var(--text-primary); font-weight: 600; }
+.step button, .step button:hover, .step button:active { background: none; }
