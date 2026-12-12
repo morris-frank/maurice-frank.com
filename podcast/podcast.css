@@ -95,8 +95,14 @@ a:hover {
   color: var(--faint);
 }
 
-/* The totals head the topic list, in its type. */
-.sidebar-totals { margin-top: var(--space-md); color: var(--text-muted); }
+/* The totals sit under the topic list, centred. */
+.sidebar-totals { margin-top: var(--space-lg); align-self: stretch; text-align: center; color: var(--text-muted); }
+
+/* The list's head, as on motion stills; the title (the page's, or the chosen topic) in the sidebar's Rock Salt, large. */
+.intro { padding-bottom: var(--space-md); margin-bottom: var(--space-sm); border-bottom: 1px solid var(--border-hairline); }
+.intro h2 { font-family: var(--font-hand); font-size: 1.9rem; font-weight: 400; line-height: 1.5; padding-left: 0.15em; margin-bottom: var(--space-xs); }
+.intro p { font-size: 0.92rem; line-height: 1.6; color: var(--text-secondary); max-width: 62ch; }
+#note { color: var(--text-muted); }
 
 .sidebar-meta:empty { display: none; }
 
@@ -115,8 +121,8 @@ a:hover {
 .social-link:hover { color: var(--text-primary); }
 
 /* Topic filter: the tags as sidebar rows, the episode count at the end; the chosen one filled. */
-.tag-filters { display: flex; flex-direction: column; align-self: stretch; margin-top: var(--space-sm); }
-.tag-filter { margin-top: 0; padding: 2px 0; background: none; border: 0; cursor: pointer; text-align: left; }
+.tag-filters { display: flex; flex-direction: column; align-self: stretch; margin-top: var(--space-xl); }
+.tag-filter { margin-top: 0; background: none; border: 0; cursor: pointer; text-align: left; }
 .tag-count, .search-open .keys { margin-left: auto; }
 .tag-count { color: color-mix(in oklch, var(--text-muted), var(--bg-app) 35%); }
 .keys { display: inline-flex; gap: 3px; }
@@ -141,7 +147,9 @@ button.social-link { width: 100%; }
     gap: var(--gutter);
   }
   .site-sidebar {
-    width: clamp(240px, 11.628vw + 135.35px, var(--sidebar-width));
+    /* 8px bled left, as on the homepage, so the scroll box doesn't clip the rows' hover surface. */
+    width: calc(clamp(240px, 11.628vw + 135.35px, var(--sidebar-width)) + 8px);
+    margin-left: -8px;
     flex-shrink: 0;
     position: sticky;
     top: 0;
@@ -150,17 +158,16 @@ button.social-link { width: 100%; }
     scrollbar-width: none;
     border-bottom: none;
     border-right: 1px solid var(--border-hairline);
-    padding: var(--space-xl) var(--side-gutter) var(--space-lg) 0;
+    padding: var(--space-xl) var(--side-gutter) var(--space-lg) 8px;
   }
-  /* The caption, totals and feed link sit at the sidebar's foot. */
+  /* The feed and search links sit at the sidebar's foot. */
   .site-sidebar { display: flex; flex-direction: column; align-items: flex-start; }
-  .tag-filters + .sidebar-meta { margin-top: auto; }
+  .sidebar-totals + .social-link { margin-top: auto; }
   .sidebar-header { display: block; }
   .sidebar-portrait { width: 9rem; height: 9rem; margin-bottom: var(--space-md); }
   .site-title { font-size: 1.65rem; margin-bottom: var(--space-xs); }
   .sidebar-totals { margin-top: var(--space-lg); }
-  .sidebar-meta { margin-top: var(--space-sm); }
-  .social-link { align-self: stretch; padding: 2px 6px; margin: var(--space-md) -6px 0; border-radius: 2px; }
+  .social-link { align-self: stretch; padding: 2px 6px; margin: var(--space-md) -6px 0; border-radius: var(--btn-radius); }
   .tag-filter { margin-top: 0; }
   button.social-link { width: auto; }
   .social-link:hover { background-color: var(--bg-subtle); }

@@ -609,8 +609,25 @@ function search(eps) {
   $('search-open').hidden = false;
 }
 
+/* What each topic means here, shown under its name when the list is filtered to it. */
+const TOPIC_NOTES = {
+  Agriculture: 'How food gets grown: fields, inputs, trials and the decisions farmers and the companies around them make.',
+  AI: 'Models, agents and how to build with them; what they are good for and where they fail.',
+  Biology: 'Life at the scale of cells and genes, the ground the rest stands on.',
+  Ecology: 'How living things share a place, and what keeps a system alive.',
+  Economics: 'Markets, money and incentives, and why things cost what they cost.',
+  Microbiome: 'The microbes in soil and elsewhere, what we can read from their DNA and what we cannot.',
+  Organisation: 'How teams and companies work: management, hiring, decisions, building one.',
+  Philosophy: 'The older questions underneath the work: knowledge, mind, meaning.',
+  Software: 'Writing, running and shipping code, and the tools for it.',
+  Soil: 'The ground itself: its structure, chemistry and life, and how to measure it.',
+  Statistics: 'Inference from noisy data: effects, uncertainty and how not to fool yourself.',
+  Systems: 'Feedback, complexity and how parts become a whole.',
+};
+
 /* Topics: the episodes' tags as a filter in the sidebar; one at a time, pressing it again shows all. */
 function topics(eps) {
+  const intro = [$('intro-title').textContent, [...$('intro-text').childNodes]];
   const n = new Map();
   for (const ep of eps) for (const t of ep.tags || []) n.set(t, (n.get(t) || 0) + 1);
   if (!n.size) return;
@@ -621,6 +638,8 @@ function topics(eps) {
       on = on === t ? null : t;
       for (const x of btns) x.setAttribute('aria-pressed', String(x === b && Boolean(on)));
       for (const ep of eps) rows.get(ep.id).hidden = Boolean(on) && !ep.tags?.includes(on);
+      $('intro-title').textContent = on || intro[0];
+      $('intro-text').replaceChildren(...(on ? [TOPIC_NOTES[on] || ''] : intro[1]));
       announce(on ? `${plural(k, 'episode')} on ${t}` : 'All episodes');
     });
     return b;

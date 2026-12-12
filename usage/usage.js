@@ -277,57 +277,6 @@
   }
 
   /*
-   * Audio, derived from model names alone: the report has no modality field. OpenRouter's
-   * two audio categories, and only names that say so: tts, voice, speech, ElevenLabs and
-   * Kokoro are speech; transcribe, whisper and stt transcription. Named by hand: the S2/S3
-   * family and drama-3 are speech models; jev-1.14 is counted as speech too, a judgement: it is
-   * only ever used on days the speech pipeline ran (with s2.1-pro and assemblyai-tts-1).
-   */
-  function audioOf(modelName) {
-    const name = String(modelName).toLowerCase().replace(/^\[[^\]]+\]\s*/, '').replace(/^.*\//, '');
-    if (/(^|-)(transcribe|whisper|stt)(-|$)/.test(name)) return 'transcription';
-    if (/(^|-)(tts|voice|speech)(-|$)|^(eleven|kokoro)-|^s[23](\.\d+)?-pro$|^drama-|^jev-/.test(name)) return 'speech';
-    return null;
-  }
-
-  /**
-   * Usage type, from where each agent row came: rows read from local agent logs
-   * (ccusage) are coding-agent use, rows from a platform's API (Anthropic, OpenAI,
-   * OpenRouter) API use. A row reporting both cannot be split and is drawn as such.
-   * Audio models (audioOf) then leave whichever of those held them.
-   * Chat apps (claude.ai, ChatGPT) report to no source here, so there is no chat series.
-   */
-  function typeSeries(rows) {
-    if (!rows.some((row) => Array.isArray(row.agentBreakdowns))) return null;
-    const kinds = [['agent', 'Coding agents', 'var(--tc-0)'], ['api', 'API (text)', 'var(--tc-1)'], ['speech', 'Speech', 'var(--tc-2)'],
-      ['transcription', 'Transcription', 'var(--tc-3)'], ['mixed', 'Agents and API, unsplit', 'var(--text-muted)']]
-      .map(([key, label, colour]) => ({ key, label, colour, cost: rows.map(() => 0), tokens: rows.map(() => 0) }));
-    const of = (key) => kinds.find((k) => k.key === key);
-    rows.forEach((row, i) => {
-      const kindOf = new Map();
-      for (const b of row.agentBreakdowns ?? []) {
-        const local = (b.providers ?? []).filter((p) => p === 'ccusage').length;
-        const kind = of(local === 0 ? 'api' : local === b.providers.length ? 'agent' : 'mixed');
-        kindOf.set(b.id ?? b.name, kind);
-        kind.cost[i] += b.cost ?? 0;
-        kind.tokens[i] += b.totalTokens ?? 0;
-      }
-      for (const m of row.modelBreakdowns ?? []) {
-        const audio = audioOf(m.modelName);
-        if (!audio) continue;
-        for (const a of m.agentBreakdowns ?? []) {
-          const from = kindOf.get(a.id ?? a.name) ?? of('api');
-          from.cost[i] -= a.cost ?? 0;
-          from.tokens[i] -= a.totalTokens ?? 0;
-          of(audio).cost[i] += a.cost ?? 0;
-          of(audio).tokens[i] += a.totalTokens ?? 0;
-        }
-      }
-    });
-    return kinds.filter((k) => k.tokens.some((v) => v > 0) || k.cost.some((v) => v > 0));
-  }
-
-  /*
    * The API value tab's series: who sends the bill. An agent bills through its company
    * (VENDOR_GROUPS: Claude Code and the Anthropic platform are Anthropic's, Codex and the
    * OpenAI platform OpenAI's, Gemini CLI and Antigravity Google's), or through the platform
@@ -783,16 +732,13 @@
   }
   const axisMax = (max) => { const step = niceStep(max); return Math.max(step, Math.ceil(max / step) * step); };
 
-  function setupChart(report, rows, series, types, billed, billers) {
+  function setupChart(report, rows, series, billed, billers) {
     const usd = report.meta.costIncluded;
-    // [key, tab label, hover title, series, the series' field drawn]. "Type" draws API value
-    // (tokens without cost): token counts don't compare across models.
+    // [key, tab label, hover title, series, the series' field drawn].
     const views = [
       ['tokens', 'Tokens', 'Tokens per period, by series', series, 'tokens'],
       ...(usd ? [['cost', 'API value', 'What the usage would cost at API rates, by who bills it: an agent under its company, pi under OpenRouter as the report states', billers, 'cost']] : []),
       ...(billed ? [['billed', 'Billed', 'What was paid under the stated plans: metered at API cost, credits nothing, a subscription its daily fee on each day with usage', series, 'billed']] : []),
-      ['mix', 'Token mix', 'Share of input, output and cache tokens', null, null],
-      ...(types?.length ? [['type', 'Type', `Coding agents (local logs), API text, speech and transcription, at ${usd ? 'API value' : 'tokens'}. Audio is told apart by model name alone (tts, voice, transcribe…), as the report gives no modality; unclear names count as text. Chat apps are not reported`, types, usd ? 'cost' : 'tokens']] : []),
     ];
     let view = views[0];
     const tabs = $('tabs');
@@ -800,16 +746,14 @@
     const figure = $('chart');
     let asOf;
     let shownRows = rows;
-    const swatch = (colour) => `<svg class="swatch" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" style="fill:${colour}"/></svg>`;
     const legend = () => {
       // Each series' amount summed through the as-of day; the whole window at the end.
       const upTo = rows.filter((row) => asOf === undefined || row.period <= asOf).length;
       const through = (values, n = upTo) => values.slice(0, n).reduce((sum, v) => sum + v, 0);
       const [key, , , list, field] = view;
-      if (key === 'mix') { $('legend').innerHTML = TOKEN_CLASSES.map((k) => `<li>${swatch(k.colour)}<span>${esc(k.label)}</span></li>`).join(''); return; }
       // One row: the four largest over the whole window, so the set holds still while scrubbing.
       const top = list.map((s) => [s, through(s[field], Infinity)]).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([s]) => s);
-      $('legend').innerHTML = top.map((s) => `<li>${key === 'type' ? swatch(s.colour) : mark(s.vendor, s.colour)}<span title="${esc(s.label)}">${esc(s.label)}</span><span class="amount">${(field === 'tokens' ? compactTokens : wholeUsd)(through(s[field]))}</span></li>`).join('');
+      $('legend').innerHTML = top.map((s) => `<li>${mark(s.vendor, s.colour)}<span title="${esc(s.label)}">${esc(s.label)}</span><span class="amount">${(field === 'tokens' ? compactTokens : wholeUsd)(through(s[field]))}</span></li>`).join('');
     };
     /** The scrub head on the as-of day's bar (the newest at the end); a day without usage sits between its neighbours. */
     const place = () => {
@@ -852,14 +796,10 @@
     const barWidth = slot < 3 ? slot : Math.max(2, Math.min(22, slot * 0.62));
     const centre = (i) => box.left + slot * (i + 0.5);
     const parts = [];
-    let max = 100;
-    let format = (v) => `${v}%`;
-    if (view !== 'mix') {
-      max = axisMax(Math.max(0, ...rows.map((_, i) => series.reduce((sum, s) => sum + s[field][i], 0))));
-      format = field === 'tokens' ? compactTokens : wholeUsd;
-    }
+    const max = axisMax(Math.max(0, ...rows.map((_, i) => series.reduce((sum, s) => sum + s[field][i], 0))));
+    const format = field === 'tokens' ? compactTokens : wholeUsd;
     const y = (v) => box.bottom - (v / (max || 1)) * (box.bottom - box.top);
-    const step = view === 'mix' ? 25 : niceStep(max);
+    const step = niceStep(max);
     // The scrub head: a column under the bars, a caret above the plot and one on the axis.
     const mid = (slot / 2).toFixed(2);
     parts.push(`<g class="asof" data-left="${box.left}" data-slot="${slot}"><rect x="0" y="${box.top}" width="${Math.max(slot, 2).toFixed(2)}" height="${box.bottom - box.top}"/><path class="head" d="M${mid} ${box.top - 1}l-4 -6h8zM${mid} ${box.bottom + 1}l-4 6h8z"/></g>`);
@@ -873,28 +813,13 @@
       const x = (centre(i) - barWidth / 2).toFixed(2);
       const segs = [];
       let base = 0;
-      let total = 0;
-      if (view === 'mix') {
-        total = TOKEN_CLASSES.reduce((sum, k) => sum + row[k.key], 0);
-        if (total <= 0) return;
-        for (const k of TOKEN_CLASSES) {
-          const share = (row[k.key] / total) * 100;
-          if (share <= 0) continue;
-          segs.push(`<rect x="${x}" y="${y(base + share).toFixed(2)}" width="${barWidth.toFixed(2)}" height="${Math.max(0.6, y(base) - y(base + share)).toFixed(2)}" style="fill:${k.colour}"/>`);
-          base += share;
-        }
-      } else {
-        for (const s of series) {
-          const v = Math.max(0, s[field][i]);
-          if (v <= 0) continue;
-          segs.push(`<rect x="${x}" y="${y(base + v).toFixed(2)}" width="${barWidth.toFixed(2)}" height="${Math.max(0.6, y(base) - y(base + v)).toFixed(2)}" style="${paint(s.colour)}"/>`);
-          base += v;
-        }
-        total = base;
+      for (const s of series) {
+        const v = Math.max(0, s[field][i]);
+        if (v <= 0) continue;
+        segs.push(`<rect x="${x}" y="${y(base + v).toFixed(2)}" width="${barWidth.toFixed(2)}" height="${Math.max(0.6, y(base) - y(base + v)).toFixed(2)}" style="${paint(s.colour)}"/>`);
+        base += v;
       }
-      const tip = view === 'mix'
-        ? TOKEN_CLASSES.map((k) => `${k.label} ${percent(row[k.key] / total)}`).join(', ')
-        : format(total);
+      const tip = format(base);
       parts.push(`<g><title>${esc(`${row.period}: ${tip}`)}</title><rect x="${(centre(i) - slot / 2).toFixed(2)}" y="${box.top}" width="${slot.toFixed(2)}" height="${box.bottom - box.top}" fill="transparent"/>${segs.join('')}</g>`);
     });
     parts.push(`<line class="axis" x1="${box.left}" y1="${box.bottom}" x2="${box.right}" y2="${box.bottom}"/>`);
@@ -908,7 +833,7 @@
       const at = Math.min(Math.max(centre(i), box.left + 28), box.right - 28);
       parts.push(`<text x="${at.toFixed(1)}" y="${box.bottom + 16}" text-anchor="middle">${esc(row.period)}</text>`);
     });
-    const label = `${title} per period${view === 'mix' ? '' : view === 'type' ? ', stacked by usage type' : view === 'cost' ? ', stacked by billing provider' : ', stacked by series'}`;
+    const label = `${title} per period${view === 'cost' ? ', stacked by billing provider' : ', stacked by series'}`;
     // The plot area carries the dot matrix (as do the boxes).
     const plot = `<div class="plot-dots" style="left:${box.left}px;top:${box.top}px;width:${box.right - box.left}px;height:${box.bottom - box.top}px"></div>`;
     return `${plot}<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${esc(label)}">${parts.join('')}</svg>`;
@@ -1154,7 +1079,7 @@ ${withCost ? (withPaid ? costCell(paidRows[rows.indexOf(row)], paidParts(rows.in
 
     $('report').hidden = false;
     const billed = addBilled(report, rows, series);
-    const markChart = setupChart(report, rows, series, typeSeries(rows), billed, billerSeries(report, series));
+    const markChart = setupChart(report, rows, series, billed, billerSeries(report, series));
     const followTable = renderTable(report, rows, series);
     renderProvenance(report, rows, series, noun, url);
     const model = estimateModel(report);
