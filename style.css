@@ -91,7 +91,7 @@ body {
     overflow-y: auto;
     border-bottom: none;
     border-right: 1px solid var(--border-hairline);
-    padding: var(--space-xl) var(--side-gutter) var(--space-2xl) 8px;
+    padding: var(--space-xl) var(--side-gutter) var(--space-lg) 8px;
     display: flex;
     flex-direction: column;
     scrollbar-width: none;
@@ -166,11 +166,17 @@ body {
 
 .nav-list {
   list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
 }
 
 .nav-link {
-  display: block;
-  font-size: 0.875rem;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+  font-size: 0.8rem;
+  line-height: 1.4;
   color: var(--text-muted);
   text-decoration: none;
   padding: 2px 6px;
@@ -184,44 +190,17 @@ body {
   background-color: var(--bg-subtle);
 }
 
-/* Current section: weight only, so the label keeps its place; a hand-drawn squiggle draws in under it. */
+/* Current section: a fill, as on the long-form pages' section lists. */
 .nav-link[aria-current] {
   color: var(--text-primary);
   font-weight: 600;
+  background-color: var(--bg-subtle);
 }
 
-.sidebar-nav {
-  position: relative;
-}
-
-.nav-indicator {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 0;
-  height: 5px;
-  overflow: visible;
-  pointer-events: none;
-  fill: none;
-  stroke: var(--text-primary);
-  stroke-width: 1.4px;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-}
-
-/* Drawn and rubbed out with a clip, left to right; a dash pattern doesn't span a stretched non-scaling stroke. */
-.nav-indicator {
-  clip-path: inset(-3px 100% -3px 0);
-}
-
-.nav-indicator.is-drawn {
-  clip-path: inset(-3px 0 -3px 0);
-  transition: clip-path var(--dur-2) var(--ease-out);
-}
-
-.nav-indicator.is-erased {
-  clip-path: inset(-3px 0 -3px 100%);
-  transition: clip-path var(--dur-2) ease-in;
+.nav-count {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in oklch, var(--text-muted), var(--bg-app) 35%);
 }
 
 @media (max-width: 899px) {
@@ -2000,8 +1979,6 @@ html:has(.photo-lightbox.is-open) {
   .audio-player.is-pending .audio-player-play {
     animation: none;
   }
-  .nav-indicator.is-drawn,
-  .nav-indicator.is-erased,
   .venture-logo img,
   button.pub-authors {
     transition: none;

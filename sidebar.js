@@ -56,3 +56,21 @@ for (const bar of document.querySelectorAll('.site-sidebar')) {
   measure();
 }
 }
+
+/* Long-form pages: mark the section in view in the sidebar's section list, as the homepage does. */
+{
+const links = [...document.querySelectorAll('.page-nav a[href^="#"]')];
+const targets = links.map((a) => document.getElementById(a.hash.slice(1)));
+const update = () => {
+  const el = document.scrollingElement;
+  let i = 0;
+  if (el.scrollTop >= el.scrollHeight - innerHeight - 96) i = targets.length - 1;
+  else targets.forEach((t, j) => { if (t && t.getBoundingClientRect().top <= innerHeight * 0.28) i = j; });
+  links.forEach((a, j) => (j === i ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
+};
+if (links.length) {
+  addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+  update();
+}
+}

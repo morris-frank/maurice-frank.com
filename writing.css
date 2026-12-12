@@ -9,10 +9,13 @@
 /* ETbb runs small for its size: one step up, oldstyle figures in prose, lining tabular figures in tables. */
 .site-main { font-family: var(--font-serif); font-size: 1.175rem; line-height: 1.55; font-variant-numeric: oldstyle-nums proportional-nums; }
 .site-main h1, .site-main h2, .site-main h3 { font-weight: 400; letter-spacing: 0; }
-.site-main .intro h1 { font-size: 2.4rem; line-height: 1.1; }
-.site-main .intro .lede { font-size: 1.3rem; font-style: italic; }
+.site-main .intro h1 { font-family: var(--font-hand); font-size: 1.9rem; line-height: 1.5; padding-left: 0.15em; } /* Rock Salt's first letter reaches left of its box */
+.site-main .intro .lede { font-size: 1.1rem; font-style: italic; }
 .site-main table { font-size: 1rem; font-variant-numeric: lining-nums tabular-nums; }
 .site-main strong, .site-main b { font-weight: 700; }
+
+/* Summary rows (finding titles and the like) read at the column's old size. */
+.site-main summary { font-size: 1rem; }
 
 /* The registry: one row per note, title then date and blurb. */
 .notes { list-style: none; }
@@ -21,5 +24,3 @@
 .notes a:hover { text-decoration: underline; }
 .notes time { display: block; margin-top: var(--space-xs); font-size: 0.95rem; color: var(--text-muted); }
 .notes p { margin: var(--space-xs) 0 0; color: var(--text-secondary); }
-.site-subtitle a { text-decoration: none; }
-.site-subtitle a:hover { text-decoration: underline; }
