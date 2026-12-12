@@ -1050,7 +1050,7 @@ ${withCost ? (withPaid ? costCell(paidRows[rows.indexOf(row)], paidParts(rows.in
       }));
       const parts = [...byAgent].sort((x, y) => y[1].cost - x[1].cost);
       const rest = (p.totalCost ?? 0) - parts.reduce((sum, [, v]) => sum + v.cost, 0);
-      return parts.map(([id, v]) => source(canonicalName(id), `${v.days} days${meta.costIncluded ? ` · ${wholeUsd(v.cost)}` : ''}`)).join('')
+      return parts.map(([id, v]) => source(canonicalName(id), `${v.days} ${v.days === 1 ? 'day' : 'days'}${meta.costIncluded ? ` · ${wholeUsd(v.cost)}` : ''}`)).join('')
         + (meta.costIncluded && rest >= 0.5 ? source('Other local agents', wholeUsd(rest)) : '');
     };
     const sources = `<ul class="sources">${meta.providers.map((p) => (vendorOf(p.id) === 'local' && report.daily
