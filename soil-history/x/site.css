@@ -18,5 +18,5 @@ button, button.ghost {
 }
 button:hover, button.ghost:hover { background: var(--btn-bg-hover); filter: none; }
 button:active, button.ghost:active { background: var(--btn-bg-active); }
-button.ghost[aria-pressed="true"], button[aria-pressed="true"][id] { background: var(--btn-bg-active); color: var(--text-primary); font-weight: 600; }
+button.ghost[aria-pressed="true"], button#veil[aria-pressed="true"] { box-shadow: none; background: var(--btn-bg-active); color: var(--text-primary); font-weight: 600; }
 .step button, .step button:hover, .step button:active { background: none; }
