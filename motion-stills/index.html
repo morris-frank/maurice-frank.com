@@ -28,7 +28,6 @@
             <p class="site-title"><a href="../">Maurice Frank</a></p>
             <p class="site-subtitle">Motion stills</p>
         </header>
-        <a class="sidebar-back" href="../">← maurice-frank.com</a>
         <nav class="year-nav"
              aria-label="Years"><ul class="nav-list" id="year-nav"></ul></nav>
         <p class="sidebar-meta"
@@ -132,7 +131,7 @@
                     const link = document.createElement("a");
                     link.href = href;
                     link.className = "nav-link";
-                    link.textContent = year.year;
+                    link.append(String(year.year), Object.assign(document.createElement("span"), { className: "nav-count", textContent: year.stills.length }));
                     nav.appendChild(document.createElement("li")).appendChild(link);
 
                     const heading = document.createElement("h2");
@@ -155,30 +154,9 @@
 
                 const headings = Array.from(document.querySelectorAll(".year-break"));
                 const links = Array.from(nav.querySelectorAll("a"));
-                // Root's hand-drawn squiggle under the active year: the old one is rubbed out while the new one draws in.
-                const squiggle = '<svg class="nav-indicator" aria-hidden="true" viewBox="0 0 100 6" preserveAspectRatio="none"><path d="M1 4C9 1.5 15 5.5 26 3.5S45 1 56 3.8 78 5.2 86 2.6 96 2.4 99 3.4"/></svg>';
-                nav.parentElement.insertAdjacentHTML("beforeend", squiggle + squiggle);
-                let [navBar, spareBar] = nav.parentElement.querySelectorAll(".nav-indicator");
-                let activeId;
-                const textRange = document.createRange();
 
                 function setActive(id) {
-                    links.forEach((link) => {
-                        if (link.getAttribute("href") !== `#${id}`) return link.removeAttribute("aria-current");
-                        link.setAttribute("aria-current", "location");
-                        if (id !== activeId) {
-                            if (activeId) [navBar, spareBar] = [spareBar, navBar];
-                            spareBar.classList.replace("is-drawn", "is-erased");
-                            navBar.classList.remove("is-erased");
-                            void navBar.getBoundingClientRect();
-                            navBar.classList.add("is-drawn");
-                            activeId = id;
-                        }
-                        textRange.selectNodeContents(link);
-                        const text = textRange.getBoundingClientRect(), box = link.getBoundingClientRect();
-                        navBar.style.width = `${text.width}px`;
-                        navBar.style.transform = `translate(${link.offsetLeft + text.left - box.left}px, ${link.offsetTop + text.bottom - box.top}px)`;
-                    });
+                    links.forEach((link) => link.getAttribute("href") === `#${id}` ? link.setAttribute("aria-current", "location") : link.removeAttribute("aria-current"));
                 }
 
                 // The active year is the last heading above 30% of the viewport, so it is

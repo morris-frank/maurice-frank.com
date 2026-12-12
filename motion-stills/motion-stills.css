@@ -82,16 +82,6 @@ a {
   color: var(--text-secondary);
 }
 
-.sidebar-back {
-  display: inline-block;
-  margin-top: var(--space-md);
-  font-size: 0.875rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.sidebar-back:hover { text-decoration: underline; }
-
 .sidebar-meta {
   margin-top: var(--space-sm);
   font-family: var(--font-mono);
@@ -107,33 +97,35 @@ a {
   padding: var(--space-lg) 0 var(--space-3xl);
 }
 
-/* Years, in root's section-nav place and look: a row under the back link, a column from 900px,
-   the current year in weight with root's hand-drawn squiggle under it. */
+/* Years, as the audio overviews' topic list: small rows, the count at the end; the current one filled. */
 .year-nav {
-  position: relative;
-  margin-top: var(--space-md);
-  padding-left: var(--space-md);
+  align-self: stretch;
+  margin-top: var(--space-xl);
 }
 
 .nav-list {
   list-style: none;
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-md) var(--space-lg);
+  flex-direction: column;
+  gap: var(--space-xs);
 }
 
-/* The years in root's handwriting. */
 .nav-link {
-  display: block;
-  font-family: var(--font-hand);
-  font-size: 1.15rem;
-  line-height: 1.6;
+  display: flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
   color: var(--text-muted);
   text-decoration: none;
   padding: 2px 6px;
   margin: 0 -6px;
   border-radius: var(--btn-radius);
   transition: var(--transition-fast);
+}
+
+.nav-count {
+  margin-left: auto;
+  color: color-mix(in oklch, var(--text-muted), var(--bg-app) 35%);
 }
 
 .nav-link:hover {
@@ -143,36 +135,8 @@ a {
 
 .nav-link[aria-current] {
   color: var(--text-primary);
-}
-
-.nav-indicator {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 0;
-  height: 5px;
-  overflow: visible;
-  pointer-events: none;
-  fill: none;
-  stroke: var(--text-primary);
-  stroke-width: 1.4px;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-  clip-path: inset(-3px 100% -3px 0);
-}
-
-.nav-indicator path {
-  vector-effect: non-scaling-stroke;
-}
-
-.nav-indicator.is-drawn {
-  clip-path: inset(-3px 0 -3px 0);
-  transition: clip-path var(--dur-2) var(--ease-out);
-}
-
-.nav-indicator.is-erased {
-  clip-path: inset(-3px 0 -3px 100%);
-  transition: clip-path var(--dur-2) ease-in;
+  font-weight: 600;
+  background-color: var(--bg-subtle);
 }
 
 @media (min-width: 900px) {
@@ -203,8 +167,6 @@ a {
   .sidebar-header { display: block; }
   .sidebar-portrait { width: 9rem; height: 9rem; margin-bottom: var(--space-md); }
   .site-title { font-size: 1.65rem; margin-bottom: var(--space-xs); }
-  .sidebar-back { margin: var(--space-lg) 0 var(--space-md); }
-  .nav-list { flex-direction: column; align-items: flex-start; }
   /* The count sits at the sidebar's foot. */
   .sidebar-meta { margin-top: auto; padding-top: var(--space-lg); }
   .site-main { padding: var(--space-xl) 0 var(--space-lg); }
@@ -216,18 +178,20 @@ a {
 }
 
 .intro h1 {
-  font-size: 1.65rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-family: var(--font-hand);
+  font-size: 2rem;
+  font-weight: 400;
   line-height: 1.15;
-  margin-bottom: var(--space-xs);
+  padding-left: 0.15em;
+  margin-bottom: var(--space-sm);
 }
 
 .intro p {
   font-size: 0.92rem;
   color: var(--text-secondary);
-  line-height: 1.6;
+  line-height: 1.3;
   max-width: 62ch;
+  padding-left: 2em;
 }
 
 .intro a {
@@ -244,11 +208,12 @@ a {
 /* ui-slop-ok: mono-eyebrow — the label is the heading itself, not a kicker above one (year group heading) */
 .year-break {
   grid-column: 1 / -1;
-  font-family: var(--font-hand);
-  font-size: 1.4rem;
-  font-weight: 400;
-  line-height: 1.6;
-  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
   padding: 28px 0 4px;
   border-bottom: 1px solid var(--border-hairline);
   margin-bottom: 4px;
@@ -301,9 +266,7 @@ a {
     scroll-behavior: auto;
   }
 
-  .motion-still,
-  .nav-indicator.is-drawn,
-  .nav-indicator.is-erased {
+  .motion-still {
     transition: none;
   }
 }

@@ -424,16 +424,15 @@ tfoot td {
 .provenance p { margin-top: 4px; }
 .method { font-size: 0.72rem; color: var(--text-muted); }
 .notices, .sources { list-style: none; }
-.notices li, .sources li { padding: 4px 0; border-bottom: 1px solid var(--border-hairline); overflow-wrap: anywhere; }
+.notices li, .sources li { padding: 4px 0; overflow-wrap: anywhere; }
+.notices li { border-bottom: 1px solid var(--border-hairline); }
 .notices code { font-family: var(--font-mono); font-weight: 600; color: var(--text-primary); }
 .notices .level { color: var(--text-muted); }
 .notices .msg, .src-sub { display: block; font-size: 0.72rem; color: var(--text-muted); }
 .sources .src { font-weight: 500; color: var(--text-primary); }
-/* Name left, status right as plain text; only an absent or failed source is in ink. */
+/* Name left, rows and cost right, on one line. */
 .sources li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: baseline; }
-.sources .src-sub { grid-column: 1 / -1; }
-.sources .state { color: var(--text-muted); }
-.sources .state:is(.unavailable, .error) { color: var(--text-primary); }
+.sources .src-sub { text-align: right; white-space: nowrap; }
 .facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 8px; }
 .facts dt { color: var(--text-muted); }
 .facts dd { margin: 0; overflow-wrap: anywhere; }

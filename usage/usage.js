@@ -1039,7 +1039,7 @@ ${withCost ? (withPaid ? costCell(paidRows[rows.indexOf(row)], paidParts(rows.in
   function renderProvenance(report, rows, series, noun, url) {
     const { meta } = report;
     const sourceCost = (p) => (p.totalCost == null || p.costSource === 'unavailable' ? ABSENT : wholeUsd(p.totalCost));
-    const sources = `<ul class="sources">${meta.providers.map((p) => `<li><span class="src">${mark(vendorOf(p.id))} ${esc(p.label)}</span><span class="state ${esc(p.status)}">${esc(p.status)}</span><span class="src-sub num">${p.recordCount.toLocaleString('en-US')} rows${meta.costIncluded ? ` · ${sourceCost(p)}` : ''}</span></li>`).join('')}</ul>`;
+    const sources = `<ul class="sources">${meta.providers.map((p) => `<li><span class="src">${mark(vendorOf(p.id))} ${esc(p.label)}</span><span class="src-sub num">${p.recordCount.toLocaleString('en-US')} rows${meta.costIncluded ? ` · ${sourceCost(p)}` : ''}</span></li>`).join('')}</ul>`;
     const notices = meta.notices.length === 0
       ? '<p>None.</p>'
       : `<ul class="notices">${meta.notices.map((n) => `<li><code>${esc(n.code)}</code> <span class="level">${esc([n.level, n.provider].filter(Boolean).join(' · '))}</span><span class="msg">${esc(n.message)}</span></li>`).join('')}</ul>`;

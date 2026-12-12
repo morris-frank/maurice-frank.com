@@ -100,8 +100,8 @@ a:hover {
 
 /* The list's head, as on motion stills; the title (the page's, or the chosen topic) in the sidebar's Rock Salt, large. */
 .intro { padding-bottom: var(--space-md); margin-bottom: var(--space-sm); border-bottom: 1px solid var(--border-hairline); }
-.intro h2 { font-family: var(--font-hand); font-size: 1.9rem; font-weight: 400; line-height: 1.5; padding-left: 0.15em; margin-bottom: var(--space-xs); }
-.intro p { font-size: 0.92rem; line-height: 1.6; color: var(--text-secondary); max-width: 62ch; }
+.intro h2 { font-family: var(--font-hand); font-size: 2rem; font-weight: 400; line-height: 1.15; padding-left: 0.15em; margin-bottom: var(--space-sm); }
+.intro p { font-size: 0.92rem; line-height: 1.3; color: var(--text-secondary); max-width: 62ch; padding-left: 2em; }
 #note { color: var(--text-muted); }
 
 .sidebar-meta:empty { display: none; }
@@ -121,7 +121,7 @@ a:hover {
 .social-link:hover { color: var(--text-primary); }
 
 /* Topic filter: the tags as sidebar rows, the episode count at the end; the chosen one filled. */
-.tag-filters { display: flex; flex-direction: column; align-self: stretch; margin-top: var(--space-xl); }
+.tag-filters { display: flex; flex-direction: column; gap: var(--space-xs); align-self: stretch; margin-top: var(--space-xl); }
 .tag-filter { margin-top: 0; background: none; border: 0; cursor: pointer; text-align: left; }
 .tag-count, .search-open .keys { margin-left: auto; }
 .tag-count { color: color-mix(in oklch, var(--text-muted), var(--bg-app) 35%); }
