@@ -57,7 +57,7 @@
     if (/(^|[/\s[])claude/.test(key)) return 'claude';
     if (/(^|[/\s[])anthropic/.test(key)) return 'anthropic';
     if (/(^|[/\s[])codex/.test(key)) return 'codex';
-    if (/(^|[/\s[])(openai|gpt-|o[134]-)/.test(key)) return 'openai';
+    if (/(^|[/\s[])(openai|chatgpt|gpt-|o[134]-)/.test(key)) return 'openai';
     if (/(^|[/\s[])antigravity/.test(key)) return 'antigravity';
     if (/(^|[/\s[])(vertex|gcp|google[-\s]cloud)/.test(key)) return 'googlecloud';
     if (/(^|[/\s[])gemini/.test(key)) return 'gemini';
@@ -75,7 +75,7 @@
 
   const CANONICAL_NAMES = {
     anthropic: 'Anthropic', openrouter: 'OpenRouter', openai: 'OpenAI', gemini: 'Gemini',
-    claude: 'Claude Code', codex: 'Codex', opencode: 'OpenCode', amp: 'Amp', copilot: 'Copilot',
+    claude: 'Claude Code', codex: 'Codex', chatgpt: 'ChatGPT', opencode: 'OpenCode', amp: 'Amp', copilot: 'Copilot',
     cursor: 'Cursor', vertex: 'Vertex AI', bedrock: 'Bedrock', pi: 'pi', antigravity: 'Antigravity',
   };
   const canonicalName = (name) => CANONICAL_NAMES[String(name).toLowerCase()] ?? name;
