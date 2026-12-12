@@ -365,7 +365,7 @@ function follow(ep, data, el) {
   if (!el.querySelector('[data-turn]')) return;
   const { audio, btn: play } = player(ep);
   const divs = [...el.children];
-  const at = (i) => data[i].starts?.[/\.revoiced\./.test(audio.currentSrc || ep.audio.url) ? 'revoiced' : 'original'];
+  const at = (i) => data[i]?.starts?.[/\.revoiced\./.test(audio.currentSrc || ep.audio.url) ? 'revoiced' : 'original'];
   const ac = new AbortController();
   const on = (t, evs, f) => evs.forEach((e) => t.addEventListener(e, f, { signal: ac.signal, passive: true }));
   const label = () => divs.forEach((d, i) => {
@@ -375,8 +375,10 @@ function follow(ep, data, el) {
     b.setAttribute('aria-label', s == null ? `Speaker ${data[i].speaker}` : `Play from ${clock(s)}`);
   });
   label();
+  // The whole turn, mark and bubble, plays from its start; a click that ends a text selection doesn't.
   el.addEventListener('click', (e) => {
-    const s = at(divs.indexOf(e.target.closest('[data-turn]')?.parentElement));
+    if (!e.target.closest('[data-turn]') && String(getSelection())) return;
+    const s = at(divs.indexOf(e.target.closest('.turn')));
     if (s == null) return;
     const go = () => { audio.currentTime = Math.max(0, s - 0.2); }; // a breath early, so the first syllable isn't clipped
     if (audio.readyState < 1) audio.addEventListener('loadedmetadata', go, { once: true }); else go();
@@ -613,7 +615,7 @@ function topics(eps) {
   for (const ep of eps) for (const t of ep.tags || []) n.set(t, (n.get(t) || 0) + 1);
   if (!n.size) return;
   let on = null;
-  const btns = [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([t, k]) => {
+  const btns = [...n].sort((a, b) => a[0].localeCompare(b[0])).map(([t, k]) => {
     const b = h('button', { type: 'button', class: 'social-link tag-filter', 'aria-pressed': 'false' }, t, h('span', { class: 'tag-count' }, String(k)));
     b.addEventListener('click', () => {
       on = on === t ? null : t;

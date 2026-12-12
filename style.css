@@ -91,11 +91,14 @@ body {
     overflow-y: auto;
     border-bottom: none;
     border-right: 1px solid var(--border-hairline);
-    padding: var(--space-xl) var(--side-gutter) var(--space-lg) 8px;
+    padding: var(--space-xl) var(--side-gutter) var(--space-2xl) 8px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
     scrollbar-width: none;
+  }
+  /* Links at the foot; margin, not space-between, so sidebar.css's ::after spacer doesn't float them up. */
+  .site-sidebar > .social-links {
+    margin-top: auto;
   }
   .site-sidebar::-webkit-scrollbar {
     display: none;
@@ -976,6 +979,15 @@ a.media-card-title svg {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
   gap: var(--space-sm);
+  position: relative;
+  isolation: isolate;
+}
+
+/* The cards share the lists' gliding highlight, here moving in both directions. */
+.tool-grid > .software-glide {
+  left: 0;
+  right: auto;
+  transition: transform var(--dur-2) var(--ease-out), width var(--dur-2) var(--ease-out), height var(--dur-2) var(--ease-out), opacity var(--dur-1) ease;
 }
 
 .tool-card {
@@ -1021,10 +1033,6 @@ a.media-card-title svg {
   width: 40px;
   height: 40px;
   border-radius: 9px;
-}
-
-.tool-card:hover {
-  background-color: var(--bg-subtle);
 }
 
 .tool-card:has(.software-name:focus-visible) {

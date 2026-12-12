@@ -87,22 +87,16 @@ a:hover {
   padding-left: 0.15em; /* Rock Salt's A reaches left of its box; the scrolling sidebar would clip it */
 }
 
-.sidebar-back {
-  display: inline-block;
-  margin-top: var(--space-md);
-  font-size: 0.875rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.sidebar-back:hover { text-decoration: underline; }
-
 .sidebar-meta {
+  --faint: color-mix(in oklch, var(--text-muted), var(--bg-app) 35%);
   margin-top: var(--space-xs);
   font-size: 0.8rem;
   line-height: 1.5;
-  color: var(--text-muted);
+  color: var(--faint);
 }
+
+/* The totals head the topic list, in its type. */
+.sidebar-totals { margin-top: var(--space-md); color: var(--text-muted); }
 
 .sidebar-meta:empty { display: none; }
 
@@ -124,6 +118,7 @@ a:hover {
 .tag-filters { display: flex; flex-direction: column; align-self: stretch; margin-top: var(--space-sm); }
 .tag-filter { margin-top: 0; padding: 2px 0; background: none; border: 0; cursor: pointer; text-align: left; }
 .tag-count, .search-open .keys { margin-left: auto; }
+.tag-count { color: color-mix(in oklch, var(--text-muted), var(--bg-app) 35%); }
 .keys { display: inline-flex; gap: 3px; }
 .tag-filter[aria-pressed="true"] { color: var(--text-primary); font-weight: 600; background-color: var(--bg-subtle); }
 .ep[hidden] { display: none; }
@@ -163,7 +158,7 @@ button.social-link { width: 100%; }
   .sidebar-header { display: block; }
   .sidebar-portrait { width: 9rem; height: 9rem; margin-bottom: var(--space-md); }
   .site-title { font-size: 1.65rem; margin-bottom: var(--space-xs); }
-  .sidebar-back { margin: var(--space-lg) 0 var(--space-md); }
+  .sidebar-totals { margin-top: var(--space-lg); }
   .sidebar-meta { margin-top: var(--space-sm); }
   .social-link { align-self: stretch; padding: 2px 6px; margin: var(--space-md) -6px 0; border-radius: 2px; }
   .tag-filter { margin-top: 0; }
@@ -231,7 +226,6 @@ button.social-link { width: 100%; }
     margin-right: calc(-1 * var(--side-gutter));
     padding-right: var(--side-gutter);
   }
-  .detail-scroll:focus-visible { outline-offset: -2px; }
   /* Rides the transcript's top-right corner, then sticks in the scroller's once the transcript fills it;
      half into the gutter, so it clears the bubbles' edge and stays left of the scrollbar. */
   .detail-transcript > .transcript-copy {
@@ -450,15 +444,10 @@ button.social-link { width: 100%; }
   background-color: var(--bg-subtle);
 }
 
-/* The open and the keyboard-focused episode rise by surface, a step above hover, never by an ink ring;
-   in dark mode a light hairline adds the edge. */
+/* The open and the keyboard-focused episode rise by surface, a step above hover, as the homepage's rows do. */
 .ep:has(.ep-link[aria-current]),
 .ep:has(.ep-link:focus-visible) {
   background-color: var(--bg-hover);
-}
-
-@media (prefers-color-scheme: dark) {
-  .ep:has(.ep-link[aria-current]) { box-shadow: inset 0 0 0 1px var(--border-hairline); }
 }
 
 .ep h2 {
@@ -593,7 +582,7 @@ button.social-link { width: 100%; }
   overflow-wrap: anywhere;
 }
 
-.detail-title:focus { outline: none; }
+.detail-title:focus, .detail-scroll:focus-visible { outline: none; }
 
 .detail-meta,
 .detail-notebook,
@@ -798,15 +787,16 @@ button.social-link { width: 100%; }
 }
 
 .turn p {
+  margin-right: 2rem;
   padding: 0.45rem 0.75rem;
-  border: 1px solid transparent;
   border-radius: 10px;
   background: var(--bg-subtle);
+  transition: var(--transition-fast);
 }
 
+/* Voice B sits inset from the left instead, the two told apart by place, not by an edge. */
 .turn-b p {
-  border-color: var(--border-hairline);
-  background: none;
+  margin: 0 0 0 2rem;
   color: var(--text-secondary);
 }
 
@@ -834,9 +824,11 @@ button.social-link { width: 100%; }
 
 .turn-cont .who-play { visibility: visible; color: transparent; }
 .turn-cont:hover .who-play, .turn-cont .who-play:focus-visible { color: var(--text-muted); }
-.who-play:hover, .who-play:focus-visible { outline: none; color: var(--text-primary); background: var(--bg-hover); }
+.turn:hover .who-play:not(:disabled), .who-play:focus-visible { outline: none; color: var(--text-primary); background: var(--bg-hover); }
 .who-play:disabled { cursor: default; background: none; }
 
+.turn:has(.who-play:not(:disabled)) { cursor: pointer; }
+.turn:has(.who-play:not(:disabled)):hover p,
 .turn.is-current p,
 .turn-b.is-current p {
   background: var(--bg-hover);

@@ -2963,20 +2963,22 @@
             const easeOut = rootStyle.getPropertyValue('--ease-out').trim() || 'ease-out';
 
             /* Software rows share one highlight that glides to the hovered or focused row. */
-            document.querySelectorAll('.software-list').forEach((list) => {
+            document.querySelectorAll('.software-list, .tool-grid').forEach((list) => {
+                const grid = list.classList.contains('tool-grid');
                 const glide = list.appendChild(Object.assign(document.createElement('div'), { className: 'software-glide' }));
                 glide.setAttribute('aria-hidden', 'true');
                 const to = (row) => {
                     if (!row) return;
                     const jump = !list.classList.contains('is-gliding');
                     if (jump) glide.style.transition = 'none';
-                    glide.style.transform = `translateY(${row.offsetTop}px)`;
+                    glide.style.transform = `translate(${grid ? row.offsetLeft : 0}px, ${row.offsetTop}px)`;
+                    if (grid) glide.style.width = `${row.offsetWidth}px`;
                     glide.style.height = `${row.offsetHeight}px`;
                     if (jump) { glide.offsetWidth; glide.style.transition = ''; }
                     list.classList.add('is-gliding');
                 };
-                list.addEventListener('pointerover', (event) => to(event.target.closest('.software-item')));
-                list.addEventListener('focusin', (event) => to(event.target.closest('.software-item')));
+                list.addEventListener('pointerover', (event) => to(event.target.closest('.software-item, .tool-card')));
+                list.addEventListener('focusin', (event) => to(event.target.closest('.software-item, .tool-card')));
                 list.addEventListener('pointerleave', () => list.classList.remove('is-gliding'));
                 list.addEventListener('focusout', (event) => { if (!list.contains(event.relatedTarget)) list.classList.remove('is-gliding'); });
             });

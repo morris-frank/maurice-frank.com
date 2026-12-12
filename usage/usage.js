@@ -846,7 +846,8 @@
   /** One stacked bar per period with usage (an ordinal axis, as aiusage's figure draws it). */
   function chartSvg(rows, [view, title, , series, field], width) {
     const height = DASHBOARD.matches ? 160 : 230;
-    const box = { left: 44, right: width - 2, top: 8, bottom: height - 24 };
+    // The plot box spans the figure, flush with the boxes above; the value labels hang in the gutter to its left.
+    const box = { left: 0.5, right: width - 0.5, top: 8, bottom: height - 24 };
     const slot = (box.right - box.left) / Math.max(1, rows.length);
     const barWidth = slot < 3 ? slot : Math.max(2, Math.min(22, slot * 0.62));
     const centre = (i) => box.left + slot * (i + 0.5);

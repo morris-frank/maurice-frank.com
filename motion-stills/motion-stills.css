@@ -111,19 +111,23 @@ a {
    the current year in weight with root's hand-drawn squiggle under it. */
 .year-nav {
   position: relative;
-  margin-top: var(--space-sm);
+  margin-top: var(--space-md);
+  padding-left: var(--space-md);
 }
 
 .nav-list {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 2px var(--space-md);
+  gap: var(--space-sm) var(--space-lg);
 }
 
+/* The years in root's handwriting. */
 .nav-link {
   display: block;
-  font-size: 0.875rem;
+  font-family: var(--font-hand);
+  font-size: 1.15rem;
+  line-height: 1.6;
   color: var(--text-muted);
   text-decoration: none;
   padding: 2px 6px;
@@ -139,7 +143,6 @@ a {
 
 .nav-link[aria-current] {
   color: var(--text-primary);
-  font-weight: 600;
 }
 
 .nav-indicator {
@@ -241,12 +244,11 @@ a {
 /* ui-slop-ok: mono-eyebrow — the label is the heading itself, not a kicker above one (year group heading) */
 .year-break {
   grid-column: 1 / -1;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-faint);
+  font-family: var(--font-hand);
+  font-size: 1.4rem;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--text-secondary);
   padding: 28px 0 4px;
   border-bottom: 1px solid var(--border-hairline);
   margin-bottom: 4px;
