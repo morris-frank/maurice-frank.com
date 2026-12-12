@@ -11,10 +11,20 @@ for (const bar of document.querySelectorAll('.site-sidebar')) {
   if (!pic) continue;
   const words = () => [...head.children].filter((el) => !el.contains(pic));
   let lift = 0, busy = false;
+  // A long page title steps its size down until it sits on one line, to no less than 0.95rem.
+  const sub = head.querySelector('.site-subtitle');
+  const fit = () => {
+    if (!sub) return;
+    for (let step = 0; step <= 7; step++) {
+      sub.style.setProperty('--fit', `${1.3 - step * 0.05}rem`);
+      if (sub.getClientRects().length && sub.offsetHeight <= parseFloat(getComputedStyle(sub).lineHeight) * 1.2) break;
+    }
+  };
   const measure = () => {
     const on = bar.classList.contains('is-scrolled');
     head.style.height = '';
     bar.classList.remove('is-scrolled');
+    fit();
     const full = head.offsetHeight;
     bar.classList.add('is-scrolled');
     const compact = head.offsetHeight;

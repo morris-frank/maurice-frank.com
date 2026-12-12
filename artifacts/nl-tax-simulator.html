@@ -37,6 +37,7 @@ input[type=range] { width: 100%; accent-color: var(--text-primary); margin-top: 
 
 .note { font-size: 0.9rem; color: var(--text-secondary); }
 tr.win td { background: var(--bg-subtle); }
+:is(#exitTable, #lifeTable) :is(th, td) { border-bottom: 0; }
 tr.tot td { font-weight: 600; border-top: 1px solid var(--border-medium); border-bottom: none; }
 .site-main th:not(:first-child), .site-main td:not(:first-child) { text-align: right; }
 .site-main td:first-child { padding-left: 6px; }
@@ -279,7 +280,7 @@ function render(){
 
   bars(annualBars, rows.map(r=>{
     const v=r.net+(r.retained||0);
-    return {label:r.label.split('(')[0].trim(), best:v===best, cls:v===best?'':(r.label.startsWith('Employee')?'alt':'dim'), pct:v/max*100, amt:eur(v)};
+    return {label:r.label.split('(')[0].trim(), cls:v===best?'':(r.label.startsWith('Employee')?'alt':'dim'), pct:v/max*100, amt:eur(v)};
   }));
 
   annualTable.innerHTML=`<tr><th>Structure</th><th>Taxable base</th><th>Income tax</th>
@@ -341,7 +342,7 @@ function render(){
     const extra = t.k==='shr'?(carry+oppCost):0;
     return {...t,tax,extra,net:exitV-tax-extra};});
   const bestE=Math.max(...exitRows.map(r=>r.net));
-  bars(exitBars, exitRows.map(r=>({label:r.s, best:r.net===bestE, cls:r.net===bestE?'':(r.tag==='bad'?'alt':'dim'), pct:r.net/exitV*100, amt:eur(r.net)})));
+  bars(exitBars, exitRows.map(r=>({label:r.s, cls:r.net===bestE?'':(r.tag==='bad'?'alt':'dim'), pct:r.net/exitV*100, amt:eur(r.net)})));
   exitTable.innerHTML=`<tr><th>Characterisation</th><th>Tax at exit</th><th>Carry + forgone return (${years}y)</th><th>Net</th><th>Effective</th></tr>`+
     exitRows.map(r=>`<tr class="${r.net===bestE?'win':''}"><td>${r.n}${r.net===bestE?'<span class="tag">best</span>':''}${r.tag==='bad'?'<span class="tag bad">worst case</span>':''}<br>
       <span style="color:var(--text-muted);font-size:.8rem">${r.d}</span></td>
@@ -365,7 +366,7 @@ function render(){
     <th>Wealth tax (${years}y)</th><th>Net at exit</th><th>Total</th></tr>`+
     exitRows.map(r=>{const work=annualNet*years, wt=annualWealth*years;
       const tot=work-wt+r.net;
-      return `<tr class="${r.net===bestE?'win':''}"><td>${r.s}${r.net===bestE?'<span class="tag">best</span>':''}</td>
+      return `<tr class="${r.net===bestE?'win':''}"><td>${r.s}</td>
         <td>${eur(work)}</td><td>−${eur(wt)}</td><td>${eur(r.net)}</td><td><b>${eur(tot)}</b></td></tr>`;}).join('');
 }
 
@@ -373,7 +374,7 @@ function render(){
 function bars(el, rows){
   if(el.children.length!==rows.length) el.innerHTML=rows.map(()=>'<div class="bar"><span></span><span class="track"><span class="fill"></span></span><span class="amt"></span></div>').join('');
   rows.forEach((r,i)=>{const b=el.children[i];
-    b.children[0].innerHTML=r.label+(r.best?'<span class="tag">best</span>':'');
+    b.children[0].innerHTML=r.label;
     b.children[2].textContent=r.amt;
     const f=b.querySelector('.fill'); f.className='fill '+r.cls; f.style.width=r.pct.toFixed(1)+'%';});
 }

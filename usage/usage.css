@@ -421,8 +421,9 @@ tfoot td {
 .notices .level { color: var(--text-muted); }
 .notices .msg, .src-sub { display: block; font-size: 0.72rem; color: var(--text-muted); }
 .sources .src { font-weight: 500; color: var(--text-primary); }
-/* Name left, rows and cost right, on one line. */
-.sources li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: baseline; }
+/* Name, then cost and rows in shared columns so the dollars line up. */
+.sources { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 8px; }
+.sources li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; }
 .sources .src-sub { text-align: right; white-space: nowrap; }
 .facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 8px; }
 .facts dt { color: var(--text-muted); }

@@ -1039,7 +1039,7 @@ ${withCost ? (withPaid ? costCell(paidRows[rows.indexOf(row)], paidParts(rows.in
   function renderProvenance(report, rows, series, noun, url) {
     const { meta } = report;
     const sourceCost = (p) => (p.totalCost == null || p.costSource === 'unavailable' ? ABSENT : wholeUsd(p.totalCost));
-    const source = (label, sub) => `<li><span class="src">${esc(label)}</span><span class="src-sub num">${sub}</span></li>`;
+    const source = (label, cost, count) => `<li><span class="src">${esc(label)}</span><span class="src-sub num">${meta.costIncluded ? cost : ''}</span><span class="src-sub num">${count}</span></li>`;
     // Local agents split by agent: days each one ran and its cost, from the agent rows that come from local logs only; rows mixing sources stay in the remainder, so the parts add up to the source's total.
     const localAgents = (p) => {
       const byAgent = new Map();
@@ -1050,12 +1050,12 @@ ${withCost ? (withPaid ? costCell(paidRows[rows.indexOf(row)], paidParts(rows.in
       }));
       const parts = [...byAgent].sort((x, y) => y[1].cost - x[1].cost);
       const rest = (p.totalCost ?? 0) - parts.reduce((sum, [, v]) => sum + v.cost, 0);
-      return parts.map(([id, v]) => source(canonicalName(id), `${v.days} ${v.days === 1 ? 'day' : 'days'}${meta.costIncluded ? ` · ${wholeUsd(v.cost)}` : ''}`)).join('')
-        + (meta.costIncluded && rest >= 0.5 ? source('Other local agents', wholeUsd(rest)) : '');
+      return parts.map(([id, v]) => source(canonicalName(id), wholeUsd(v.cost), `${v.days} ${v.days === 1 ? 'day' : 'days'}`)).join('')
+        + (meta.costIncluded && rest >= 0.5 ? source('Other local agents', wholeUsd(rest), '') : '');
     };
     const sources = `<ul class="sources">${meta.providers.map((p) => (vendorOf(p.id) === 'local' && report.daily
       ? localAgents(p)
-      : source(p.label, `${p.recordCount.toLocaleString('en-US')} rows${meta.costIncluded ? ` · ${sourceCost(p)}` : ''}`))).join('')}</ul>`;
+      : source(p.label, sourceCost(p), `${p.recordCount.toLocaleString('en-US')} rows`))).join('')}</ul>`;
     const notices = meta.notices.length === 0
       ? '<p>None.</p>'
       : `<ul class="notices">${meta.notices.map((n) => `<li><code>${esc(n.code)}</code> <span class="level">${esc([n.level, n.provider].filter(Boolean).join(' · '))}</span><span class="msg">${esc(n.message)}</span></li>`).join('')}</ul>`;
