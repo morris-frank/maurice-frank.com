@@ -7,682 +7,108 @@
           content="width=device-width, initial-scale=1">
     <meta name="description"
           content="A doubt-driven, sourced review of the Bial Foundation grant draft on infraslow rhythms and nocturnal hot flashes.">
-    <title>Bial Proposal Audit</title>
+    <title>Bial proposal review · Maurice Frank</title>
+    <meta name="color-scheme" content="light dark">
+    <link rel="icon" href="/favicon.jpg">
+    <link rel="stylesheet" href="/page.css">
+    <link rel="stylesheet" href="/sidebar.css">
+    <script src="/sidebar.js" defer></script>
     <style>
-*, *::before, *::after { corner-shape: squircle; }
-        /* minimal reset (the Artifact runtime supplies one; standalone needs its own) */
-        *,
-        *::before,
-        *::after {
-            box-sizing: border-box
-        }
-
-        html {
-            -webkit-text-size-adjust: 100%
-        }
-
-        body {
-            margin: 0
-        }
-
-        img,
-        svg {
-            max-width: 100%;
-            height: auto;
-            display: block
-        }
-
-        table {
-            border-collapse: collapse
-        }
-
-        details summary {
-            cursor: pointer
-        }
-
-        :root {
-            --linen: #F3EFEA;
-            --sand: #EAE4DA;
-            --alabaster: #FAF8F5;
-            --stone: #DCD4C7;
-            --clay: #B8AC9D;
-            --warmgray: #8C7E72;
-            --earth: #51463E;
-            --charcoal: #2D2825;
-            --terracotta: #D78A7A;
-            --terra-ink: #A8503C;
-            --terra-tint: #F5D6D0;
-            --glacier: #7E9688;
-            --glacier-ink: #4F6357;
-            --glacier-tint: #DCE6E0;
-            --ochre: #A78D73;
-            --ochre-ink: #7A5F42;
-            --ochre-tint: #EDE3D6;
-            --bg: var(--linen);
-            --bg2: var(--sand);
-            --card: rgba(250, 248, 245, .72);
-            --ink: var(--charcoal);
-            --ink2: var(--warmgray);
-            --ink3: var(--clay);
-            --rule: var(--stone);
-            --hair: rgba(255, 255, 255, .5);
-            --shadow: 0 10px 30px -10px rgba(81, 70, 62, .15), 0 1px 3px rgba(81, 70, 62, .05);
-            --fs-xs: .8rem;
-            --fs-sm: .9rem;
-            --fs-base: 1.02rem;
-            --fs-md: 1.25rem;
-            --fs-lg: 1.5rem;
-            --fs-xl: 1.95rem;
-            --fs-2xl: 2.45rem;
-            --font: "Libertinus Sans", "Alegreya Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-        }
-
-        @media (prefers-color-scheme:dark) {
-            :root:not([data-theme="light"]) {
-                --bg: #1E1A17;
-                --bg2: #262119;
-                --card: rgba(45, 40, 35, .66);
-                --alabaster: #2D2825;
-                --ink: #EDE7DF;
-                --ink2: #B8AC9D;
-                --ink3: #8C7E72;
-                --rule: #3E3630;
-                --hair: rgba(255, 255, 255, .07);
-                --terra-ink: #E9A192;
-                --glacier-ink: #A6BDAF;
-                --ochre-ink: #CBB093;
-                --terra-tint: rgba(215, 138, 122, .16);
-                --glacier-tint: rgba(126, 150, 136, .18);
-                --ochre-tint: rgba(167, 141, 115, .18);
-                --shadow: 0 10px 30px -12px rgba(0, 0, 0, .5);
-            }
-        }
-
-        :root[data-theme="dark"] {
-            --bg: #1E1A17;
-            --bg2: #262119;
-            --card: rgba(45, 40, 35, .66);
-            --alabaster: #2D2825;
-            --ink: #EDE7DF;
-            --ink2: #B8AC9D;
-            --ink3: #8C7E72;
-            --rule: #3E3630;
-            --hair: rgba(255, 255, 255, .07);
-            --terra-ink: #E9A192;
-            --glacier-ink: #A6BDAF;
-            --ochre-ink: #CBB093;
-            --terra-tint: rgba(215, 138, 122, .16);
-            --glacier-tint: rgba(126, 150, 136, .18);
-            --ochre-tint: rgba(167, 141, 115, .18);
-            --shadow: 0 10px 30px -12px rgba(0, 0, 0, .5);
-        }
-
-        * {
-            box-sizing: border-box
-        }
-
-        body {
-            margin: 0;
-            background: var(--bg);
-            color: var(--ink);
-            font-family: var(--font);
-            font-size: var(--fs-base);
-            line-height: 1.62;
-            -webkit-font-smoothing: antialiased;
-            font-variant-numeric: tabular-nums
-        }
-
-        .wrap {
-            max-width: 1080px;
-            margin: 0 auto;
-            padding: 0 clamp(1rem, 4vw, 2.5rem)
-        }
-
-        .prose {
-            max-width: 66ch
-        }
-
-        h1,
-        h2,
-        h3,
-        h4 {
-            font-weight: 400;
-            line-height: 1.18;
-            text-wrap: balance;
-            margin: 0
-        }
-
-        h1 {
-            font-size: clamp(2rem, 5.5vw, var(--fs-2xl));
-            letter-spacing: -.02em
-        }
-
-        h2 {
-            font-size: var(--fs-xl);
-            letter-spacing: -.015em
-        }
-
-        h3 {
-            font-size: var(--fs-md)
-        }
-
-        p {
-            margin: 0 0 .85em
-        }
-
-        a {
-            color: var(--terra-ink)
-        }
-
-        header.hero {
-            padding: clamp(2.5rem, 7vw, 4.5rem) 0 2rem;
-            border-bottom: 1px solid var(--rule)
-        }
-
-        .lede {
-            font-size: var(--fs-md);
-            color: var(--ink);
-            max-width: 60ch;
-            margin-top: 1.2rem;
-            line-height: 1.5
-        }
-
-        .alarm {
-            margin: 1.8rem 0 0;
-            padding: 1rem 1.2rem;
-            background: var(--terra-tint);
-            border: 1px solid var(--terracotta);
-            border-radius: 2px;
-            max-width: 62ch
-        }
-
-        .alarm strong {
-            font-weight: 700
-        }
-
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-            gap: 1px;
-            background: var(--rule);
-            border: 1px solid var(--rule);
-            margin: 2.2rem 0 0;
-            border-radius: 2px;
-            overflow: hidden
-        }
-
-        .stat {
-            background: var(--card);
-            padding: 1rem 1.1rem
-        }
-
-        .stat .n {
-            font-size: var(--fs-lg);
-            line-height: 1.1;
-            display: block
-        }
-
-        .stat .k {
-            font-size: var(--fs-xs);
-            letter-spacing: .09em;
-            text-transform: uppercase;
-            color: var(--ink2);
-            margin-top: .35rem;
-            display: block
-        }
-
-        nav.toc {
-            position: sticky;
-            top: 0;
-            z-index: 5;
-            background: color-mix(in srgb, var(--bg) 92%, transparent);
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid var(--rule);
-            padding: .6rem 0;
-            font-size: var(--fs-sm)
-        }
-
-        nav.toc ul {
-            display: flex;
-            flex-wrap: wrap;
-            gap: .2rem 1.3rem;
-            list-style: none;
-            margin: 0;
-            padding: 0
-        }
-
-        nav.toc a {
-            color: var(--ink2);
-            text-decoration: none
-        }
-
-        nav.toc a:hover,
-        nav.toc a:focus {
-            color: var(--terra-ink);
-            text-decoration: underline
-        }
-
-        section.band {
-            padding: clamp(2.5rem, 6vw, 4rem) 0;
-            border-bottom: 1px solid var(--rule)
-        }
-
-        section.band.alt {
-            background: var(--bg2)
-        }
-
-        .sechead {
-            margin-bottom: 1.8rem
-        }
-
-        .card {
-            background: var(--card);
-            backdrop-filter: blur(12px);
-            border: 1px solid var(--hair);
-            box-shadow: var(--shadow);
-            border-radius: 2px;
-            padding: 1.4rem 1.5rem
-        }
-
-        .dp {
-            display: grid;
-            grid-template-columns: 3.2rem 1fr;
-            gap: 1rem;
-            padding: 1.5rem 0;
-            border-top: 1px solid var(--rule)
-        }
-
-        .dp:first-of-type {
-            border-top: none
-        }
-
-        .dpnum {
-            font-size: var(--fs-lg);
-            color: var(--terracotta);
-            line-height: 1
-        }
-
-        .dp h3 {
-            margin-bottom: .5rem
-        }
-
-        .dp p {
-            max-width: 70ch
-        }
-
-        .why {
-            color: var(--ink2);
-            font-size: var(--fs-sm)
-        }
-
-        .why .lbl {
-            display: inline;
-            margin-right: .4em
-        }
-
-        .ids {
-            font-size: var(--fs-xs);
-            color: var(--ink3)
-        }
-
-        .ids code {
-            background: var(--bg2);
-            padding: .1em .35em;
-            border-radius: 2px
-        }
-
-        .lbl {
-            font-size: var(--fs-xs);
-            letter-spacing: .12em;
-            text-transform: uppercase;
-            color: var(--ink2);
-            margin: 1.1rem 0 .3rem
-        }
-
-        ol.steps {
-            list-style: none;
-            margin: 0;
-            padding: 0;
-            counter-reset: s
-        }
-
-        ol.steps li {
-            display: grid;
-            grid-template-columns: 2.4rem 1fr;
-            gap: .9rem;
-            padding: 1rem 0;
-            border-top: 1px solid var(--rule);
-            max-width: 74ch
-        }
-
-        ol.steps li:first-child {
-            border-top: none
-        }
-
-        .stepn {
-            color: var(--glacier-ink);
-            font-size: var(--fs-md);
-            line-height: 1.3
-        }
-
-        ul.plain {
-            list-style: none;
-            margin: 0;
-            padding: 0;
-            max-width: 72ch
-        }
-
-        ul.plain li {
-            padding: .8rem 0 .8rem 1.4rem;
-            border-top: 1px solid var(--rule);
-            position: relative
-        }
-
-        ul.plain li:first-child {
-            border-top: none
-        }
-
-        ul.plain li::before {
-            content: "";
-            position: absolute;
-            left: 0;
-            top: 1.35rem;
-            width: .5rem;
-            height: 1px;
-            background: var(--glacier)
-        }
-
-        ul.plain.q li::before {
-            background: var(--terracotta)
-        }
-
-        details.finding {
-            border-top: 1px solid var(--rule)
-        }
-
-        details.finding summary {
-            cursor: pointer;
-            padding: .75rem 0;
-            display: flex;
-            gap: .5rem;
-            align-items: baseline;
-            flex-wrap: wrap;
-            list-style: none
-        }
-
-        details.finding summary::-webkit-details-marker {
-            display: none
-        }
-
-        details.finding summary::before {
-            content: "+";
-            color: var(--ink3);
-            width: 1rem;
-            flex: none
-        }
-
-        details.finding[open] summary::before {
-            content: "–"
-        }
-
-        details.finding summary:hover .ftitle {
-            color: var(--terra-ink)
-        }
-
-        .ftitle {
-            flex: 1 1 22rem;
-            min-width: 14rem
-        }
-
-        .fid {
-            font-size: var(--fs-xs);
-            color: var(--ink3);
-            width: 2.6rem;
-            flex: none
-        }
-
-        .fbody {
-            padding: 0 0 1.4rem 1.5rem;
-            max-width: 78ch
-        }
-
-        .fbody blockquote {
-            margin: .3rem 0 .8rem;
-            padding-left: .9rem;
-            color: var(--ink2);
-            font-style: italic
-        }
-
-        .ev {
-            font-size: var(--fs-sm);
-            color: var(--ink2)
-        }
-
-        .chip {
-            font-size: var(--fs-xs);
-            letter-spacing: .08em;
-            text-transform: uppercase;
-            padding: .12em .5em;
-            border-radius: 2px;
-            flex: none;
-            white-space: nowrap
-        }
-
-        .sev-major .chip.sev-major,
-        .chip.sev-major {
-            background: var(--terra-tint);
-            color: var(--terra-ink)
-        }
-
-        .chip.sev-mod {
-            background: var(--ochre-tint);
-            color: var(--ochre-ink)
-        }
-
-        .chip.sev-min {
-            background: var(--glacier-tint);
-            color: var(--glacier-ink)
-        }
-
-        .chip.sev-ok {
-            background: var(--glacier-tint);
-            color: var(--glacier-ink)
-        }
-
-        .chip-st {
-            background: transparent;
-            color: var(--ink3);
-            border: 1px solid var(--rule)
-        }
-
-        .catblock {
-            margin-bottom: 2.6rem
-        }
-
-        .catblock h3 {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            gap: 1rem;
-            flex-wrap: wrap;
-            padding-bottom: .4rem;
-            border-bottom: 1px solid var(--charcoal)
-        }
-
-        :root[data-theme="dark"] .catblock h3,
-        :root:not([data-theme="light"]) .catblock h3 {
-            border-bottom-color: var(--ink)
-        }
-
-        @media (prefers-color-scheme:light) {
-            :root:not([data-theme="dark"]) .catblock h3 {
-                border-bottom-color: var(--charcoal)
-            }
-        }
-
-        .catcount {
-            font-size: var(--fs-xs);
-            letter-spacing: .1em;
-            text-transform: uppercase;
-            color: var(--ink2)
-        }
-
-        .blurb {
-            color: var(--ink2);
-            font-size: var(--fs-sm);
-            max-width: 66ch;
-            margin: .7rem 0 .3rem
-        }
-
-        .tablewrap {
-            overflow-x: auto;
-            margin: 1.5rem 0;
-            border: 1px solid var(--rule);
-            border-radius: 2px
-        }
-
-        table {
-            border-collapse: collapse;
-            width: 100%;
-            font-size: var(--fs-sm);
-            min-width: 640px;
-            background: var(--card)
-        }
-
-        th,
-        td {
-            text-align: left;
-            padding: .6rem .8rem;
-            border-bottom: 1px solid var(--rule);
-            vertical-align: top
-        }
-
-        thead th {
-            font-weight: 400;
-            font-size: var(--fs-xs);
-            letter-spacing: .1em;
-            text-transform: uppercase;
-            color: var(--ink2);
-            background: var(--bg2)
-        }
-
-        tbody th {
-            font-weight: 400
-        }
-
-        td.score {
-            text-align: center;
-            font-size: var(--fs-base)
-        }
-
-        .s2,
-        .s3 {
-            color: var(--glacier-ink)
-        }
-
-        .s4,
-        .s5 {
-            color: var(--ochre-ink)
-        }
-
-        .s6,
-        .s7,
-        .s8,
-        .s9 {
-            color: var(--terra-ink)
-        }
-
-        td.rec {
-            text-transform: uppercase;
-            font-size: var(--fs-xs);
-            letter-spacing: .08em;
-            color: var(--terra-ink)
-        }
-
-        tr.refnote td {
-            font-size: var(--fs-sm);
-            color: var(--ink2);
-            padding-top: 0;
-            padding-bottom: .9rem;
-            border-bottom: 1px solid var(--rule)
-        }
-
-        .scale {
-            font-size: var(--fs-xs);
-            color: var(--ink3);
-            margin-top: .5rem
-        }
-
-        .refd summary .ftitle {
-            color: var(--ink2);
-            text-decoration: line-through;
-            text-decoration-color: var(--ink3)
-        }
-
-        footer {
-            padding: 3rem 0 4rem;
-            color: var(--ink2);
-            font-size: var(--fs-sm)
-        }
-
-        footer p {
-            max-width: 70ch
-        }
-
-        @media (prefers-reduced-motion:reduce) {
-            * {
-                transition: none !important;
-                animation: none !important
-            }
-        }
-
-        :focus-visible {
-            outline: 2px solid var(--terracotta);
-            outline-offset: 2px
-        }
+        /* Page-specific rules on top of /page.css. */
+        .wrap, .sechead { display: block; }
+        .sechead .blurb { margin-top: calc(-1 * var(--space-sm)); }
+        .blurb, .why, .ev { color: var(--text-secondary); font-size: 0.9rem; }
+        .ids { font-size: 0.8rem; color: var(--text-muted); }
+        /* Run-in labels inside a finding: a short bold line, sentence case. */
+        .lbl { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-primary); margin: 1rem 0 0.2rem; }
+        .why .lbl { display: inline; margin: 0 0.4em 0 0; }
+
+        .dp { display: grid; grid-template-columns: 2rem 1fr; gap: var(--space-md); padding: var(--space-lg) 0; border-top: 1px solid var(--border-hairline); }
+        .dp:first-of-type { border-top: none; padding-top: 0; }
+        .dpnum, .stepn { font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums; line-height: 1.35; }
+        .dp h3 { margin: 0 0 var(--space-sm); }
+
+        ol.steps, ul.plain { list-style: none; }
+        ol.steps li { display: grid; grid-template-columns: 2rem 1fr; gap: var(--space-md); padding: var(--space-md) 0; border-top: 1px solid var(--border-hairline); }
+        ul.plain li { padding: var(--space-sm) 0; border-top: 1px solid var(--border-hairline); }
+        ol.steps li:first-child, ul.plain li:first-child { border-top: none; }
+
+        .catblock { margin-bottom: var(--space-2xl); }
+        .catblock h3 { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-md); flex-wrap: wrap; padding-bottom: var(--space-xs); border-bottom: 1px solid var(--border-hairline); }
+        .catcount { font-size: 0.8rem; font-weight: 400; color: var(--text-muted); }
+
+        details.finding { border-bottom: 1px solid var(--border-hairline); }
+        details.finding summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem; padding: 0.6rem 6px; margin: 0 -6px; border-radius: var(--btn-radius); transition: var(--transition-fast); }
+        details.finding summary::-webkit-details-marker { display: none; }
+        details.finding summary:hover, details.finding[open] summary { background: var(--bg-subtle); }
+        .fid { flex: none; width: 2.6rem; font-size: 0.8rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+        .ftitle { flex: 1 1 22rem; min-width: 14rem; }
+        .fbody { padding: var(--space-sm) 0 var(--space-lg) 3rem; }
+        .refd summary .ftitle { color: var(--text-muted); text-decoration: line-through; }
+        ul.objs { padding-left: 1.1rem; }
+
+        /* Severity as text, never colour alone: major heaviest, then moderate, minor and fine muted. */
+        .chip { flex: none; white-space: nowrap; font-size: 0.75rem; line-height: 1.6; padding: 0 0.4rem; border-radius: 4px; background: var(--bg-subtle); color: var(--text-secondary); }
+        .chip.sev-major { background: var(--bg-hover); color: var(--text-primary); font-weight: 600; }
+        .chip.sev-min, .chip.sev-ok { color: var(--text-muted); }
+        .chip.chip-st { background: none; color: var(--text-muted); padding: 0; }
+
+        /* Panel scores: 1 best to 9 worst, the worse the heavier. */
+        td.score { text-align: center; }
+        .s2, .s3 { color: var(--text-muted); }
+        .s4, .s5 { color: var(--text-secondary); }
+        .s6, .s7, .s8, .s9 { color: var(--text-primary); font-weight: 600; }
+        tr.refnote td { font-size: 0.85rem; color: var(--text-secondary); padding-top: 0; }
+        .scale { font-size: 0.8rem; color: var(--text-muted); }
+        .facts { list-style: none; }
+        .facts b { display: inline-block; min-width: 2.75rem; font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; }
     </style>
   <script defer src="https://analytics.maurice-frank.com/script.js" data-website-id="da520d47-746b-405f-a4f7-6a01936b1219" data-domains="maurice-frank.com"></script>
   <script defer src="https://analytics.maurice-frank.com/recorder.js" data-website-id="da520d47-746b-405f-a4f7-6a01936b1219" data-domains="maurice-frank.com"></script>
 </head>
 
 <body>
-    <header class="hero">
-        <div class="wrap">
-            <h1>When does the body reach the mind during sleep?</h1>
-            <p class="lede">A complete, sourced, adversarial review (26 August 2026) of the Bial Foundation application on infraslow
+<div class="site-wrapper">
+    <aside class="site-sidebar">
+        <header class="sidebar-header">
+            <a class="sidebar-portrait-link" href="/" tabindex="-1" aria-hidden="true"><img class="sidebar-portrait" src="/favicon.jpg" alt="" width="144" height="144"></a>
+            <p class="site-title"><a href="/">Maurice Frank</a></p>
+            <p class="site-subtitle">Proposal review</p>
+        </header>
+        <nav class="page-nav" aria-label="Sections">
+            <ul class="nav-list">
+                <li><a class="nav-link" href="#verdict">Verdict</a></li>
+                <li><a class="nav-link" href="#panel">The panel</a></li>
+                <li><a class="nav-link" href="#decisive">Ten decisive problems</a></li>
+                <li><a class="nav-link" href="#order">Fix order</a></li>
+                <li><a class="nav-link" href="#protect">What to protect</a></li>
+                <li><a class="nav-link" href="#open">Open decisions</a></li>
+                <li><a class="nav-link" href="#refs">Reference audit</a></li>
+                <li><a class="nav-link" href="#register">Full register</a></li>
+                <li><a class="nav-link" href="#refuted">Refuted</a></li>
+            </ul>
+        </nav>
+        <ul class="sidebar-meta facts" aria-label="In numbers">
+                <li><b>197</b> raw findings</li>
+                <li><b>151</b> survived refutation</li>
+                <li><b>45</b> thrown out</li>
+                <li><b>4 / 4</b> revise &amp; resubmit</li>
+                <li><b>9×</b> power shortfall</li>
+        </ul>
+    </aside>
+
+    <main class="site-main">
+    <header class="intro">
+        <h1>When does the body reach the mind during sleep?</h1>
+        <p class="lede">A complete, sourced, adversarial review (26 August 2026) of the Bial Foundation application on infraslow
                 brain rhythms and the conscious registration of nocturnal hot flashes. Twenty agents, 197 raw findings,
                 every one put to a refuter whose job was to prove it wrong.</p>
-            <div class="alarm"><strong>The deadline is 31 August 2026 — five days.</strong> Maximum grant €60,000;
+    </header>
+    <p class="callout"><strong>The deadline is 31 August 2026 — five days.</strong> Maximum grant €60,000;
                 2024/25 round funded 80 of 432 applications (19%). The document currently contains no principal
                 investigator, host entity, CVs, budget, schedule or ethics reference. The words “host”, “budget” and
-                “2027” do not appear in it.</div>
-            <div class="stats">
-                <div class="stat"><span class="n">197</span><span class="k">Raw findings</span></div>
-                <div class="stat"><span class="n">151</span><span class="k">Survived refutation</span></div>
-                <div class="stat"><span class="n">45</span><span class="k">Thrown out</span></div>
-                <div class="stat"><span class="n">4 / 4</span><span class="k">Revise &amp; resubmit</span></div>
-                <div class="stat"><span class="n">9×</span><span class="k">Power shortfall</span></div>
-            </div>
-        </div>
-    </header>
-
-    <nav class="toc">
-        <div class="wrap">
-            <ul>
-                <li><a href="#verdict">Verdict</a></li>
-                <li><a href="#panel">The panel</a></li>
-                <li><a href="#decisive">Ten decisive problems</a></li>
-                <li><a href="#order">Fix order</a></li>
-                <li><a href="#protect">What to protect</a></li>
-                <li><a href="#open">Open decisions</a></li>
-                <li><a href="#refs">Reference audit</a></li>
-                <li><a href="#register">Full register</a></li>
-                <li><a href="#refuted">Refuted</a></li>
-            </ul>
-        </div>
-    </nav>
-
-    <section class="band"
+                “2027” do not appear in it.</p>
+    <section class="page-section"
              id="verdict">
         <div class="wrap">
             <div class="sechead">
@@ -712,7 +138,7 @@
         </div>
     </section>
 
-    <section class="band alt"
+    <section class="page-section"
              id="panel">
         <div class="wrap">
             <div class="sechead">
@@ -2922,7 +2348,7 @@
         </div>
     </section>
 
-    <section class="band"
+    <section class="page-section"
              id="decisive">
         <div class="wrap">
             <div class="sechead">
@@ -3176,7 +2602,7 @@
         </div>
     </section>
 
-    <section class="band alt"
+    <section class="page-section"
              id="order">
         <div class="wrap">
             <div class="sechead">
@@ -3314,7 +2740,7 @@
         </div>
     </section>
 
-    <section class="band"
+    <section class="page-section"
              id="protect">
         <div class="wrap">
             <div class="sechead">
@@ -3362,7 +2788,7 @@
         </div>
     </section>
 
-    <section class="band alt"
+    <section class="page-section"
              id="open">
         <div class="wrap">
             <div class="sechead">
@@ -3416,7 +2842,7 @@
         </div>
     </section>
 
-    <section class="band"
+    <section class="page-section"
              id="refs">
         <div class="wrap">
             <div class="sechead">
@@ -3710,7 +3136,7 @@
         </div>
     </section>
 
-    <section class="band alt"
+    <section class="page-section"
              id="register">
         <div class="wrap">
             <div class="sechead">
@@ -12987,7 +12413,7 @@
         </div>
     </section>
 
-    <section class="band"
+    <section class="page-section"
              id="refuted">
         <div class="wrap">
             <div class="sechead">
@@ -13993,16 +13419,17 @@
         </div>
     </section>
 
-    <footer>
+    <footer class="page-footer">
         <div class="wrap">
             <p>Produced 26 August 2026 from the draft <code>20260826Bial_application_v7</code>, the Bial Foundation
                 2026/2027 regulation, three attached source papers read in full, and web verification of the remaining
-                references. Simulations for the statistics section were run rather than reasoned about; the scripts are
-                in the session workspace.</p>
-            <p>Nothing here is asserted from model memory. Where a source could not be reached, the finding says
+                references. Simulations for the statistics section were run rather than reasoned about.</p>
+            <p>Nothing here is asserted from memory. Where a source could not be reached, the finding says
                 UNVERIFIED.</p>
         </div>
     </footer>
+    </main>
+</div>
 </body>
 
 </html>

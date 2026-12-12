@@ -3,91 +3,71 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NL Tax Scenario Simulator — 2026</title>
+<title>Dutch tax simulator · Maurice Frank</title>
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/favicon.jpg">
+<link rel="stylesheet" href="/page.css">
+<link rel="stylesheet" href="/sidebar.css">
+<script src="/sidebar.js" defer></script>
 <style>
-*, *::before, *::after { corner-shape: squircle; }
-:root{
-  --n50:#FAF8F5; --n100:#F3EFEA; --n200:#EAE4DA; --n300:#DCD4C7;
-  --n400:#B8AC9D; --n600:#6E6157; --n800:#51463E; --n900:#2D2825;
-  --terra:#D78A7A; --terra-ink:#9A4F40; --terra-l:#F5D6D0; --glacier:#7E9688; --glacier-l:#C4D3CB;
-  --ochre:#A78D73; --slate:#4A3E36;
-  --card:rgba(250,248,245,0.75);
-  --shadow:0 10px 30px -10px rgba(81,70,62,.15), 0 1px 3px rgba(81,70,62,.05);
-  --font:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+/* Page-specific rules on top of /page.css: the controls live in the sidebar. */
+.controls { align-self: stretch; margin-top: var(--space-lg); }
+.grp { border-top: 1px solid var(--border-hairline); margin-top: var(--space-lg); padding-top: var(--space-md); }
+.grp:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+.grp > .ttl { font-size: 0.9rem; font-weight: 600; color: var(--text-primary); }
+.lab { display: block; font-size: 0.8rem; color: var(--text-secondary); margin: var(--space-md) 0 var(--space-xs); }
+input[type=number] {
+  width: 100%; font: inherit; font-size: 0.9rem; font-variant-numeric: tabular-nums;
+  padding: 0.35rem 0.5rem; border: 1px solid var(--border-medium); border-radius: var(--btn-radius);
+  background: var(--bg-app); color: var(--text-primary);
 }
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:var(--font);background:var(--n100);color:var(--n900);line-height:1.5;
-  font-size:16px;-webkit-font-smoothing:antialiased;padding:0 0 6rem}
-h1,h2,h3{font-weight:400;letter-spacing:-.02em}
-header{padding:3rem 2rem 1.5rem;max-width:1400px;margin:0 auto}
-h1{font-size:2.441rem;line-height:1.15}
-.sub{color:var(--n600);font-size:1rem;margin-top:.5rem;max-width:58ch}
-.wrap{max-width:1400px;margin:0 auto;padding:0 2rem;display:grid;
-  grid-template-columns:minmax(300px,340px) 1fr;gap:2rem;align-items:start}
-@media(max-width:960px){.wrap{grid-template-columns:1fr}}
-.panel{background:var(--card);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.4);
-  border-radius:8px;box-shadow:var(--shadow);padding:1.5rem}
-.controls{position:sticky;top:1.5rem;max-height:calc(100vh - 3rem);overflow:auto;overscroll-behavior:contain}
-@media(max-width:960px){.controls{position:static;max-height:none}}
-.lab{display:block;font-size:.8rem;text-transform:uppercase;letter-spacing:.15em;
-  color:var(--n600);margin:1.25rem 0 .4rem}
-.lab:first-child{margin-top:0}
-.grp{border-top:1px solid var(--n300);margin-top:1.5rem;padding-top:1.25rem}
-.grp>.ttl{font-size:.8rem;text-transform:uppercase;letter-spacing:.15em;color:var(--terra-ink);margin-bottom:.25rem}
-input[type=number],select{width:100%;font-family:var(--font);font-size:1rem;padding:.45rem .6rem;
-  border:1px solid #8C7E72;border-radius:2px;background:var(--n50);color:var(--n900)}
-input[type=range]{width:100%;accent-color:var(--terra);margin-top:.35rem}
-.rowv{display:flex;justify-content:space-between;align-items:baseline;font-size:.875rem;color:var(--n600)}
-.rowv b{color:var(--n900);font-weight:500;font-variant-numeric:tabular-nums}
-.chk{display:flex;align-items:center;gap:.5rem;margin:.55rem 0;font-size:.9rem}
-.chk input{accent-color:var(--terra);width:16px;height:16px}
-section{margin-bottom:2rem}
-h2{font-size:1.563rem;margin-bottom:.25rem}
-.note{font-size:.875rem;color:var(--n600);margin-bottom:1.25rem;max-width:72ch}
-table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
-th{text-align:right;font-weight:500;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
-  color:var(--n600);padding:.5rem .6rem;border-bottom:1px solid var(--n300)}
-th:first-child,td:first-child{text-align:left}
-td{padding:.55rem .6rem;border-bottom:1px solid rgba(220,212,199,.5);text-align:right}
-tr.win td{background:rgba(126,150,136,.13)}
-tr.tot td{font-weight:500;border-top:1px solid var(--n400);border-bottom:none}
-.tag{display:inline-block;font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;
-  padding:.1rem .45rem;border-radius:9999px;background:var(--glacier-l);color:var(--slate);margin-left:.5rem}
-.tag.bad{background:var(--terra-l)}
-.bars{display:flex;flex-direction:column;gap:.55rem;margin-top:1rem}
-.bar{display:grid;grid-template-columns:170px 1fr 130px;gap:.75rem;align-items:center;font-size:.875rem}
-.bar .track{height:22px;background:var(--n200);border-radius:2px;overflow:hidden;position:relative}
-.bar .fill{display:block;height:100%;background:var(--glacier);border-radius:2px;transition:width .24s cubic-bezier(.16,1,.3,1)}
-@media (prefers-reduced-motion:reduce){.bar .fill{transition:none}}
-#exitBars .bar>span:first-child{font-size:.8rem}
-.bar .fill.alt{background:var(--terra)}
-.bar .fill.dim{background:var(--ochre)}
-.bar .amt{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;margin-top:1rem}
-.stat{background:var(--n50);border:1px solid var(--n300);border-radius:4px;padding:1rem}
-.stat .k{font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;color:var(--n600)}
-.stat .v{font-size:1.563rem;margin-top:.3rem;font-variant-numeric:tabular-nums}
-.stat .d{font-size:.8rem;color:var(--n600);margin-top:.2rem}
-.callout{border:1px solid var(--terra);background:rgba(245,214,208,.35);padding:.9rem 1.1rem;
-  border-radius:4px;font-size:.9rem;margin-top:1.25rem}
-.callout.g{border-color:var(--glacier);background:rgba(196,211,203,.35)}
-.callout b{font-weight:500}
-footer{max-width:1400px;margin:3rem auto 0;padding:2rem;border-top:1px solid var(--n300);
-  font-size:.8rem;color:var(--n600);line-height:1.75}
-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;background:var(--n200);padding:.05em .3em;border-radius:2px}
+input[type=number]:hover { border-color: var(--border-control); }
+input[type=range] { width: 100%; accent-color: var(--text-primary); margin-top: var(--space-xs); }
+.rowv { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm); font-size: 0.8rem; color: var(--text-muted); }
+.rowv b { color: var(--text-primary); font-weight: 600; font-variant-numeric: tabular-nums; }
+.chk { display: flex; align-items: center; gap: var(--space-sm); margin: var(--space-sm) 0; font-size: 0.85rem; }
+.chk input { accent-color: var(--text-primary); width: 16px; height: 16px; flex: none; }
+
+.note { font-size: 0.9rem; color: var(--text-secondary); }
+tr.win td { background: var(--bg-subtle); }
+tr.tot td { font-weight: 600; border-top: 1px solid var(--border-medium); border-bottom: none; }
+.site-main th:not(:first-child), .site-main td:not(:first-child) { text-align: right; }
+.site-main td:first-child { padding-left: 6px; }
+.site-main th:first-child { padding-left: 6px; }
+.tag { display: inline-block; margin-left: var(--space-sm); font-size: 0.72rem; line-height: 1.6; padding: 0 0.4rem; border-radius: 4px; background: var(--bg-hover); color: var(--text-primary); font-weight: 600; }
+.tag.bad { background: none; color: var(--text-muted); font-weight: 400; padding: 0; }
+
+/* Net amounts as bars: the best in ink, the worst case lightest. */
+.bars { display: flex; flex-direction: column; gap: var(--space-sm); margin: var(--space-md) 0 var(--space-lg); }
+.bar { display: grid; grid-template-columns: minmax(8rem, 170px) 1fr 7rem; gap: var(--space-md); align-items: center; font-size: 0.85rem; }
+.bar .track { height: 18px; background: var(--bg-subtle); border-radius: 3px; overflow: hidden; }
+.bar .fill { display: block; height: 100%; background: var(--text-primary); border-radius: 3px; transition: width var(--dur-2) var(--ease-out); }
+.bar .fill.dim { background: var(--text-muted); }
+.bar .fill.alt { background: var(--border-medium); }
+.bar .amt { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .bar .fill { transition: none; } }
+@media (max-width: 560px) { .bar { grid-template-columns: 1fr 6rem; } .bar .track { grid-column: 1 / -1; grid-row: 2; } }
+
+.stats td.v { font-weight: 600; white-space: nowrap; }
+.stats td:last-child { text-align: left; color: var(--text-muted); }
+.callout { margin-top: var(--space-md); }
+.callout b { font-weight: 600; }
+.page-footer b { color: var(--text-secondary); font-weight: 600; }
 </style>
   <script defer src="https://analytics.maurice-frank.com/script.js" data-website-id="da520d47-746b-405f-a4f7-6a01936b1219" data-domains="maurice-frank.com"></script>
   <script defer src="https://analytics.maurice-frank.com/recorder.js" data-website-id="da520d47-746b-405f-a4f7-6a01936b1219" data-domains="maurice-frank.com"></script>
 </head>
 <body>
-<header>
-  <h1>Dutch tax scenario simulator</h1>
-  <p class="sub">2026 parameters, set to a €108,000/yr rate, no 30% ruling, age 31. Structures are compared at equal <b>total cost to Soilytix</b>, which is the only fair basis — an invoice and a salary are not the same number. Everything is editable; nothing is advice.</p>
-</header>
 
-<div class="wrap">
-<div class="panel controls">
-  <div class="grp" style="border:0;margin:0;padding:0">
+<div class="site-wrapper">
+<aside class="site-sidebar">
+  <header class="sidebar-header">
+    <a class="sidebar-portrait-link" href="/" tabindex="-1" aria-hidden="true"><img class="sidebar-portrait" src="/favicon.jpg" alt="" width="144" height="144"></a>
+    <p class="site-title"><a href="/">Maurice Frank</a></p>
+    <p class="site-subtitle">Tax simulator</p>
+  </header>
+<div class="controls" role="group" aria-label="Assumptions">
+  <div class="grp">
     <div class="ttl">Compensation</div>
     <label class="lab" for="cost">Total annual cost to Soilytix (€)</label>
     <input type="number" id="cost" value="108000" step="1000">
@@ -144,40 +124,44 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;bac
     <div class="rowv"><span>comes out of box 3, recovered at exit</span><b id="buyinOut"></b></div>
   </div>
 </div>
+</aside>
 
-<div>
-  <section class="panel">
+<main class="site-main">
+<header class="intro">
+  <h1>Dutch tax scenario simulator</h1>
+  <p class="lede">2026 parameters, set to a €108,000/yr rate, no 30% ruling, age 31. Structures are compared at equal <b>total cost to Soilytix</b>, which is the only fair basis — an invoice and a salary are not the same number. Everything is editable; nothing is advice.</p>
+</header>
+
+  <section class="page-section">
     <h2>Annual position</h2>
     <p class="note">Same cost to the company, four ways. CoR is modelled as your current ZZP position minus Deel's ~€3,600/yr fee coming out of the same budget. Employment gross is solved so that gross + employer Zvw + premies equals the budget.</p>
     <div class="bars" id="annualBars"></div>
-    <table id="annualTable" style="margin-top:1.5rem"></table>
+    <div class="tablewrap"><table id="annualTable"></table></div>
     <div class="callout" id="annualNote"></div>
   </section>
 
-  <section class="panel">
+  <section class="page-section">
     <h2>Standing costs — box 3 and the flat</h2>
     <p class="note">Independent of employment structure. The flat is the largest legal box-3 shelter available; the 2028 toggle shows what the werkelijk-rendement regime does to a buy-and-hold ETF position. That start date is now uncertain: the promised novelle was missing from Prinsjesdag 2026 and the cabinet will propose a vermogenswinstbelasting in spring 2027.</p>
-    <div class="cards" id="wealthCards"></div>
-    <div class="callout g" id="wealthNote"></div>
+    <div class="tablewrap"><table class="stats" id="wealthCards"></table></div>
+    <div class="callout" id="wealthNote"></div>
   </section>
 
-  <section class="panel">
+  <section class="page-section">
     <h2>The equity — where the money actually is</h2>
     <p class="note">Four possible characterisations of the same payout. This spread is larger than every annual decision above, combined, over the whole holding period.</p>
     <div class="bars" id="exitBars"></div>
-    <table id="exitTable" style="margin-top:1.5rem"></table>
+    <div class="tablewrap"><table id="exitTable"></table></div>
     <div class="callout" id="exitNote"></div>
   </section>
 
-  <section class="panel">
+  <section class="page-section">
     <h2>Lifetime to exit</h2>
     <p class="note">Cumulative net from work, minus standing wealth taxes, plus the net exit proceeds. Best annual structure combined with each equity treatment.</p>
-    <table id="lifeTable"></table>
+    <div class="tablewrap"><table id="lifeTable"></table></div>
   </section>
-</div>
-</div>
 
-<footer>
+<footer class="page-footer">
 <b>2026 parameters used.</b> Box 1: 35.75% to €38,883 · 37.56% to €78,426 · 49.50% above. Algemene heffingskorting max €3,115, tapering 6.398% from €29,736 to zero at €78,426. Arbeidskorting max €5,685, tapering 6.51% from €45,592 to zero at €132,920 (build-up below €45,592 simplified — irrelevant at these incomes). Zvw: 4.85% self-employed, 6.10% employer levy, ceiling €79,409. Zelfstandigenaftrek €1,200; MKB-winstvrijstelling 12.7%. Vpb 19% to €200,000, 25.8% above. Box 2: 24.5% to €68,843, 31% above. Box 3: 6.00% forfait on other assets, 36% rate, heffingsvrij €59,357 (€118,714 with partner). Gebruikelijk loon floor €58,000, doelmatigheidsmarge abolished since 2023. Eigenwoningforfait 0.35% to €1,350,000; hypotheekrenteaftrek capped at 37.56%; overdrachtsbelasting 2% own-occupied. BAZ 5.4% of profit, capped €171/month, BV excluded. Werkelijk-rendement mode: 36% on actual return, heffingvrij resultaat €1,800/person.
 <br><br>
 <b>Deliberate simplifications.</b> Employer premies are a single slider, not itemised Awf/Aof/Whk. Pension accrual, holiday allowance, WW/WIA value and sick pay are not monetised on the employment side — they are real and favour employment beyond what is shown. A controlling DGA is assumed not insured for employee insurances, so only the Zvw employer levy applies. Full distribution from the BV is assumed unless the retain toggle is set. The lucratief-belang-via-holding rows assume the doorstootregeling conditions (≥95% distributed in the same calendar year) are met.
@@ -186,6 +170,8 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;bac
 <br><br>
 Built 25 Aug 2026 from public sources, updated 24 Sep 2026 for Prinsjesdag. Not tax advice.
 </footer>
+</main>
+</div>
 
 <script>
 const P={
@@ -294,7 +280,7 @@ function render(){
       return `<tr class="${v===best?'win':''}"><td>${r.label}${v===best?'<span class="tag">best</span>':''}${r.retained?'<span class="tag">incl. retained</span>':''}</td>
       <td>${eur(r.gross)}</td><td>${eur(r.tax)}</td><td>${eur(r.social+(r.employerLoad||0))}</td>
       <td><b>${eur(v)}</b></td><td>${pc(1-v/cost)}</td></tr>`;}).join('')+
-      (rows[3].profit<0?`<tr><td colspan="6" style="text-align:left;color:var(--terra-ink);font-size:.85rem;border:0;padding-top:.7rem">
+      (rows[3].profit<0?`<tr><td colspan="6" style="text-align:left;color:var(--text-primary);font-size:.85rem;border:0;padding-top:.7rem">
        The BV cannot pay a &euro;${Math.round(rows[3].sal).toLocaleString('en-US')} salary out of a &euro;${Math.round(cost).toLocaleString('en-US')} fee
        once Zvw and running costs are paid — the profit line is ${eur(rows[3].profit)}. Lower the DGA salary slider, or accept that
        the gebruikelijk-loon rules make this structure unworkable at this rate.</td></tr>`:'');
@@ -323,18 +309,12 @@ function render(){
   const ewfCost=ewf*.495;
   const housingNet=buying?(hraB-ewfCost):0;
   wealthCards.innerHTML=`
-   <div class="stat"><div class="k">Box 3 today</div><div class="v">${eur(b3now)}</div>
-     <div class="d">${eur(assets)} · ${partner?'partner':'single'} · ${wwr?'werkelijk rendement':'forfait 6%'}</div></div>
-   <div class="stat"><div class="k">Box 3 after purchase</div><div class="v">${eur(b3after)}</div>
-     <div class="d">saves ${eur(b3now-b3after)}/yr</div></div>
-   <div class="stat"><div class="k">Housing tax effect</div><div class="v">${buying?(housingNet>=0?'+':'')+eur(housingNet):'—'}</div>
-     <div class="d">${buying?`HRA ${eur(hraB)} − forfait ${eur(ewfCost)}`:'no purchase'}</div></div>
-   <div class="stat"><div class="k">One-off on purchase</div><div class="v">${buying?eur(price*P.otb+6000):'—'}</div>
-     <div class="d">${buying?'2% overdrachtsbelasting + kosten koper':''}</div></div>
-   <div class="stat"><div class="k">Cash needed at close</div><div class="v">${buying?eur(dp):'—'}</div>
-     <div class="d">${buying?`down payment ${eur(price-mort)} + costs`:''}</div></div>
-   <div class="stat"><div class="k">Net annual swing</div><div class="v">${buying?((b3now-b3after+housingNet-intr)>=0?'+':'')+eur(b3now-b3after+housingNet-intr):'—'}</div>
-     <div class="d">${buying?'incl. '+eur(intr)+' interest paid':''}</div></div>`;
+   <tr><th scope="row">Box 3 today</th><td class="v">${eur(b3now)}</td><td>${eur(assets)} · ${partner?'partner':'single'} · ${wwr?'werkelijk rendement':'forfait 6%'}</td></tr>
+   <tr><th scope="row">Box 3 after purchase</th><td class="v">${eur(b3after)}</td><td>saves ${eur(b3now-b3after)}/yr</td></tr>
+   <tr><th scope="row">Housing tax effect</th><td class="v">${buying?(housingNet>=0?'+':'')+eur(housingNet):'—'}</td><td>${buying?`HRA ${eur(hraB)} − forfait ${eur(ewfCost)}`:'no purchase'}</td></tr>
+   <tr><th scope="row">One-off on purchase</th><td class="v">${buying?eur(price*P.otb+6000):'—'}</td><td>${buying?'2% overdrachtsbelasting + kosten koper':''}</td></tr>
+   <tr><th scope="row">Cash needed at close</th><td class="v">${buying?eur(dp):'—'}</td><td>${buying?`down payment ${eur(price-mort)} + costs`:''}</td></tr>
+   <tr><th scope="row">Net annual swing</th><td class="v">${buying?((b3now-b3after+housingNet-intr)>=0?'+':'')+eur(b3now-b3after+housingNet-intr):'—'}</td><td>${buying?'incl. '+eur(intr)+' interest paid':''}</td></tr>`;
 
   const cap = c=>c*4.5;
   wealthNote.innerHTML=`<b>The constraint that actually binds.</b> Roughly 4.5× toetsinkomen.
@@ -356,7 +336,7 @@ function render(){
   bars(exitBars, exitRows.map(r=>({label:r.s, best:r.net===bestE, cls:r.net===bestE?'':(r.tag==='bad'?'alt':'dim'), pct:r.net/exitV*100, amt:eur(r.net)})));
   exitTable.innerHTML=`<tr><th>Characterisation</th><th>Tax at exit</th><th>Carry + forgone return (${years}y)</th><th>Net</th><th>Effective</th></tr>`+
     exitRows.map(r=>`<tr class="${r.net===bestE?'win':''}"><td>${r.n}${r.net===bestE?'<span class="tag">best</span>':''}${r.tag==='bad'?'<span class="tag bad">worst case</span>':''}<br>
-      <span style="color:var(--n600);font-size:.8rem">${r.d}</span></td>
+      <span style="color:var(--text-muted);font-size:.8rem">${r.d}</span></td>
       <td>${eur(r.tax)}</td><td>${r.extra?eur(r.extra):'—'}</td><td><b>${eur(r.net)}</b></td>
       <td>${pc((r.tax+r.extra)/exitV)}</td></tr>`).join('');
   const spread=bestE-Math.min(...exitRows.map(r=>r.net));
