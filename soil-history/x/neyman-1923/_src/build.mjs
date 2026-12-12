@@ -34,7 +34,6 @@ const plate = k.plateHtml({
 
 const body = `
 <header class="hd">
-  <p class="eyebrow">Neyman 1923 · Potential outcomes</p>
   <h1>Every plot has a yield under each variety. A trial sees only one.</h1>
   <p class="lede">Assign the varieties at random, again and again. Lift the veil to see what a real trial never shows.</p>
 </header>

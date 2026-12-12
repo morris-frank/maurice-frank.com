@@ -35,7 +35,6 @@ const plate = k.plateHtml({
 const sw = (c, e) => `<i class="sw" style="background:${c};box-shadow:inset 0 0 0 1.5px ${e}"></i>`;
 const body = `
 <header class="hd">
-  <p class="eyebrow">Rothamsted 1922 · Fisher &amp; Mackenzie 1923</p>
   <h1>Twelve potato varieties differed a lot; their response to potash did not</h1>
 </header>
 ${plate}

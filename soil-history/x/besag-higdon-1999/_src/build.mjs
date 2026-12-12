@@ -37,7 +37,6 @@ const plate = k.plateHtml({
 
 const body = `
 <header class="hd">
-  <p class="eyebrow">Besag &amp; Higdon 1999 · Bayesian analysis of agricultural field experiments</p>
   <h1>Level the field first, then rank the wheat</h1>
   <p class="lede">A field is a trend layer plus a variety layer plus noise. Real yields from El Batán, Mexico.</p>
 </header>

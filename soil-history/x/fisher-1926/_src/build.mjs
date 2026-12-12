@@ -35,7 +35,6 @@ const plate = k.plateHtml({
 
 const body = `
 <header class="hd">
-  <p class="eyebrow">Fisher 1926 · The Arrangement of Field Experiments</p>
   <h1>Randomize, and the error bar tells the truth</h1>
   <p class="lede">Same field, four layouts. Darker soil is more fertile; the experimenter cannot see it.</p>
 </header>
