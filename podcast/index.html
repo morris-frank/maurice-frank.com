@@ -9,6 +9,7 @@
 <link rel="icon" href="../favicon.jpg">
 <link rel="stylesheet" href="podcast.css">
 <link rel="stylesheet" href="/sidebar.css">
+<link rel="stylesheet" href="/shell.css">
 <script src="/sidebar.js" defer></script>
 <link rel="alternate" type="application/rss+xml" title="Audio overviews" href="feed.xml">
 <script defer src="https://analytics.maurice-frank.com/script.js" data-website-id="da520d47-746b-405f-a4f7-6a01936b1219" data-domains="maurice-frank.com"></script>
@@ -38,7 +39,7 @@
   </header>
   <nav class="tag-filters" id="tags" aria-label="Topics" hidden></nav>
   <p class="sidebar-meta sidebar-totals" id="totals"></p>
-  <a class="social-link" href="feed.xml"><svg aria-hidden="true"><use href="#i-rss"/></svg>RSS feed</a>
+  <a class="social-link sidebar-foot" href="feed.xml"><svg aria-hidden="true"><use href="#i-rss"/></svg>RSS feed</a>
   <button class="social-link search-open" id="search-open" type="button" hidden>Search <span class="keys"><kbd>⌘</kbd><kbd>K</kbd></span></button>
 </aside>
 <main class="site-main" id="list-col">
@@ -49,6 +50,7 @@
   <p class="status" id="status" role="status">Loading episodes…</p>
   <p class="visually-hidden" id="announce" aria-live="polite"></p>
   <div id="episodes"></div>
+  <footer class="site-footer"><span><em>Imprint</em> · Maurice-Frank · KVK 80834000 · sans tracking, sans cookies, and sans analytics</span><a href="#">Back to top ↑</a></footer>
 </main>
 <section class="detail" id="detail" aria-label="Episode"></section>
 </div>

@@ -99,9 +99,6 @@ a:hover {
 .sidebar-totals { margin-top: var(--space-lg); align-self: stretch; text-align: center; color: var(--text-muted); }
 
 /* The list's head, as on motion stills; the title (the page's, or the chosen topic) in the sidebar's Rock Salt, large. */
-.intro { padding-bottom: var(--space-md); margin-bottom: var(--space-sm); border-bottom: 1px solid var(--border-hairline); }
-.intro h2 { font-family: var(--font-hand); font-size: 2rem; font-weight: 400; line-height: 1.15; padding-left: 0.15em; margin-bottom: var(--space-sm); }
-.intro p { font-size: 0.92rem; line-height: 1.3; color: var(--text-secondary); max-width: 62ch; padding-left: 2em; }
 #note { color: var(--text-muted); }
 
 .sidebar-meta:empty { display: none; }
@@ -162,7 +159,6 @@ button.social-link { width: 100%; }
   }
   /* The feed and search links sit at the sidebar's foot. */
   .site-sidebar { display: flex; flex-direction: column; align-items: flex-start; }
-  .sidebar-totals + .social-link { margin-top: auto; }
   .sidebar-header { display: block; }
   .sidebar-portrait { width: 9rem; height: 9rem; margin-bottom: var(--space-md); }
   .site-title { font-size: 1.65rem; margin-bottom: var(--space-xs); }

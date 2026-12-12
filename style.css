@@ -96,10 +96,6 @@ body {
     flex-direction: column;
     scrollbar-width: none;
   }
-  /* Links at the foot; margin, not space-between, so sidebar.css's ::after spacer doesn't float them up. */
-  .site-sidebar > .social-links {
-    margin-top: auto;
-  }
   .site-sidebar::-webkit-scrollbar {
     display: none;
   }
@@ -302,15 +298,6 @@ body {
   .site-main {
     grid-area: 5 / 1 / 6 / 3;
   }
-}
-
-/* Imprint: one line at the page bottom. */
-.site-footer {
-  padding-top: var(--space-lg);
-  border-top: 1px solid var(--border-hairline);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--text-muted);
 }
 
 /* Main Content Area */

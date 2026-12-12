@@ -82,16 +82,6 @@ a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text
   color: var(--text-secondary);
 }
 
-.sidebar-back {
-  display: inline-block;
-  margin-top: var(--space-md);
-  font-size: 0.875rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.sidebar-back:hover { text-decoration: underline; }
-
 .sidebar-meta {
   margin-top: var(--space-xs);
   font-size: 0.8rem;
@@ -118,7 +108,12 @@ a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text
     gap: var(--gutter);
   }
   .site-sidebar {
-    width: clamp(240px, 11.628vw + 135.35px, var(--sidebar-width));
+    /* 8px bled left, as on every page, so the scroll box doesn't clip the rows' hover surface. */
+    width: calc(clamp(240px, 11.628vw + 135.35px, var(--sidebar-width)) + 8px);
+    margin-left: -8px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
     flex-shrink: 0;
     position: sticky;
     top: 0;
@@ -127,17 +122,15 @@ a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text
     scrollbar-width: none;
     border-bottom: none;
     border-right: 1px solid var(--border-hairline);
-    padding: var(--space-xl) var(--side-gutter) var(--space-lg) 0;
+    padding: var(--space-xl) var(--side-gutter) var(--space-lg) 8px;
   }
   .sidebar-header { display: block; }
   .sidebar-portrait { width: 9rem; height: 9rem; margin-bottom: var(--space-md); }
   .site-title { font-size: 1.65rem; margin-bottom: var(--space-xs); }
-  .sidebar-back { margin: var(--space-lg) 0 var(--space-md); }
   .sidebar-meta { margin-top: var(--space-sm); }
   .site-main { padding: var(--space-xl) 0 var(--space-lg); }
 }
 
-.lead { font-size: 1.05rem; letter-spacing: -0.01em; }
 
 .note, .status { font-size: 0.8rem; color: var(--text-muted); }
 .status.error { color: var(--text-primary); }
