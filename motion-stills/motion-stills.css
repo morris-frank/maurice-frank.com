@@ -119,7 +119,7 @@ a {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-sm) var(--space-lg);
+  gap: var(--space-md) var(--space-lg);
 }
 
 /* The years in root's handwriting. */
