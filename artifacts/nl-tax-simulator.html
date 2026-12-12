@@ -23,7 +23,13 @@ input[type=number] {
   background: var(--btn-bg); color: var(--text-primary); transition: var(--transition-fast);
 }
 input[type=number]:hover { background: var(--btn-bg-hover); }
-input[type=range] { width: 100%; accent-color: var(--text-primary); margin-top: var(--space-xs); }
+/* Sliders: a faint hairline track and an ink dot, no border. */
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 14px; margin: var(--space-xs) 0 0; background: none; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 2px; border-radius: 1px; background: var(--border-medium); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -5px; border: 0; border-radius: 50%; background: var(--text-primary); }
+input[type=range]::-moz-range-track { height: 2px; border-radius: 1px; background: var(--border-medium); }
+input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--text-primary); }
+input + .rowv { margin-top: var(--space-sm); }
 .rowv { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm); font-size: 0.8rem; color: var(--text-muted); }
 .rowv b { color: var(--text-primary); font-weight: 600; font-variant-numeric: tabular-nums; }
 .chk { display: flex; align-items: center; gap: var(--space-sm); margin: var(--space-sm) 0; font-size: 0.85rem; }

@@ -52,7 +52,6 @@ ${plate}
     <ol class="steps" aria-label="Steps">
       ${steps.map(([name, claim], i) => `<li class="step${i === 0 ? " on" : ""}"><button${i === 0 ? ' aria-current="step"' : ""}><span class="n mono">${i + 1}</span><span class="t">${name}<em>${claim}</em></span></button><p class="cap">${FIG.caption(i)}</p></li>`).join("")}
     </ol>
-    <button id="tour" class="ghost" hidden>Pause tour</button>
   </div>
   <div class="panel">
     <div class="phead"><p class="ptitle" id="charttitle">Mean per dressing, lb per plant</p>
@@ -70,7 +69,7 @@ ${plate}
 <p id="sr" class="sr" role="status"></p>
 <p class="foot"><strong>Data (historical):</strong> Fisher's worked example of the dunged plots of Eden's 1922 Rothamsted trial, as printed in <em>Statistical Methods for Research Workers</em> (1925), Ex. 41, Table 46: 108 rows, lb per plant; the sums of squares above reproduce his Tables 48–49.
 <strong>What's simplified:</strong> patch positions are schematic (the real patches were scattered); heap height is the row's yield per plant, the heap itself is a drawing; the 1923 paper also analysed an undunged series, not shown; “Product” is the sum model on log yields, a stand-in for the paper's product formula.
-Paper: <a href="https://doi.org/10.1017/S0021859600003592" target="_blank" rel="noopener">doi:10.1017/S0021859600003592</a> · Data: <a href="https://www.yorku.ca/pclassic/Fisher/Methods/chap7.htm" target="_blank" rel="noopener">SMRW ch. VII</a> · Drawn with the <a href="https://github.com/wheresryan22/anatomy" target="_blank" rel="noopener">anatomy</a> iso kit (MIT)</p>`;
+Paper: <a href="https://doi.org/10.1017/S0021859600003592" target="_blank" rel="noopener">doi:10.1017/S0021859600003592</a> · Data: <a href="https://www.yorku.ca/pclassic/Fisher/Methods/chap7.htm" target="_blank" rel="noopener">SMRW ch. VII</a></p>`;
 
 // Heap tones: four side shades and a lighter top per role; edges in the role's deep tone.
 const heap = (name, top, s0, s1, s2, s3, edge) => `.${name} .iso-solid{--anatomy-top:${top};--anatomy-paper:${s3};--anatomy-shade-0:${s0};--anatomy-shade-1:${s1};--anatomy-shade-2:${s2};--anatomy-shade-3:${s3};--anatomy-lo:${edge}}`;
@@ -117,7 +116,6 @@ button:focus-visible{outline:2px solid #29332E;outline-offset:2px}
 .step .cap b{color:#29332E;font-weight:600}
 .step.on .cap{display:block}
 .panel svg{display:block;width:100%;height:auto}
-#tour{margin-top:8px}
 .phead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
 .seg{display:flex;gap:4px}.seg button{padding:3px 9px;font-size:11.5px}
 .ptitle{margin:0 0 4px;font-size:12px;color:#646A67}
@@ -163,6 +161,8 @@ const DK = '.iso.sx[data-theme="dark"]';
 const darkCss = `<style>
 ${DK}{color-scheme:dark;--anatomy-page:#181818;--anatomy-card:#212121;--anatomy-text:#A0A5A3;--anatomy-strong:#E6E8E7;--anatomy-muted:#7D8380;--anatomy-paper:#212121;--anatomy-face:#2B2B2B;--anatomy-top:#303030;--anatomy-shade-0:#1A1A1A;--anatomy-shade-1:#1F1F1F;--anatomy-shade-2:#242424;--anatomy-shade-3:#292929;--anatomy-lit-top:#3A3A3A;--anatomy-lit-shade:#2E2E2E;--anatomy-hi:#E6E8E7;--anatomy-mid:#5A605D;--anatomy-lo:#4F5452;--anatomy-faint:#363A38;--anatomy-lit:#E6E8E7;--anatomy-halo:#000;--anatomy-halo-opacity:.5;--anatomy-dot:#E6E8E7;--anatomy-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--sx-lime:#8EDE3D;--sx-lime-side:#77C22E;--sx-lime-deep:#5C9A26;--sx-lime-wash:#26331C;--sx-gold:#D2AE78;--sx-gold-side:#B48240;--sx-gold-deep:#8F6430;--sx-gold-wash:#332B20;--sx-soil:#EEE8DF;--sx-soil-side:#DDD3C5;--sx-soil-row:#C7BAA6;--sx-straw:#E9D9A6;--sx-straw-side:#D6C285;--sx-straw-row:#B9A25E;--sx-lodged:#A3916F;--sx-warn:#E59D2A;--sx-risk:#F0605A;font-family:Inter,system-ui,sans-serif;${Object.entries(DARK).map(([k, v]) => `--ui-${k}:#${v}`).join(";")}}
 ${Object.entries(DARK).map(([k, v]) => `${DK} svg [fill="#${k}" i]{fill:#${v}}${DK} svg [stroke="#${k}" i]{stroke:#${v}}`).join("\n")}
+${DK} #field g[style*="--anatomy-top"]{filter:brightness(.4)}
+${DK} :is(.h-pale,.h-base) .iso-solid{filter:brightness(.45)}${DK} .h-pot .iso-solid{filter:brightness(.6)}
 </style>`;
 const darkScript = `<script>(()=>{const q=matchMedia("(prefers-color-scheme: dark)"),s=()=>{document.body.dataset.theme=q.matches?"dark":"light"};s();q.addEventListener("change",s)})()</script>`;
 const uiVars = (css) => css.replace(/([{;]\s*)([a-z][a-z-]*\s*:)([^;}]*)/g, (_, a, p, v) => a + p + v.replace(/#([0-9A-Fa-f]{6}|fff)\b/g, (h, x) => DARK[x.toUpperCase()] ? `var(--ui-${x.toUpperCase()},${h})` : h));

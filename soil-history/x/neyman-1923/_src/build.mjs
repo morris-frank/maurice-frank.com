@@ -35,7 +35,6 @@ const plate = k.plateHtml({
 const body = `
 <header class="hd">
   <h1>Every plot has a yield under each variety. A trial sees only one.</h1>
-  <p class="lede">Assign the varieties at random, again and again. Lift the veil to see what a real trial never shows.</p>
 </header>
 <div class="story">
   <div class="figcol">
@@ -46,7 +45,6 @@ const body = `
       <span class="key"><i class="sw ghost"></i>not planted</span>
       <span class="key"><i class="sw tarp"></i>veiled</span>
       <span class="key"><i class="sw soil"></i>poorer → richer soil</span>
-      <span class="key">denser crop = higher yield</span>
     </div>
     <div class="controls">
       <button id="prev" class="ghost phone" aria-label="Previous step">←</button>
@@ -144,6 +142,8 @@ const DK = '.iso.sx[data-theme="dark"]';
 const darkCss = `<style>
 ${DK}{color-scheme:dark;--anatomy-page:#181818;--anatomy-card:#212121;--anatomy-text:#A0A5A3;--anatomy-strong:#E6E8E7;--anatomy-muted:#7D8380;--anatomy-paper:#212121;--anatomy-face:#2B2B2B;--anatomy-top:#303030;--anatomy-shade-0:#1A1A1A;--anatomy-shade-1:#1F1F1F;--anatomy-shade-2:#242424;--anatomy-shade-3:#292929;--anatomy-lit-top:#3A3A3A;--anatomy-lit-shade:#2E2E2E;--anatomy-hi:#E6E8E7;--anatomy-mid:#5A605D;--anatomy-lo:#4F5452;--anatomy-faint:#363A38;--anatomy-lit:#E6E8E7;--anatomy-halo:#000;--anatomy-halo-opacity:.5;--anatomy-dot:#E6E8E7;--anatomy-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--sx-lime:#8EDE3D;--sx-lime-side:#77C22E;--sx-lime-deep:#5C9A26;--sx-lime-wash:#26331C;--sx-gold:#D2AE78;--sx-gold-side:#B48240;--sx-gold-deep:#8F6430;--sx-gold-wash:#332B20;--sx-soil:#EEE8DF;--sx-soil-side:#DDD3C5;--sx-soil-row:#C7BAA6;--sx-straw:#E9D9A6;--sx-straw-side:#D6C285;--sx-straw-row:#B9A25E;--sx-lodged:#A3916F;--sx-warn:#E59D2A;--sx-risk:#F0605A;font-family:Inter,system-ui,sans-serif;${Object.entries(DARK).map(([k, v]) => `--ui-${k}:#${v}`).join(";")}}
 ${Object.entries(DARK).map(([k, v]) => `${DK} svg [fill="#${k}" i]{fill:#${v}}${DK} svg [stroke="#${k}" i]{stroke:#${v}}`).join("\n")}
+${DK} #field g[style*="--anatomy-top"],${DK} .sw.soil{filter:brightness(.4)}
+${DK} svg [fill="#E3CFAE" i]{fill:#3D3222}
 </style>`;
 const darkScript = `<script>(()=>{const q=matchMedia("(prefers-color-scheme: dark)"),s=()=>{document.body.dataset.theme=q.matches?"dark":"light"};s();q.addEventListener("change",s)})()</script>`;
 const uiVars = (css) => css.replace(/([{;]\s*)([a-z][a-z-]*\s*:)([^;}]*)/g, (_, a, p, v) => a + p + v.replace(/#([0-9A-Fa-f]{6}|fff)\b/g, (h, x) => DARK[x.toUpperCase()] ? `var(--ui-${x.toUpperCase()},${h})` : h));

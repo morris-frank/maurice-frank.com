@@ -170,7 +170,7 @@ const FIG = (() => {
     V.forEach((_, v) => { if (!(on && v === S.sel)) o += line(v, "vline"); });
     if (on) {
       o += line(S.sel, "vline on");
-      ys[S.sel].forEach((yy, i) => { const m = S.step === 3 ? ORDER[i] : 2; o += `<circle cx="${CX[i]}" cy="${f1(yy)}" r="3.8" fill="${S.step === 3 ? SW[m] : "#29332E"}" stroke="${S.step === 3 ? SWE[m] : "#fff"}" stroke-width="1.2"/>`; });
+      ys[S.sel].forEach((yy, i) => { const m = S.step === 3 ? ORDER[i] : 2; o += `<circle cx="${CX[i]}" cy="${f1(yy)}" r="3.8" fill="${S.step === 3 ? SW[m] : "#29332E"}"/>`; });
       o += T(338, 10, V[S.sel], "end", "tick strong");
     }
     return o;

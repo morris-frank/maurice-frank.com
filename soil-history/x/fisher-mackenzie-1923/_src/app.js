@@ -58,9 +58,9 @@
   // gestures: steps, prev/next, model, click a heap or a line, ← → on the field
   // Each gesture stops the tour and announces the new reading once, politely (the plate readout is aria-hidden);
   // arrow keys on the plate are quiet here because the slider's own value text already speaks.
-  const plate = document.querySelector('.iso-plate'), tourBtn = $('tour'), stepList = document.querySelector('.steps');
+  const plate = document.querySelector('.iso-plate'), stepList = document.querySelector('.steps');
   let touring = false, said = '';
-  const stopTour = () => { touring = false; tourBtn.hidden = true; stepList.classList.remove('touring'); };
+  const stopTour = () => { touring = false; stepList.classList.remove('touring'); };
   const user = (fn, quiet) => e => { stopTour(); fn(e); render(); const r = FIG.readout(); if (!quiet && r !== said) $('sr').textContent = said = r; };
   const pick = v => { S.sel = v; if (S.step === 0 || S.step === 2) S.step = 1; };
   steps.forEach((s, i) => s.querySelector('button').addEventListener('click', user(() => { S.step = i; })));
@@ -87,22 +87,19 @@
     const t0 = performance.now();
     const g = now => { const k = Math.min(1, (now - t0) / 1400); S.grow = 1 - Math.pow(1 - k, 3); grow(); if (k < 1) requestAnimationFrame(g); };
     requestAnimationFrame(g);
-    // idle tour: a new step or variety every 3.8 s, held while "Pause tour" is hovered or focused;
+    // idle tour: a new step or variety every 3.8 s;
     // a bar under the active step drains to the next move
     const tour = [[1, 7], [1, 3], [2, 3], [3, 7], [3, 0], [0, 0]], TICK = 3800;
-    let ti = 0, t = 0, last = 0, held = false;
+    let ti = 0, t = 0, last = 0;
     const f = now => {
       if (!touring) return;
-      if (last && visible && !held && !document.hidden) t += now - last;
+      if (last && visible && !document.hidden) t += now - last;
       last = now;
       if (t >= TICK) { t -= TICK; [S.step, S.sel] = tour[ti++ % tour.length]; render(); }
       document.querySelector('.step.on').style.setProperty('--left', 1 - t / TICK);
       requestAnimationFrame(f);
     };
-    touring = true; tourBtn.hidden = false; stepList.classList.add('touring'); requestAnimationFrame(f);
-    ['mouseenter', 'focus'].forEach(ev => tourBtn.addEventListener(ev, () => { held = true; }));
-    ['mouseleave', 'blur'].forEach(ev => tourBtn.addEventListener(ev, () => { held = false; }));
-    tourBtn.addEventListener('click', () => { stopTour(); document.querySelector('.step.on button').focus(); });
+    touring = true; stepList.classList.add('touring'); requestAnimationFrame(f);
   }
   render();
 
