@@ -114,7 +114,7 @@ const FIG = (() => {
     o += `<path d="M${HX0} ${HY0}H${HX1}" stroke="#8A908D"/>`;
     const z = xOf(0); if (z > HX0 && z < HX1) o += `<path d="M${fx(z)} ${HY0}v4" stroke="#8A908D"/>` + txt(z, HY0 + 15, '0', { anchor: 'middle' });
     if (showTruth()) { const t = xOf(trueDiff); o += `<path d="M${fx(t)} ${HYT - 6}V${HY0}" stroke="${GOLD_DEEP}" stroke-width="1.4" stroke-dasharray="4 3"/>` + txt(t + 6, HYT - 2, 'true ' + fmt(trueDiff), { fill: GOLD_DEEP, strong: true }); }
-    if (S.current !== null && S.step !== 1) o += `<circle cx="${fx(xOf(est(S.current)))}" cy="${HY0}" r="3.5" fill="${LIME}" stroke="${LIME_DEEP}"/>`;
+    if (S.current !== null && S.step !== 1) o += `<circle cx="${fx(xOf(est(S.current)))}" cy="${HY0}" r="3.5" fill="${LIME}"/>`;
     o += txt(HX0, 10, n ? `${n} draw${n > 1 ? 's' : ''}` : 'no draws yet') + txt(HX1, HY0 + 15, 'mean B − mean A', { anchor: 'end' });
     return o;
   }

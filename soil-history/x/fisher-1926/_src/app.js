@@ -49,21 +49,18 @@
 
   // Idle tour: a harvest every 2 s, the next layout every fourth; yields to the first touch or "Pause tour",
   // holds while that button is hovered or focused, pauses offscreen. A bar under the active step drains to the next.
-  const TICK = 2000, PER = 4, tourBtn = $('tour'), stepList = document.querySelector('.steps');
-  let touring = !reduce, held = false, visible = true, k = 0, t = 0, last = 0;
+  const TICK = 2000, PER = 4, stepList = document.querySelector('.steps');
+  let touring = !reduce, visible = true, k = 0, t = 0, last = 0;
   function tourFrame(now) {
     if (!touring) return;
-    if (last && visible && !held && !document.hidden) t += now - last;
+    if (last && visible && !document.hidden) t += now - last;
     last = now;
     if (t >= TICK) { t -= TICK; if (++k % PER === 0) setDesign(order[(order.indexOf(S.d) + 1) % 4]); else harvest(1); }
     document.querySelector('.step.on').style.setProperty('--left', 1 - ((k % PER) * TICK + t) / (TICK * PER));
     requestAnimationFrame(tourFrame);
   }
-  const stopTour = () => { touring = false; tourBtn.hidden = true; stepList.classList.remove('touring'); };
-  if (touring) { tourBtn.hidden = false; stepList.classList.add('touring'); requestAnimationFrame(tourFrame); }
-  ['mouseenter', 'focus'].forEach(ev => tourBtn.addEventListener(ev, () => { held = true; }));
-  ['mouseleave', 'blur'].forEach(ev => tourBtn.addEventListener(ev, () => { held = false; }));
-  tourBtn.addEventListener('click', () => { stopTour(); document.querySelector('.step.on button').focus(); });
+  const stopTour = () => { touring = false; stepList.classList.remove('touring'); };
+  if (touring) { stepList.classList.add('touring'); requestAnimationFrame(tourFrame); }
   new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(field);
   // Gestures stop the tour; the new result is announced once, politely (the plate readout itself is aria-hidden).
   let said = '';

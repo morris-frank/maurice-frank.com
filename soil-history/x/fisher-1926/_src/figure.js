@@ -147,7 +147,7 @@ const FIG = (() => {
     h.forEach((a, k) => {
       const w = a.t * a.se, miss = Math.abs(a.est - a.truth) > w, x = X(k);
       o += `<path d="M${x} ${fx(Y(a.est - w))}V${fx(Y(a.est + w))}M${x - 3} ${fx(Y(a.est - w))}h6M${x - 3} ${fx(Y(a.est + w))}h6" stroke="${miss ? '#D23628' : '#8A908D'}" stroke-width="${miss ? 1.6 : 1}" fill="none"/>`;
-      o += miss ? `<circle cx="${x}" cy="${fx(Y(a.est))}" r="3" fill="#fff" stroke="#D23628" stroke-width="1.6"/>` : `<circle cx="${x}" cy="${fx(Y(a.est))}" r="3" fill="${LIME}" stroke="${LIME_DEEP}"/>`;
+      o += miss ? `<circle cx="${x}" cy="${fx(Y(a.est))}" r="3" fill="#fff" stroke="#D23628" stroke-width="1.6"/>` : `<circle cx="${x}" cy="${fx(Y(a.est))}" r="3" fill="${LIME}"/>`;
     });
     return o;
   }
@@ -160,7 +160,7 @@ const FIG = (() => {
     const cmax = Math.max(...counts);
     let o = '';
     counts.forEach((n, k) => { if (!n) return; const hh = Math.max(1.5, n / cmax * 48); o += `<rect x="${fx(X(lo + k * bw) + 0.75)}" y="${fx(70 - hh)}" width="${fx(380 / nb - 1.5)}" height="${fx(hh)}" rx="1.2" fill="#CED0CF"/>`; });
-    o += `<path d="M10 70H390" stroke="#8A908D"/><path d="M${fx(X(obs))} 10V72" stroke="${INK}" stroke-width="2"/><circle cx="${fx(X(obs))}" cy="9" r="3" fill="${LIME}" stroke="${LIME_DEEP}"/>`;
+    o += `<path d="M10 70H390" stroke="#8A908D"/><path d="M${fx(X(obs))} 10V72" stroke="${INK}" stroke-width="2"/><circle cx="${fx(X(obs))}" cy="9" r="3" fill="${LIME}"/>`;
     const right = X(obs) > 260;
     o += label(X(obs) + (right ? -7 : 7), 18, 'observed ' + (obs >= 0 ? '+' : '') + obs.toFixed(1), { anchor: right ? 'end' : 'start', strong: true }) + label(X(0), 86, '0', { anchor: 'middle' });
     const title = set.length === 1 ? 'Only 1 possible arrangement: no reference distribution'

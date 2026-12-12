@@ -79,7 +79,7 @@ const FIG = (() => {
       if (r.est) {
         const [a, b] = r.ci ? r.ci[v] : [r.est[v], r.est[v]];
         m += `<path d="M${x} ${fx(yv(b))}V${fx(yv(a))}" stroke="${on ? LIME_DEEP : '#CED0CF'}" stroke-width="${on ? 3 : 1.5}" stroke-linecap="round"/>`;
-        m += on ? `<circle cx="${x}" cy="${fx(yv(r.est[v]))}" r="3.6" fill="${LIME}" stroke="${LIME_DEEP}" stroke-width="1.2"/>` : `<circle cx="${x}" cy="${fx(yv(r.est[v]))}" r="2" fill="#8A908D"/>`;
+        m += on ? `<circle cx="${x}" cy="${fx(yv(r.est[v]))}" r="3.6" fill="${LIME}"/>` : `<circle cx="${x}" cy="${fx(yv(r.est[v]))}" r="2" fill="#8A908D"/>`;
       }
       m += `<circle cx="${x}" cy="${fx(yv(naive[v]))}" r="${on ? 3.6 : 2.6}" fill="#fff" stroke="${on ? GOLD_DEEP : '#A5A9A7'}" stroke-width="${on ? 1.8 : 1}"/>`;
       return m;

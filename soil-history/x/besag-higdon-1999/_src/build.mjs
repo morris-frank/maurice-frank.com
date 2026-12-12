@@ -5,6 +5,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { darkMode } from "../../dark.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SKILL = process.argv[2] ?? process.env.SX_ILLUSTRATION ??
@@ -38,7 +39,6 @@ const plate = k.plateHtml({
 const body = `
 <header class="hd">
   <h1>Level the field first, then rank the wheat</h1>
-  <p class="lede">A field is a trend layer plus a variety layer plus noise. Real yields from El Batán, Mexico.</p>
 </header>
 <div class="story">
   <div class="figcol">
@@ -126,22 +126,6 @@ button:active{transform:scale(.96)}button.ghost:active{background:#E6E8E7}.step 
   .hd h1{font-size:19px}
 }
 </style>`;
-
-// Dark mode, live with the OS scheme: sxPage pins data-theme="light", so a script right after <body> follows
-// prefers-color-scheme instead. Neutral UI hexes in the page CSS become var(--ui-HEX,#HEX), and the SVG
-// colours figure.js writes as attributes are re-mapped by attribute selectors. Material and data colours stay.
-const DARK = { "29332E": "E6E8E7", "646A67": "A0A5A3", "6D7471": "A0A5A3", "8A908D": "7D8380", "A5A9A7": "6A706D", "B9BDBB": "5A605D", "CED0CF": "4A4F4D", "D9DCDA": "3D4240", "E6E8E7": "333836", "F5F6F6": "2A2D2C", "FFF": "212121", "EDFCDE": "26331C", "D23628": "F0605A" };
-const DK = '.iso.sx[data-theme="dark"]';
-const darkCss = `<style>
-${DK}{color-scheme:dark;--anatomy-page:#181818;--anatomy-card:#212121;--anatomy-text:#A0A5A3;--anatomy-strong:#E6E8E7;--anatomy-muted:#7D8380;--anatomy-paper:#212121;--anatomy-face:#2B2B2B;--anatomy-top:#303030;--anatomy-shade-0:#1A1A1A;--anatomy-shade-1:#1F1F1F;--anatomy-shade-2:#242424;--anatomy-shade-3:#292929;--anatomy-lit-top:#3A3A3A;--anatomy-lit-shade:#2E2E2E;--anatomy-hi:#E6E8E7;--anatomy-mid:#5A605D;--anatomy-lo:#4F5452;--anatomy-faint:#363A38;--anatomy-lit:#E6E8E7;--anatomy-halo:#000;--anatomy-halo-opacity:.5;--anatomy-dot:#E6E8E7;--anatomy-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--sx-lime:#8EDE3D;--sx-lime-side:#77C22E;--sx-lime-deep:#5C9A26;--sx-lime-wash:#26331C;--sx-gold:#D2AE78;--sx-gold-side:#B48240;--sx-gold-deep:#8F6430;--sx-gold-wash:#332B20;--sx-soil:#EEE8DF;--sx-soil-side:#DDD3C5;--sx-soil-row:#C7BAA6;--sx-straw:#E9D9A6;--sx-straw-side:#D6C285;--sx-straw-row:#B9A25E;--sx-lodged:#A3916F;--sx-warn:#E59D2A;--sx-risk:#F0605A;font-family:Inter,system-ui,sans-serif;${Object.entries(DARK).map(([k, v]) => `--ui-${k}:#${v}`).join(";")}}
-${Object.entries(DARK).map(([k, v]) => `${DK} svg [fill="#${k}" i]{fill:#${v}}${DK} svg [stroke="#${k}" i]{stroke:#${v}}`).join("\n")}
-</style>`;
-const darkScript = `<script>(()=>{const q=matchMedia("(prefers-color-scheme: dark)"),s=()=>{document.body.dataset.theme=q.matches?"dark":"light"};s();q.addEventListener("change",s)})()</script>`;
-const uiVars = (css) => css.replace(/([{;]\s*)([a-z][a-z-]*\s*:)([^;}]*)/g, (_, a, p, v) => a + p + v.replace(/#([0-9A-Fa-f]{6}|fff)\b/g, (h, x) => DARK[x.toUpperCase()] ? `var(--ui-${x.toUpperCase()},${h})` : h));
-const darkMode = (html) => html
-  .replace(/<style>((?:(?!<style>)[\s\S])*?)<\/style><\/head>/, (_, css) => `<style>${uiVars(css)}</style>${darkCss}</head>`)
-  .replace('<body class="iso sx" data-theme="light">', (m) => m + darkScript)
-  .replace("</head>", '<link rel="stylesheet" href="/soil-history/x/site.css"></head>'); // the site's look, last: ../site.css
 
 const html = sxPage({ title: "Besag & Higdon 1999 · Level the field first, then rank the wheat", body, width: 1000, script: `/* Isometric kit from the soilytix-illustration skill, vendored from the anatomy skill (https://github.com/wheresryan22/anatomy).\n\n${readFileSync(join(SKILL, "kit/LICENSE-anatomy"), "utf8").trim()}\n*/\n` + kit + "\n" + sampler + "\n" + figure + "\n" + app })
   .replace("</head>", `${css}</head>`)

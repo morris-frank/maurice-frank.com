@@ -233,23 +233,6 @@ button:active{transform:scale(.96)}button.ghost:active{background:var(--ui-E6E8E
   .iso-plate-corner[data-corner=hint]{display:none}
   .iso-plate-corner[data-corner=readout]{left:0;white-space:normal;letter-spacing:0;line-height:1.3;text-align:right}
 }
-</style><style>
-.iso.sx[data-theme="dark"]{color-scheme:dark;--anatomy-page:#181818;--anatomy-card:#212121;--anatomy-text:#A0A5A3;--anatomy-strong:#E6E8E7;--anatomy-muted:#7D8380;--anatomy-paper:#212121;--anatomy-face:#2B2B2B;--anatomy-top:#303030;--anatomy-shade-0:#1A1A1A;--anatomy-shade-1:#1F1F1F;--anatomy-shade-2:#242424;--anatomy-shade-3:#292929;--anatomy-lit-top:#3A3A3A;--anatomy-lit-shade:#2E2E2E;--anatomy-hi:#E6E8E7;--anatomy-mid:#5A605D;--anatomy-lo:#4F5452;--anatomy-faint:#363A38;--anatomy-lit:#E6E8E7;--anatomy-halo:#000;--anatomy-halo-opacity:.5;--anatomy-dot:#E6E8E7;--anatomy-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--sx-lime:#8EDE3D;--sx-lime-side:#77C22E;--sx-lime-deep:#5C9A26;--sx-lime-wash:#26331C;--sx-gold:#D2AE78;--sx-gold-side:#B48240;--sx-gold-deep:#8F6430;--sx-gold-wash:#332B20;--sx-soil:#EEE8DF;--sx-soil-side:#DDD3C5;--sx-soil-row:#C7BAA6;--sx-straw:#E9D9A6;--sx-straw-side:#D6C285;--sx-straw-row:#B9A25E;--sx-lodged:#A3916F;--sx-warn:#E59D2A;--sx-risk:#F0605A;font-family:Inter,system-ui,sans-serif;--ui-29332E:#E6E8E7;--ui-646A67:#A0A5A3;--ui-6D7471:#A0A5A3;--ui-8A908D:#7D8380;--ui-A5A9A7:#6A706D;--ui-B9BDBB:#5A605D;--ui-CED0CF:#4A4F4D;--ui-D9DCDA:#3D4240;--ui-E6E8E7:#333836;--ui-F5F6F6:#2A2D2C;--ui-FFF:#212121;--ui-EDFCDE:#26331C;--ui-D23628:#F0605A}
-.iso.sx[data-theme="dark"] svg [fill="#29332E" i]{fill:#E6E8E7}.iso.sx[data-theme="dark"] svg [stroke="#29332E" i]{stroke:#E6E8E7}
-.iso.sx[data-theme="dark"] svg [fill="#646A67" i]{fill:#A0A5A3}.iso.sx[data-theme="dark"] svg [stroke="#646A67" i]{stroke:#A0A5A3}
-.iso.sx[data-theme="dark"] svg [fill="#6D7471" i]{fill:#A0A5A3}.iso.sx[data-theme="dark"] svg [stroke="#6D7471" i]{stroke:#A0A5A3}
-.iso.sx[data-theme="dark"] svg [fill="#8A908D" i]{fill:#7D8380}.iso.sx[data-theme="dark"] svg [stroke="#8A908D" i]{stroke:#7D8380}
-.iso.sx[data-theme="dark"] svg [fill="#A5A9A7" i]{fill:#6A706D}.iso.sx[data-theme="dark"] svg [stroke="#A5A9A7" i]{stroke:#6A706D}
-.iso.sx[data-theme="dark"] svg [fill="#B9BDBB" i]{fill:#5A605D}.iso.sx[data-theme="dark"] svg [stroke="#B9BDBB" i]{stroke:#5A605D}
-.iso.sx[data-theme="dark"] svg [fill="#CED0CF" i]{fill:#4A4F4D}.iso.sx[data-theme="dark"] svg [stroke="#CED0CF" i]{stroke:#4A4F4D}
-.iso.sx[data-theme="dark"] svg [fill="#D9DCDA" i]{fill:#3D4240}.iso.sx[data-theme="dark"] svg [stroke="#D9DCDA" i]{stroke:#3D4240}
-.iso.sx[data-theme="dark"] svg [fill="#E6E8E7" i]{fill:#333836}.iso.sx[data-theme="dark"] svg [stroke="#E6E8E7" i]{stroke:#333836}
-.iso.sx[data-theme="dark"] svg [fill="#F5F6F6" i]{fill:#2A2D2C}.iso.sx[data-theme="dark"] svg [stroke="#F5F6F6" i]{stroke:#2A2D2C}
-.iso.sx[data-theme="dark"] svg [fill="#FFF" i]{fill:#212121}.iso.sx[data-theme="dark"] svg [stroke="#FFF" i]{stroke:#212121}
-.iso.sx[data-theme="dark"] svg [fill="#EDFCDE" i]{fill:#26331C}.iso.sx[data-theme="dark"] svg [stroke="#EDFCDE" i]{stroke:#26331C}
-.iso.sx[data-theme="dark"] svg [fill="#D23628" i]{fill:#F0605A}.iso.sx[data-theme="dark"] svg [stroke="#D23628" i]{stroke:#F0605A}
-.iso.sx[data-theme="dark"] #field g[style*="--anatomy-top"],.iso.sx[data-theme="dark"] .sw.soil{filter:brightness(.4)}
-.iso.sx[data-theme="dark"] svg [fill="#E3CFAE" i]{fill:#3D3222}
 </style><link rel="stylesheet" href="/soil-history/x/site.css"></head><body class="iso sx" data-theme="light"><script>(()=>{const q=matchMedia("(prefers-color-scheme: dark)"),s=()=>{document.body.dataset.theme=q.matches?"dark":"light"};s();q.addEventListener("change",s)})()</script><main class="iso-page">
 <header class="hd">
   <h1>Every plot has a yield under each variety. A trial sees only one.</h1>
@@ -271,7 +254,6 @@ button:active{transform:scale(.96)}button.ghost:active{background:var(--ui-E6E8E
       <button id="assign">Assign at random</button>
       <button id="many" class="ghost">×50</button>
       <button id="veil" class="ghost" aria-pressed="true">Lift veil</button>
-      <button id="tour" class="ghost" hidden>Pause tour</button>
       <button id="reset" class="ghost">Clear draws</button>
     </div>
   </div>
@@ -1290,7 +1272,7 @@ const FIG = (() => {
     o += `<path d="M${HX0} ${HY0}H${HX1}" stroke="#8A908D"/>`;
     const z = xOf(0); if (z > HX0 && z < HX1) o += `<path d="M${fx(z)} ${HY0}v4" stroke="#8A908D"/>` + txt(z, HY0 + 15, '0', { anchor: 'middle' });
     if (showTruth()) { const t = xOf(trueDiff); o += `<path d="M${fx(t)} ${HYT - 6}V${HY0}" stroke="${GOLD_DEEP}" stroke-width="1.4" stroke-dasharray="4 3"/>` + txt(t + 6, HYT - 2, 'true ' + fmt(trueDiff), { fill: GOLD_DEEP, strong: true }); }
-    if (S.current !== null && S.step !== 1) o += `<circle cx="${fx(xOf(est(S.current)))}" cy="${HY0}" r="3.5" fill="${LIME}" stroke="${LIME_DEEP}"/>`;
+    if (S.current !== null && S.step !== 1) o += `<circle cx="${fx(xOf(est(S.current)))}" cy="${HY0}" r="3.5" fill="${LIME}"/>`;
     o += txt(HX0, 10, n ? `${n} draw${n > 1 ? 's' : ''}` : 'no draws yet') + txt(HX1, HY0 + 15, 'mean B − mean A', { anchor: 'end' });
     return o;
   }
@@ -1346,21 +1328,18 @@ const FIG = (() => {
 
   // Idle tour: a draw every 2 s, the next step every fourth tick; yields to the first touch or "Pause tour",
   // holds while that button is hovered or focused, pauses offscreen. A bar under the active step drains to the next.
-  const TICK = 2000, PER = 4, tourBtn = $('tour'), stepList = document.querySelector('.steps');
-  let touring = !reduce, held = false, visible = true, k = 0, t = 0, last = 0;
+  const TICK = 2000, PER = 4, stepList = document.querySelector('.steps');
+  let touring = !reduce, visible = true, k = 0, t = 0, last = 0;
   function tourFrame(now) {
     if (!touring) return;
-    if (last && visible && !held && !document.hidden) t += now - last;
+    if (last && visible && !document.hidden) t += now - last;
     last = now;
     if (t >= TICK) { t -= TICK; if (++k % PER === 0) setStep(S.step % 4 + 1); else if (S.step !== 1 && S.draws.length < 400) draw(1); }
     document.querySelector('.step.on').style.setProperty('--left', 1 - ((k % PER) * TICK + t) / (TICK * PER));
     requestAnimationFrame(tourFrame);
   }
-  const stopTour = () => { touring = false; tourBtn.hidden = true; stepList.classList.remove('touring'); };
-  if (touring) { tourBtn.hidden = false; stepList.classList.add('touring'); requestAnimationFrame(tourFrame); }
-  ['mouseenter', 'focus'].forEach(ev => tourBtn.addEventListener(ev, () => { held = true; }));
-  ['mouseleave', 'blur'].forEach(ev => tourBtn.addEventListener(ev, () => { held = false; }));
-  tourBtn.addEventListener('click', () => { stopTour(); document.querySelector('.step.on button').focus(); });
+  const stopTour = () => { touring = false; stepList.classList.remove('touring'); };
+  if (touring) { stepList.classList.add('touring'); requestAnimationFrame(tourFrame); }
   new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe($('field'));
   // Gestures stop the tour; the new result is announced once, politely (the plate readout itself is aria-hidden).
   let said = '';
