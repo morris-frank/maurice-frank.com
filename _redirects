@@ -15,3 +15,5 @@
 /soil-history /notes/soil-history/ 301
 /soil-history/* /notes/soil-history/:splat 301
 /artifacts/* /notes/:splat 301
+/writing /notes/ 301
+/writing/ /notes/ 301
