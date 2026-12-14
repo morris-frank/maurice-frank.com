@@ -83,7 +83,7 @@ a:hover {
   font-size: 1.3rem;
   font-weight: 400;
   line-height: 1.6;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   padding-left: 0.15em; /* Rock Salt's A reaches left of its box; the scrolling sidebar would clip it */
 }
 
@@ -99,7 +99,6 @@ a:hover {
 .sidebar-totals { margin-top: var(--space-lg); align-self: stretch; text-align: center; color: var(--text-muted); }
 
 /* The list's head, as on motion stills; the title (the page's, or the chosen topic) in the sidebar's Rock Salt, large. */
-#note { color: var(--text-muted); }
 
 .sidebar-meta:empty { display: none; }
 
@@ -239,7 +238,6 @@ button.social-link { width: 100%; }
   /* As the scroller scrolls, date, notebook, tags, edit link and file actions fade and fold upward, leaving title and player. */
   .detail .detail-meta,
   .detail .detail-notebook,
-  .detail .detail-tags,
   .detail .detail-actions {
     --fold-h: 1.5em;
     max-height: calc((1 - var(--fold, 0)) * var(--fold-h));
@@ -251,6 +249,7 @@ button.social-link { width: 100%; }
       opacity 450ms ease;
   }
   .detail .detail-notebook { --fold-h: 4.5em; }
+  .detail .detail-meta { --fold-h: 3em; } /* date, length and tags may wrap */
   .detail .detail-actions {
     --fold-h: 2.5rem;
     margin-top: calc((1 - var(--fold, 0)) * var(--space-sm));
@@ -269,7 +268,7 @@ button.social-link { width: 100%; }
 @media (min-width: 1100px) and (prefers-reduced-motion: reduce) {
   .is-detail .detail { animation-name: detail-fade; }
   .site-wrapper { transition: none; }
-  .detail .detail-meta, .detail .detail-notebook, .detail .detail-tags, .detail .detail-actions { transition: opacity 200ms ease; }
+  .detail .detail-meta, .detail .detail-notebook, .detail .detail-actions { transition: opacity 200ms ease; }
 }
 
 @media (max-width: 1099px) {
@@ -588,8 +587,7 @@ button.social-link { width: 100%; }
 .detail-title:focus, .detail-scroll:focus-visible { outline: none; }
 
 .detail-meta,
-.detail-notebook,
-.detail-tags {
+.detail-notebook {
   margin-top: var(--space-xs);
   font-size: 0.8rem;
   line-height: 1.5;
@@ -597,7 +595,7 @@ button.social-link { width: 100%; }
 }
 
 .detail-meta {
-  font-family: var(--font-mono);
+  margin-top: var(--space-sm);
   font-variant-numeric: tabular-nums;
 }
 

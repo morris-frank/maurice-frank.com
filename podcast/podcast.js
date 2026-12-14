@@ -294,7 +294,6 @@ function episode(ep) {
       h('h2', {}, link),
       h('p', { class: 'ep-meta' },
         h('time', { datetime: ep.date.slice(0, 10) }, day(ep.date)), ' · ', plural(n, 'source'),
-        ep.duration ? [' · ', h('span', { class: 'ep-dur' }, clock(ep.duration))] : null,
         ep.notes?.length ? [' · ', h('span', { class: 'ep-notes' }, h('img', { src: '../favicon.jpg', alt: '' }), plural(ep.notes.length, 'note'))] : null)),
     ep.transcript?.md ? copyButton(ep, 'ep-copy') : h('span'));
   rows.set(ep.id, row);
@@ -419,8 +418,7 @@ function detail(ep) {
     h('div', { class: 'detail-head' },
       h('button', { type: 'button', class: 'detail-back', 'data-close': '' }, '← All episodes'),
       h('h2', { class: 'detail-title', tabindex: '-1' }, ep.title),
-      h('p', { class: 'detail-meta' }, day(ep.date), ep.duration ? ` · ${clock(ep.duration)}` : null),
-      ep.tags?.length ? h('p', { class: 'detail-tags' }, ep.tags.join(' · ')) : null,
+      h('p', { class: 'detail-meta' }, [day(ep.date), ep.duration && clock(ep.duration), ...(ep.tags || [])].filter(Boolean).join(' · ')),
 ),
     h('div', { class: 'detail-controls' }, playable(ep) ? withVoice(ep) : null, actions(ep)),
     // Summary, sources and transcript share one scroller in the wide layout; the copy button sticks in its corner.

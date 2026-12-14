@@ -24,5 +24,7 @@
 }
 .site-footer a { color: inherit; text-decoration: none; }
 .site-footer a:hover { color: var(--text-primary); }
+/* The imprint closes the page: only a small gap under it, not the content lane's bottom padding. */
+.site-main:has(> .site-footer) { padding-bottom: var(--space-md); }
 /* After a page's own colophon, one hairline is enough. */
 .page-footer + .site-footer { border-top: 0; margin-top: var(--space-lg); padding-top: 0; }

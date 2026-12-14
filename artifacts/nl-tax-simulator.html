@@ -41,7 +41,9 @@ input + .rowv { margin-top: var(--space-sm); }
 .chk input:checked { background: var(--text-primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat; }
 @media (prefers-color-scheme: dark) { .chk input:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); } }
 
-.note { font-size: 0.9rem; color: var(--text-secondary); }
+/* A section's note hugs its heading and leaves room before the figure. */
+.site-main .note { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: var(--space-lg); }
+.page-section h2:has(+ .note) { margin-bottom: var(--space-xs); }
 tr.win td { background: var(--bg-subtle); }
 :is(#exitTable, #lifeTable) :is(th, td) { border-bottom: 0; }
 tr.tot td { font-weight: 600; border-top: 1px solid var(--border-medium); border-bottom: none; }

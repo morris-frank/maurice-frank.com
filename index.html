@@ -222,13 +222,13 @@
                                class="nav-link"
                                aria-current="location">Focus</a></li>
                         <li class="nav-item"><a href="#ventures"
-                               class="nav-link" data-count=".venture">Ventures</a></li>
+                               class="nav-link">Ventures</a></li>
                         <li class="nav-item"><a href="#cv"
                                class="nav-link">Career & Education</a></li>
                         <li class="nav-item"><a href="#research"
                                class="nav-link">Research</a></li>
                         <li class="nav-item"><a href="#software"
-                               class="nav-link" data-count=".software-item, .tool-card">Selected Software</a></li>
+                               class="nav-link">Selected Software</a></li>
                         <li class="nav-item"><a href="#media"
                                class="nav-link">Video, Audio & Photography</a></li>
                     </ul>
@@ -2851,13 +2851,6 @@
                     else link.removeAttribute('aria-current');
                 });
             }
-
-            /* A link's count slot: how many items its section lists (data-count names them). */
-            navLinks.forEach((link) => {
-                if (!link.dataset.count) return;
-                const n = document.querySelector(link.getAttribute('href')).querySelectorAll(link.dataset.count).length;
-                link.insertAdjacentHTML('beforeend', `<span class="nav-count">${n}</span>`);
-            });
 
             function updateActiveNav() {
                 const el = document.scrollingElement || document.documentElement;
