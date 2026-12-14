@@ -1,4 +1,4 @@
-/* Long-form notes (/writing/): the reading column set in ETbb, on top of /page.css. The sidebar stays sans. */
+/* Long-form notes (/notes/): the reading column set in ETbb, on top of /page.css. The sidebar stays sans. */
 @font-face { font-family: "ETbb"; src: url('/assets/fonts/etbb/ETbb-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "ETbb"; src: url('/assets/fonts/etbb/ETbb-Italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: "ETbb"; src: url('/assets/fonts/etbb/ETbb-Bold.woff2') format('woff2'); font-weight: 500 800; font-style: normal; font-display: swap; }

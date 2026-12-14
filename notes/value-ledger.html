@@ -3,407 +3,127 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Value Ledger</title>
+<meta name="description" content="A reader's compendium to Volume I of Marx's Capital: its provenance, mechanism, contents, terms and most-cited passages.">
+<title>The Value Ledger · Maurice Frank</title>
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/favicon.jpg">
+<link rel="stylesheet" href="/page.css">
+<link rel="stylesheet" href="/sidebar.css">
+<link rel="stylesheet" href="/shell.css">
+<link rel="stylesheet" href="/writing.css">
+<script src="/sidebar.js" defer></script>
 <script defer src="https://analytics.maurice-frank.com/script.js" data-website-id="da520d47-746b-405f-a4f7-6a01936b1219" data-domains="maurice-frank.com"></script>
 <script defer src="https://analytics.maurice-frank.com/recorder.js" data-website-id="da520d47-746b-405f-a4f7-6a01936b1219" data-domains="maurice-frank.com"></script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
-  :root{
-    --paper:#E8EFE3;
-    --paper-raised:#DEE8D7;
-    --ink:#16241B;
-    --ink-soft:#3C4C40;
-    --ink-faint:#5E6E60;
-    --rule:#6E8F76;
-    --rule-soft:#B7CAB6;
-    --accent:#A22E1D;
-    --accent-strong:#7C2013;
-    --accent-soft:#F0DDD1;
-    --accent-ink:#5A160C;
-    --chip-bg:#DCE7D6;
-    --shadow: 0 1px 0 rgba(22,36,27,0.08);
-    --font-serif:'Spectral', Georgia, 'Times New Roman', serif;
-    --font-mono:'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  }
-  @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){
-      --paper:#111A12;
-      --paper-raised:#182219;
-      --ink:#DCE7D6;
-      --ink-soft:#A9BCA9;
-      --ink-faint:#7E9280;
-      --rule:#3F5A46;
-      --rule-soft:#2A3B2D;
-      --accent:#DC7752;
-      --accent-strong:#F09168;
-      --accent-soft:#2E211B;
-      --accent-ink:#F2C5AC;
-      --chip-bg:#1C2A1E;
-      --shadow: 0 1px 0 rgba(0,0,0,0.35);
-    }
-  }
-  :root[data-theme="dark"]{
-    --paper:#111A12;
-    --paper-raised:#182219;
-    --ink:#DCE7D6;
-    --ink-soft:#A9BCA9;
-    --ink-faint:#7E9280;
-    --rule:#3F5A46;
-    --rule-soft:#2A3B2D;
-    --accent:#DC7752;
-    --accent-strong:#F09168;
-    --accent-soft:#2E211B;
-    --accent-ink:#F2C5AC;
-    --chip-bg:#1C2A1E;
-    --shadow: 0 1px 0 rgba(0,0,0,0.35);
-  }
+/* Page-specific rules on top of /page.css. */
+.site-main .callout { margin-top: var(--space-lg); }
 
-  *{box-sizing:border-box;}
-  body{
-    background:var(--paper);
-    color:var(--ink);
-    font-family:var(--font-serif);
-    margin:0;
-    line-height:1.6;
-  }
-  ::selection{ background:var(--accent-soft); color:var(--accent-ink); }
+/* The mechanism: a monochrome diagram, emphasis by stroke weight; a box fills a step up on hover. */
+figure.diagram { margin: var(--space-lg) 0 var(--space-sm); color: var(--text-primary); }
+figure.diagram svg { width: 100%; display: block; font-family: var(--font-sans); }
+figure.diagram figcaption { margin-top: var(--space-md); font-size: 0.95rem; color: var(--text-secondary); max-width: 70ch; }
+.node-hit { cursor: pointer; outline: none; }
+.node-hit rect { transition: fill 0.15s ease; }
+.node-hit:is(:hover, :focus-visible) rect { fill: var(--bg-hover); }
 
-  a{ color:var(--accent-strong); }
-  a:focus-visible, button:focus-visible, input:focus-visible, .node-hit:focus-visible{
-    outline:2px solid var(--accent);
-    outline-offset:2px;
-  }
+/* Contents: one row per Part, its numeral muted. */
+.toc-part { display: grid; grid-template-columns: 3rem 1fr; gap: 0 var(--space-md); padding: var(--space-md) 0; border-bottom: 1px solid var(--border-hairline); }
+.toc-part:first-child { padding-top: 0; }
+.toc-part .roman { color: var(--text-muted); line-height: 1.35; }
+.page-section .toc-part h3 { margin: 0 0 var(--space-xs); }
+.chapters { list-style: none; font-size: 0.95rem; color: var(--text-secondary); }
+.chapters li { display: inline; }
+.chapters li:not(:last-child)::after { content: "·"; margin: 0 0.5em; color: var(--text-muted); }
 
-  .mono{ font-family:var(--font-mono); }
+/* Terms: a filter field, then rows that open in place. */
+.glossary-tools { display: flex; align-items: center; gap: var(--space-md); margin-bottom: var(--space-md); }
+.glossary-tools input {
+  flex: 1; font: inherit; font-size: 1rem; padding: 0.4rem 0.6rem; border: 0; border-radius: var(--btn-radius);
+  background: var(--btn-bg); color: var(--text-primary); transition: var(--transition-fast);
+}
+.glossary-tools input:is(:hover, :focus) { background: var(--btn-bg-hover); }
+.glossary-count { font-size: 0.9rem; color: var(--text-muted); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+dl.glossary .entry { border-bottom: 1px solid var(--border-hairline); }
+dl.glossary .entry-head {
+  display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-md);
+  width: calc(100% + 12px); margin: 0 -6px; padding: 0.5rem 6px; border: 0; border-radius: var(--btn-radius);
+  background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: var(--transition-fast);
+}
+dl.glossary .entry-head:hover, dl.glossary .entry[data-open="true"] .entry-head { background: var(--bg-subtle); }
+dl.glossary .sym { color: var(--text-muted); transition: transform 0.2s ease-out; }
+dl.glossary .entry[data-open="true"] .sym { transform: rotate(45deg); }
+dl.glossary dd { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.2s ease-out; color: var(--text-secondary); }
+dl.glossary .entry[data-open="true"] dd { grid-template-rows: 1fr; }
+dl.glossary .dd-in { overflow: hidden; min-height: 0; }
+dl.glossary .dd-in p { margin: var(--space-sm) 0 var(--space-xs); }
+dl.glossary .dd-in::after { content: ""; display: block; height: var(--space-md); }
+@media (prefers-reduced-motion: reduce) { dl.glossary dd, dl.glossary .sym { transition: none; } }
+.xref-chip {
+  display: inline-block; margin: 0 var(--space-xs) var(--space-xs) 0; padding: 0 0.45rem; border-radius: 4px;
+  font-size: 0.85rem; line-height: 1.6; background: var(--bg-subtle); color: var(--text-secondary); text-decoration: none;
+  transition: var(--transition-fast);
+}
+.xref-chip:hover { background: var(--bg-hover); color: var(--text-primary); }
+.flash { animation: flash-hl 1.1s ease; }
+@keyframes flash-hl { from { background: var(--bg-hover); } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .flash { animation: none; } }
 
-  /* ---------- layout shell ---------- */
-  .page{
-    max-width:760px;
-    margin:0 auto;
-    padding:64px 24px 120px;
-  }
-
-  /* ---------- nav rail ---------- */
-  .rail{
-    position:fixed;
-    left:18px;
-    top:50%;
-    transform:translateY(-50%);
-    display:flex;
-    flex-direction:column;
-    gap:2px;
-    z-index:20;
-  }
-  /* ui-slop-ok: mono-eyebrow — section rail links, not headings */
-  .rail a{
-    font-family:var(--font-mono);
-    font-size:0.68rem;
-    letter-spacing:0.08em;
-    text-transform:uppercase;
-    text-decoration:none;
-    color:var(--ink-soft);
-    background:var(--paper-raised);
-    border:1px solid var(--rule-soft);
-    padding:7px 10px;
-    white-space:nowrap;
-    transition:border-color .15s ease, color .15s ease;
-  }
-  .rail a:hover{ color:var(--ink); }
-  .rail a.active{
-    border-color:var(--accent);
-    color:var(--accent-strong);
-  }
-  @media (max-width:1180px){
-    .rail{
-      position:sticky;
-      left:auto;
-      top:0;
-      transform:none;
-      flex-direction:row;
-      overflow-x:auto;
-      gap:0;
-      background:var(--paper);
-      border-bottom:1px solid var(--rule-soft);
-      padding:8px 12px;
-      margin:0 0 8px;
-    }
-    .rail a{ border-color:transparent; padding:6px 10px; }
-    .rail a.active{ border-color:var(--accent); }
-    .page{ padding-top:8px; }
-  }
-
-  /* ---------- title block ---------- */
-  header.titlepage{ text-align:center; padding-bottom:28px; }
-  header.titlepage h1{
-    font-family:var(--font-serif);
-    font-weight:600;
-    font-style:italic;
-    font-size:clamp(2.4rem, 6vw, 3.4rem);
-    margin:0 0 6px;
-    text-wrap:balance;
-    letter-spacing:0.01em;
-  }
-  /* ui-slop-ok: mono-eyebrow — subtitle below the title */
-  header.titlepage .subtitle{
-    font-family:var(--font-mono);
-    font-size:0.82rem;
-    letter-spacing:0.05em;
-    text-transform:uppercase;
-    color:var(--ink-soft);
-    margin:0 0 22px;
-  }
-  .double-rule{
-    height:5px;
-    margin:0 auto 22px;
-    max-width:420px;
-    background:
-      linear-gradient(var(--rule), var(--rule)) top / 100% 1px no-repeat,
-      linear-gradient(var(--rule), var(--rule)) bottom / 100% 1px no-repeat;
-  }
-  header.titlepage .abstract{
-    max-width:560px;
-    margin:0 auto;
-    color:var(--ink-soft);
-    font-size:1.02rem;
-  }
-  header.titlepage .imprint{
-    margin-top:22px;
-    font-family:var(--font-mono);
-    font-size:0.7rem;
-    color:var(--ink-faint);
-    letter-spacing:0.04em;
-  }
-
-  .note{
-    position:relative;
-    margin:34px 0;
-    padding:16px 18px 16px 20px;
-    background:var(--accent-soft);
-    border:1px solid var(--accent);
-    color:var(--accent-ink);
-    font-size:0.92rem;
-  }
-  /* ui-slop-ok: mono-eyebrow — inline lead-in of the note text, not above a heading */
-  .note .note-tag{
-    font-family:var(--font-mono);
-    font-size:0.66rem;
-    letter-spacing:0.12em;
-    text-transform:uppercase;
-    display:block;
-    margin-bottom:6px;
-    opacity:0.85;
-  }
-
-  /* ---------- folio sections ---------- */
-  section.folio{ margin-top:76px; scroll-margin-top:24px; }
-  .folio-head{
-    display:flex;
-    align-items:baseline;
-    gap:14px;
-    border-bottom:1px solid var(--rule);
-    padding-bottom:10px;
-    margin-bottom:22px;
-  }
-  .folio-head .num{
-    font-family:var(--font-mono);
-    font-size:0.78rem;
-    letter-spacing:0.1em;
-    color:var(--accent-strong);
-    white-space:nowrap;
-  }
-  .folio-head h2{
-    font-family:var(--font-serif);
-    font-weight:600;
-    font-size:1.5rem;
-    margin:0;
-  }
-  .folio > p.lede{ color:var(--ink-soft); max-width:64ch; }
-
-  /* ---------- figure / diagram ---------- */
-  figure.diagram{ margin:28px 0 8px; }
-  figure.diagram svg{ width:100%; height:auto; display:block; }
-  figure.diagram figcaption{
-    margin-top:12px;
-    font-size:0.88rem;
-    color:var(--ink-soft);
-    max-width:64ch;
-  }
-  .node-hit{ cursor:pointer; }
-  .node-hit rect{ transition:filter .15s ease; }
-  .node-hit:hover rect, .node-hit:focus-visible rect{ filter:brightness(0.94); }
-  :root[data-theme="dark"] .node-hit:hover rect, :root[data-theme="dark"] .node-hit:focus-visible rect{ filter:brightness(1.28); }
-  @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .node-hit:hover rect{ filter:brightness(1.28); } }
-
-  .flash{ animation:flash-hl 1.1s ease; }
-  @keyframes flash-hl{
-    0%{ background:var(--accent-soft); }
-    100%{ background:transparent; }
-  }
-  @media (prefers-reduced-motion:reduce){ .flash{ animation:none; } }
-
-  /* ---------- structural index ---------- */
-  .toc{ border-top:1px solid var(--rule-soft); }
-  .toc-part{ border-bottom:1px solid var(--rule-soft); padding:14px 0; display:grid; grid-template-columns:64px 1fr; gap:4px 16px; }
-  .toc-part .roman{ font-family:var(--font-mono); font-size:0.92rem; color:var(--accent-strong); padding-top:2px; }
-  .toc-part h3{ font-family:var(--font-serif); font-size:1.06rem; font-weight:600; margin:0 0 6px; grid-column:2; }
-  .toc-part .roman + h3{ grid-column:2; }
-  .toc-part .chapters{ grid-column:2; margin:0; padding:0; list-style:none; color:var(--ink-soft); font-size:0.9rem; display:flex; flex-wrap:wrap; gap:6px 0; }
-  .toc-part .chapters li{ }
-  .toc-part .chapters li:not(:last-child)::after{ content:"·"; margin:0 8px; color:var(--rule); }
-
-  /* ---------- glossary ---------- */
-  .glossary-tools{ display:flex; align-items:center; gap:10px; margin-bottom:18px; }
-  .glossary-tools input{
-    flex:1;
-    font-family:var(--font-serif);
-    font-size:0.98rem;
-    padding:10px 12px;
-    background:var(--paper-raised);
-    border:1px solid var(--ink-faint);
-    color:var(--ink);
-  }
-  .glossary-count{ font-family:var(--font-mono); font-size:0.72rem; color:var(--ink-soft); white-space:nowrap; }
-
-  dl.glossary{ margin:0; border-top:1px solid var(--rule-soft); }
-  dl.glossary .entry{ border-bottom:1px solid var(--rule-soft); }
-  dl.glossary .entry-head{
-    width:100%;
-    display:flex;
-    align-items:baseline;
-    gap:12px;
-    justify-content:space-between;
-    background:none;
-    border:none;
-    text-align:left;
-    padding:13px 2px;
-    cursor:pointer;
-    font-family:var(--font-serif);
-    color:var(--ink);
-  }
-  dl.glossary dt{ margin:0; }
-  dl.glossary .entry-head .term{ font-weight:600; font-size:1.01rem; }
-  dl.glossary .entry-head .sym{ font-family:var(--font-mono); color:var(--ink-faint); font-size:0.85rem; transition:transform .15s ease; }
-  dl.glossary .entry[data-open="true"] .sym{ transform:rotate(45deg); }
-  dl.glossary dd{
-    display:grid;
-    grid-template-rows:0fr;
-    transition:grid-template-rows .2s ease-out;
-    margin:0;
-    padding:0 2px;
-    color:var(--ink-soft);
-    font-size:0.95rem;
-    max-width:62ch;
-  }
-  dl.glossary .entry[data-open="true"] dd{ grid-template-rows:1fr; }
-  dl.glossary .dd-in{ overflow:hidden; min-height:0; }
-  dl.glossary .dd-in::after{ content:""; display:block; height:16px; }
-  dl.glossary .entry-head .sym{ transition-duration:.2s; transition-timing-function:ease-out; }
-  @media (prefers-reduced-motion:reduce){ dl.glossary dd, dl.glossary .entry-head .sym{ transition:none; } }
-  dl.glossary dd .xref{ display:inline-block; margin-top:8px; }
-  /* ui-slop-ok: mono-eyebrow — cross-reference chips, not headings */
-  .xref-chip{
-    font-family:var(--font-mono);
-    font-size:0.68rem;
-    letter-spacing:0.04em;
-    text-transform:uppercase;
-    background:var(--chip-bg);
-    color:var(--ink-soft);
-    border:1px solid var(--rule-soft);
-    padding:3px 7px;
-    margin:2px 4px 0 0;
-    display:inline-block;
-    text-decoration:none;
-    cursor:pointer;
-  }
-  .xref-chip:hover{ border-color:var(--accent); color:var(--accent-strong); }
-  .entry[hidden]{ display:none; }
-
-  /* ---------- quotes / entries ---------- */
-  .ledger-entries{ border-top:1px solid var(--rule-soft); }
-  .ledger-entry{
-    display:grid;
-    grid-template-columns:100px 1fr;
-    gap:4px 20px;
-    padding:20px 0;
-    border-bottom:1px solid var(--rule-soft);
-  }
-  .ledger-entry .cite{
-    font-family:var(--font-mono);
-    font-size:0.72rem;
-    color:var(--accent-strong);
-    line-height:1.5;
-  }
-  .ledger-entry blockquote{
-    margin:0;
-    font-size:1.05rem;
-    font-style:italic;
-  }
-  .ledger-entry .gloss{
-    grid-column:2;
-    margin:8px 0 0;
-    font-size:0.85rem;
-    color:var(--ink-faint);
-    font-style:normal;
-  }
-  @media (max-width:520px){
-    .ledger-entry{ grid-template-columns:1fr; }
-    .ledger-entry .gloss{ grid-column:1; }
-  }
-
-  footer.colophon{
-    margin-top:90px;
-    padding-top:18px;
-    border-top:1px solid var(--rule);
-    font-family:var(--font-mono);
-    font-size:0.7rem;
-    color:var(--ink-faint);
-    letter-spacing:0.02em;
-  }
+/* Entries: the citation muted at the left, the passage, then a note. */
+.ledger-entry { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0 var(--space-md); padding: var(--space-md) 0; border-bottom: 1px solid var(--border-hairline); }
+.ledger-entry:first-child { padding-top: 0; }
+.ledger-entry .cite { font-size: 0.9rem; color: var(--text-muted); line-height: 1.6; }
+.ledger-entry blockquote { margin: 0; padding: 0; font-style: italic; color: var(--text-primary); }
+.site-main .ledger-entry .gloss { grid-column: 2; margin: var(--space-xs) 0 0; font-size: 0.95rem; color: var(--text-secondary); }
+@media (max-width: 520px) {
+  .ledger-entry { grid-template-columns: 1fr; }
+  .site-main .ledger-entry .gloss { grid-column: 1; }
+}
 </style>
 </head>
 <body>
+<div class="site-wrapper">
+<aside class="site-sidebar">
+  <header class="sidebar-header">
+    <a class="sidebar-portrait-link" href="/" tabindex="-1" aria-hidden="true"><img class="sidebar-portrait" src="/favicon.jpg" alt="" width="144" height="144"></a>
+    <p class="site-title"><a href="/">Maurice Frank</a></p>
+    <p class="site-subtitle">The Value Ledger</p>
+  </header>
+  <nav class="page-nav" aria-label="Sections">
+    <ul class="nav-list">
+      <li><a class="nav-link" href="#context">Provenance</a></li>
+      <li><a class="nav-link" href="#map">The mechanism</a></li>
+      <li><a class="nav-link" href="#structure">Contents</a></li>
+      <li><a class="nav-link" href="#glossary">Terms</a></li>
+      <li><a class="nav-link" href="#quotes">Entries</a></li>
+    </ul>
+  </nav>
+</aside>
 
-<nav class="rail" aria-label="Folio navigation">
-  <a href="#context" data-target="context">Folio I · Provenance</a>
-  <a href="#map" data-target="map">Folio II · Mechanism</a>
-  <a href="#structure" data-target="structure">Folio III · Contents</a>
-  <a href="#glossary" data-target="glossary">Folio IV · Terms</a>
-  <a href="#quotes" data-target="quotes">Folio V · Entries</a>
-</nav>
-
-<div class="page">
-
-  <header class="titlepage">
+<main class="site-main">
+  <header class="intro">
     <h1>The Value Ledger</h1>
-    <p class="subtitle">A Reader's Compendium to Volume&nbsp;I &mdash; The Process of Capitalist Production</p>
-    <div class="double-rule"></div>
-    <p class="abstract">Karl Marx published only one volume of <em>Capital</em> in his lifetime. This compendium keeps to that volume: how it came to be written, the mechanism it argues for from the commodity to accumulation, its own table of contents, its working vocabulary, and a small set of its most-cited passages.</p>
-    <p class="imprint">Erster Band &middot; Hamburg: Otto Meissner, 1867 &middot; compendium prepared 2026</p>
+    <p class="lede">A reader's compendium to <em>Capital</em>, Volume&nbsp;I &mdash; The Process of Capitalist Production. Karl Marx published only one volume of <em>Capital</em> in his lifetime. This compendium keeps to that volume: how it came to be written, the mechanism it argues for from the commodity to accumulation, its own table of contents, its working vocabulary, and a small set of its most-cited passages.</p>
+    <p class="byline">Erster Band &middot; Hamburg: Otto Meissner, 1867 &middot; compendium prepared 2026</p>
   </header>
 
-  <div class="note">
-    <span class="note-tag">Scope &amp; editions</span>
-    Covers Volume&nbsp;I only &mdash; the volume Marx saw through the press himself. Volumes&nbsp;II and&nbsp;III were assembled by Engels from Marx's manuscripts after his death and are outside this compendium's scope. Quotations follow the traditional Moore&nbsp;&amp;&nbsp;Aveling English translation; citations point to Part and Chapter rather than page numbers, since pagination differs across editions.
-  </div>
+  <p class="callout"><strong>Scope and editions.</strong> Covers Volume&nbsp;I only &mdash; the volume Marx saw through the press himself. Volumes&nbsp;II and&nbsp;III were assembled by Engels from Marx's manuscripts after his death and are outside this compendium's scope. Quotations follow the traditional Moore&nbsp;&amp;&nbsp;Aveling English translation; citations point to Part and Chapter rather than page numbers, since pagination differs across editions.</p>
 
-  <!-- ================= FOLIO I ================= -->
-  <section class="folio" id="context">
-    <div class="folio-head"><span class="num">FOLIO&nbsp;I</span><h2>Provenance</h2></div>
-    <p class="lede">
+  <section class="page-section" id="context">
+    <h2>Provenance</h2>
+    <p>
       Marx had been gathering material since the mid-1850s, filling notebooks in the British Museum's Reading Room with figures drawn from the Reports of the Inspectors of Factories &mdash; the Parliamentary Blue Books whose statistics supply much of Volume&nbsp;I's evidence on the working day, child labour, and factory discipline. Those years of preparatory drafting, including the long 1857&ndash;58 notebooks now known as the <em>Grundrisse</em>, were compressed into the book he finally sent to press.
     </p>
-    <p class="lede">
+    <p>
       <em>Das Kapital: Kritik der politischen Oekonomie, Erster Band</em> appeared in Hamburg in 1867 under Otto Meissner's imprint. Marx was living at 41 Maitland Park Road in north London at the time, his household kept afloat by Friedrich Engels, whose own earlier account of Manchester's mills, <em>The Condition of the Working Class in England</em>, fed directly into Volume&nbsp;I's descriptions of industry.
     </p>
-    <p class="lede">
+    <p>
       Marx intended two further volumes on the circulation and the totality of capitalist production. He did not live to finish either manuscript. Engels edited Marx's drafts into <em>Capital</em>, Volume&nbsp;II (1885) and Volume&nbsp;III (1894), both published after Marx's death in 1883 &mdash; which is why this compendium, keeping to material Marx himself prepared for print, stops at Volume&nbsp;I.
     </p>
   </section>
 
-  <!-- ================= FOLIO II ================= -->
-  <section class="folio" id="map">
-    <div class="folio-head"><span class="num">FOLIO&nbsp;II</span><h2>The Mechanism</h2></div>
-    <p class="lede">Volume&nbsp;I's argument is a single chain, run from the commodity to the reproduction of the whole system. Click any box to jump to its entry in the glossary (Folio&nbsp;IV).</p>
+  <section class="page-section" id="map">
+    <h2>The mechanism</h2>
+    <p>Volume&nbsp;I's argument is a single chain, run from the commodity to the reproduction of the whole system. Click any box to open its entry under Terms.</p>
 
     <figure class="diagram">
       <svg viewBox="0 0 800 980" role="img" aria-label="Flow diagram: a commodity's value becomes money, money advanced becomes capital via the formula M-C-M', capital buys labour-power, the working day splits into paid necessary labour and unpaid surplus labour, surplus-value is produced absolutely or relatively, and accumulation feeds back into circulation, concentration, and the industrial reserve army.">
@@ -431,44 +151,44 @@
         <g fill="none" stroke="currentColor" stroke-width="1.1" stroke-dasharray="2 4" opacity="0.85">
           <path d="M 580,354 L 553,354" marker-end="url(#arrow)"></path>
         </g>
-        <text class="mono" x="610" y="410" font-size="9.5" fill="currentColor" opacity="0.8" text-anchor="middle">historical precondition &middot; Part VIII</text>
+        <text x="610" y="410" font-size="9.5" fill="currentColor" opacity="0.8" text-anchor="middle">historical precondition &middot; Part VIII</text>
 
         <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.85">
           <path d="M 150,593 C 62,540 62,430 250,378" marker-end="url(#arrow)"></path>
         </g>
-        <text class="mono" x="62" y="470" font-size="10.5" fill="currentColor" opacity="0.85" text-anchor="middle" transform="rotate(-90 62 470)">reproduces labour-power</text>
+        <text x="62" y="470" font-size="10.5" fill="currentColor" opacity="0.85" text-anchor="middle" transform="rotate(-90 62 470)">reproduces labour-power</text>
 
         <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.85">
           <path d="M 280,789 C 22,650 22,340 250,256" marker-end="url(#arrow)"></path>
         </g>
-        <text class="mono" x="22" y="610" font-size="10.5" fill="currentColor" opacity="0.85" text-anchor="middle" transform="rotate(-90 22 610)">re-enters circulation as more capital</text>
+        <text x="22" y="610" font-size="10.5" fill="currentColor" opacity="0.85" text-anchor="middle" transform="rotate(-90 22 610)">re-enters circulation as more capital</text>
 
         <g class="node-hit" tabindex="0" role="button" data-term="commodity" aria-label="Jump to glossary: Commodity">
-          <rect x="280" y="20" width="240" height="56" fill="var(--paper-raised)" stroke="currentColor" stroke-width="1.3"></rect>
+          <rect x="280" y="20" width="240" height="56" fill="var(--bg-subtle)" stroke="currentColor" stroke-width="1.3"></rect>
           <text x="400" y="43" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">COMMODITY</text>
-          <text x="400" y="60" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.75" font-family="var(--font-mono)">use-value + value</text>
+          <text x="400" y="60" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.75">use-value + value</text>
         </g>
 
         <g class="node-hit" tabindex="0" role="button" data-term="money" aria-label="Jump to glossary: Money">
-          <rect x="300" y="126" width="200" height="48" fill="var(--paper-raised)" stroke="currentColor" stroke-width="1.3"></rect>
+          <rect x="300" y="126" width="200" height="48" fill="var(--bg-subtle)" stroke="currentColor" stroke-width="1.3"></rect>
           <text x="400" y="147" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">MONEY</text>
-          <text x="400" y="163" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.75" font-family="var(--font-mono)">universal equivalent</text>
+          <text x="400" y="163" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.75">universal equivalent</text>
         </g>
 
         <g class="node-hit" tabindex="0" role="button" data-term="capital" aria-label="Jump to glossary: General formula for capital">
-          <rect x="250" y="224" width="300" height="56" fill="var(--paper-raised)" stroke="var(--accent)" stroke-width="2"></rect>
-          <text x="400" y="248" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--accent-strong)" font-family="var(--font-mono)">CAPITAL &nbsp;M &ndash; C &ndash; M&prime;</text>
+          <rect x="250" y="224" width="300" height="56" fill="var(--bg-subtle)" stroke="currentColor" stroke-width="2.4"></rect>
+          <text x="400" y="248" text-anchor="middle" font-size="13.5" font-weight="700" fill="currentColor">CAPITAL &nbsp;M &ndash; C &ndash; M&prime;</text>
           <text x="400" y="266" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.75">value that valorizes itself</text>
         </g>
 
         <g class="node-hit" tabindex="0" role="button" data-term="labour-power" aria-label="Jump to glossary: Labour-power">
-          <rect x="250" y="330" width="300" height="52" fill="var(--paper-raised)" stroke="currentColor" stroke-width="1.3"></rect>
+          <rect x="250" y="330" width="300" height="52" fill="var(--bg-subtle)" stroke="currentColor" stroke-width="1.3"></rect>
           <text x="400" y="352" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">LABOUR-POWER</text>
-          <text x="400" y="369" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.75" font-family="var(--font-mono)">bought as a commodity</text>
+          <text x="400" y="369" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.75">bought as a commodity</text>
         </g>
 
         <g class="node-hit" tabindex="0" role="button" data-term="primitive-accumulation" aria-label="Jump to glossary: Primitive accumulation">
-          <rect x="580" y="316" width="200" height="76" fill="var(--paper-raised)" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"></rect>
+          <rect x="580" y="316" width="200" height="76" fill="var(--bg-subtle)" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"></rect>
           <text x="680" y="340" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">PRIMITIVE</text>
           <text x="680" y="354" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">ACCUMULATION</text>
           <text x="680" y="371" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.75">dispossession from</text>
@@ -476,69 +196,68 @@
         </g>
 
         <g aria-label="The working day, split into paid and unpaid labour">
-          <rect x="70" y="432" width="360" height="84" fill="var(--paper-raised)" stroke="currentColor" stroke-width="1.3"></rect>
-          <rect x="430" y="432" width="300" height="84" fill="var(--accent)" stroke="var(--accent-strong)" stroke-width="1.3"></rect>
+          <rect x="70" y="432" width="360" height="84" fill="var(--bg-subtle)" stroke="currentColor" stroke-width="1.3"></rect>
+          <rect x="430" y="432" width="300" height="84" fill="currentColor" stroke="currentColor" stroke-width="1.3"></rect>
           <text x="250" y="455" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">NECESSARY LABOUR</text>
-          <text x="250" y="472" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.75" font-family="var(--font-mono)">paid &middot; reproduces the wage</text>
-          <text x="580" y="455" text-anchor="middle" font-size="12.5" font-weight="700" fill="#F7ECE6">SURPLUS LABOUR</text>
-          <text x="580" y="472" text-anchor="middle" font-size="10" fill="#F7ECE6" opacity="0.9" font-family="var(--font-mono)">unpaid &middot; the capitalist's gain</text>
-          <text x="400" y="500" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.7" font-family="var(--font-mono)">&mdash; THE WORKING DAY &mdash;</text>
+          <text x="250" y="472" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.75">paid &middot; reproduces the wage</text>
+          <text x="580" y="455" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--bg-app)">SURPLUS LABOUR</text>
+          <text x="580" y="472" text-anchor="middle" font-size="10" fill="var(--bg-app)" opacity="0.9">unpaid &middot; the capitalist's gain</text>
+          <text x="400" y="534" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.7">&mdash; THE WORKING DAY &mdash;</text>
         </g>
 
         <g class="node-hit" tabindex="0" role="button" data-term="wages" aria-label="Jump to glossary: Wages">
-          <rect x="150" y="568" width="200" height="50" fill="var(--paper-raised)" stroke="currentColor" stroke-width="1.3"></rect>
+          <rect x="150" y="568" width="200" height="50" fill="var(--bg-subtle)" stroke="currentColor" stroke-width="1.3"></rect>
           <text x="250" y="590" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">WAGES</text>
-          <text x="250" y="606" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.75" font-family="var(--font-mono)">variable capital, v</text>
+          <text x="250" y="606" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.75">variable capital, v</text>
         </g>
 
         <g class="node-hit" tabindex="0" role="button" data-term="surplus-value" aria-label="Jump to glossary: Surplus-value">
-          <rect x="470" y="568" width="220" height="50" fill="var(--paper-raised)" stroke="var(--accent)" stroke-width="2"></rect>
-          <text x="580" y="590" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent-strong)">SURPLUS-VALUE</text>
-          <text x="580" y="606" text-anchor="middle" font-size="9.5" fill="var(--accent-strong)" opacity="0.85" font-family="var(--font-mono)">s &nbsp;=&nbsp; unpaid labour, realized</text>
+          <rect x="470" y="568" width="220" height="50" fill="var(--bg-subtle)" stroke="currentColor" stroke-width="2.4"></rect>
+          <text x="580" y="590" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">SURPLUS-VALUE</text>
+          <text x="580" y="606" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.85">s &nbsp;=&nbsp; unpaid labour, realized</text>
         </g>
 
         <g class="node-hit" tabindex="0" role="button" data-term="absolute-surplus-value" aria-label="Jump to glossary: Absolute surplus-value">
-          <rect x="300" y="660" width="220" height="58" fill="var(--paper-raised)" stroke="currentColor" stroke-width="1.3"></rect>
+          <rect x="300" y="660" width="220" height="58" fill="var(--bg-subtle)" stroke="currentColor" stroke-width="1.3"></rect>
           <text x="410" y="682" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">ABSOLUTE SURPLUS-VALUE</text>
-          <text x="410" y="698" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.75" font-family="var(--font-mono)">lengthen the working day</text>
-          <text x="410" y="710" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.75" font-family="var(--font-mono)">Part III</text>
+          <text x="410" y="698" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.75">lengthen the working day</text>
+          <text x="410" y="710" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.75">Part III</text>
         </g>
 
         <g class="node-hit" tabindex="0" role="button" data-term="relative-surplus-value" aria-label="Jump to glossary: Relative surplus-value">
-          <rect x="545" y="660" width="235" height="66" fill="var(--paper-raised)" stroke="currentColor" stroke-width="1.3"></rect>
+          <rect x="545" y="660" width="235" height="66" fill="var(--bg-subtle)" stroke="currentColor" stroke-width="1.3"></rect>
           <text x="662" y="680" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">RELATIVE SURPLUS-VALUE</text>
-          <text x="662" y="696" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.75" font-family="var(--font-mono)">raise productivity &middot; Part IV</text>
-          <text x="662" y="708" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.75" font-family="var(--font-mono)">co-op &rarr; manufacture &rarr; machinery</text>
+          <text x="662" y="696" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.75">raise productivity &middot; Part IV</text>
+          <text x="662" y="708" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.75">co-op &rarr; manufacture &rarr; machinery</text>
         </g>
 
         <g class="node-hit" tabindex="0" role="button" data-term="accumulation" aria-label="Jump to glossary: Accumulation of capital">
-          <rect x="280" y="760" width="260" height="54" fill="var(--paper-raised)" stroke="var(--accent)" stroke-width="2"></rect>
-          <text x="410" y="782" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent-strong)">ACCUMULATION OF CAPITAL</text>
-          <text x="410" y="798" text-anchor="middle" font-size="9.5" fill="var(--accent-strong)" opacity="0.85" font-family="var(--font-mono)">surplus-value reconverted into capital</text>
+          <rect x="280" y="760" width="260" height="54" fill="var(--bg-subtle)" stroke="currentColor" stroke-width="2.4"></rect>
+          <text x="410" y="782" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">ACCUMULATION OF CAPITAL</text>
+          <text x="410" y="798" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.85">surplus-value reconverted into capital</text>
         </g>
 
         <g class="node-hit" tabindex="0" role="button" data-term="organic-composition" aria-label="Jump to glossary: Organic composition of capital">
-          <rect x="150" y="856" width="220" height="58" fill="var(--paper-raised)" stroke="currentColor" stroke-width="1.3"></rect>
+          <rect x="150" y="856" width="220" height="58" fill="var(--bg-subtle)" stroke="currentColor" stroke-width="1.3"></rect>
           <text x="260" y="878" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">CONCENTRATION &amp;</text>
           <text x="260" y="893" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">CENTRALIZATION</text>
-          <text x="260" y="907" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75" font-family="var(--font-mono)">fewer, larger capitals</text>
+          <text x="260" y="907" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">fewer, larger capitals</text>
         </g>
 
         <g class="node-hit" tabindex="0" role="button" data-term="reserve-army" aria-label="Jump to glossary: Industrial reserve army">
-          <rect x="430" y="856" width="280" height="66" fill="var(--paper-raised)" stroke="currentColor" stroke-width="1.3"></rect>
+          <rect x="430" y="856" width="280" height="66" fill="var(--bg-subtle)" stroke="currentColor" stroke-width="1.3"></rect>
           <text x="570" y="878" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">INDUSTRIAL RESERVE ARMY</text>
-          <text x="570" y="894" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75" font-family="var(--font-mono)">relative surplus population</text>
-          <text x="570" y="907" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75" font-family="var(--font-mono)">Part VII, Ch. 25</text>
+          <text x="570" y="894" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">relative surplus population</text>
+          <text x="570" y="907" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">Part VII, Ch. 25</text>
         </g>
       </svg>
-      <figcaption>The chain Volume&nbsp;I traces, Part by Part: a commodity's value becomes money (Part&nbsp;I); money advanced to make more money is capital (Part&nbsp;II); capital buys labour-power, whose working day splits into paid and unpaid time &mdash; the width of the red segment above is illustrative, not fixed, since widening it is exactly what Parts&nbsp;III&ndash;V describe two ways of doing; the resulting surplus-value is reconverted into more capital (Part&nbsp;VII), which both re-enters circulation and produces, as its own by-products, concentrated capitals and an industrial reserve army whose existence keeps wages down. Primitive accumulation (Part&nbsp;VIII, dashed) is not a step in this cycle but its historical precondition: the prior separation of producers from the means of production that made labour-power a commodity in the first place.</figcaption>
+      <figcaption>The chain Volume&nbsp;I traces, Part by Part: a commodity's value becomes money (Part&nbsp;I); money advanced to make more money is capital (Part&nbsp;II); capital buys labour-power, whose working day splits into paid and unpaid time &mdash; the width of the filled segment above is illustrative, not fixed, since widening it is exactly what Parts&nbsp;III&ndash;V describe two ways of doing; the resulting surplus-value is reconverted into more capital (Part&nbsp;VII), which both re-enters circulation and produces, as its own by-products, concentrated capitals and an industrial reserve army whose existence keeps wages down. Primitive accumulation (Part&nbsp;VIII, dashed) is not a step in this cycle but its historical precondition: the prior separation of producers from the means of production that made labour-power a commodity in the first place.</figcaption>
     </figure>
   </section>
 
-  <!-- ================= FOLIO III ================= -->
-  <section class="folio" id="structure">
-    <div class="folio-head"><span class="num">FOLIO&nbsp;III</span><h2>Contents</h2></div>
-    <p class="lede">Volume&nbsp;I's own table of contents, eight Parts and thirty-three chapters, in the standard English (Moore &amp; Aveling) chapter numbering.</p>
+  <section class="page-section" id="structure">
+    <h2>Contents</h2>
+    <p>Volume&nbsp;I's own table of contents, eight Parts and thirty-three chapters, in the standard English (Moore &amp; Aveling) chapter numbering.</p>
 
     <div class="toc">
       <div class="toc-part">
@@ -581,28 +300,23 @@
         <h3>The So-Called Primitive Accumulation</h3>
         <ul class="chapters"><li>26. The Secret of Primitive Accumulation</li><li>27&ndash;30. Expropriation &amp; the Agricultural Revolution</li><li>31. Genesis of the Industrial Capitalist</li><li>32. Historical Tendency of Capitalist Accumulation</li><li>33. The Modern Theory of Colonisation</li></ul>
       </div>
-    </div>
   </section>
 
-  <!-- ================= FOLIO IV ================= -->
-  <section class="folio" id="glossary">
-    <div class="folio-head"><span class="num">FOLIO&nbsp;IV</span><h2>Terms</h2></div>
-    <p class="lede">Twenty-three working terms, defined as Volume&nbsp;I uses them. Search to filter; click a term to open it.</p>
+  <section class="page-section" id="glossary">
+    <h2>Terms</h2>
+    <p>Twenty-three working terms, defined as Volume&nbsp;I uses them. Search to filter; click a term to open it.</p>
 
     <div class="glossary-tools">
       <input type="text" id="glossary-filter" placeholder="Filter terms &hellip; e.g. &ldquo;wages&rdquo; or &ldquo;fetish&rdquo;" aria-label="Filter glossary terms">
-      <span class="glossary-count mono" id="glossary-count" role="status"></span>
+      <span class="glossary-count" id="glossary-count" role="status"></span>
     </div>
 
-    <dl class="glossary" id="glossary-list">
-      <!-- entries injected as static markup below -->
-    </dl>
+    <dl class="glossary" id="glossary-list"></dl>
   </section>
 
-  <!-- ================= FOLIO V ================= -->
-  <section class="folio" id="quotes">
-    <div class="folio-head"><span class="num">FOLIO&nbsp;V</span><h2>Entries</h2></div>
-    <p class="lede">Six passages, cited by Part and Chapter rather than page, in the Moore &amp; Aveling translation.</p>
+  <section class="page-section" id="quotes">
+    <h2>Entries</h2>
+    <p>Six passages, cited by Part and Chapter rather than page, in the Moore &amp; Aveling translation.</p>
 
     <div class="ledger-entries">
       <div class="ledger-entry">
@@ -635,13 +349,11 @@
         <blockquote>&ldquo;Accumulate, accumulate! That is Moses and the prophets!&rdquo;</blockquote>
         <p class="gloss">On the conversion of surplus-value into capital &mdash; accumulation for its own sake, as the classical economists' first commandment.</p>
       </div>
-    </div>
   </section>
 
-  <footer class="colophon">
-    Compendium to Karl Marx, <em>Capital</em>, Volume&nbsp;I (1867) &middot; Moore &amp; Aveling translation, standard chapter numbering &middot; prepared as a reading companion, not a substitute for the text.
-  </footer>
-
+  <footer class="page-footer">Compendium to Karl Marx, <em>Capital</em>, Volume&nbsp;I (1867) &middot; Moore &amp; Aveling translation, standard chapter numbering &middot; prepared as a reading companion, not a substitute for the text.</footer>
+  <footer class="site-footer"><span><em>Imprint</em> · Maurice-Frank · KVK 80834000 · sans tracking, sans cookies, and sans analytics</span><a href="#">Back to top ↑</a></footer>
+</main>
 </div>
 
 <script>
@@ -689,7 +401,7 @@
     var btn = document.createElement('button');
     btn.className = 'entry-head';
     btn.setAttribute('aria-expanded', 'false');
-    btn.innerHTML = '<span class="term">' + entry.term + '</span><span class="sym mono">+</span>';
+    btn.innerHTML = '<span class="term">' + entry.term + '</span><span class="sym">+</span>';
     dt.appendChild(btn);
 
     var dd = document.createElement('dd');
@@ -760,20 +472,6 @@
   filterInput.addEventListener('input', applyFilter);
   applyFilter();
 
-  var railLinks = Array.prototype.slice.call(document.querySelectorAll('.rail a'));
-  var sections = railLinks.map(function(a){ return document.getElementById(a.getAttribute('data-target')); });
-  function setActive(){
-    var pos = window.scrollY + 140;
-    var current = sections[0];
-    sections.forEach(function(s){ if (s && s.offsetTop <= pos) current = s; });
-    railLinks.forEach(function(a){
-      var on = !!current && a.getAttribute('data-target') === current.id;
-      a.classList.toggle('active', on);
-      if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
-    });
-  }
-  window.addEventListener('scroll', setActive, { passive: true });
-  setActive();
 })();
 </script>
 </body>

@@ -1,12 +1,17 @@
 /motion-still /motion-stills 301
 /motion-still/ /motion-stills/ 301
-/nl-tax-simulator.html /artifacts/nl-tax-simulator.html 301
-/nl-tax-simulator /artifacts/nl-tax-simulator.html 301
-/2026-08-25 NL tax scenario simulator.html /artifacts/nl-tax-simulator.html 301
+/nl-tax-simulator.html /notes/nl-tax-simulator.html 301
+/nl-tax-simulator /notes/nl-tax-simulator.html 301
+/2026-08-25 NL tax scenario simulator.html /notes/nl-tax-simulator.html 301
 /proposals / 301
 /proposals/ / 301
 /proposals/* / 301
 /podcast/feed.xml https://cdn.maurice-frank.com/morris-media/podcast/feed.xml 302
 /podcast/t/* /podcast/transcript?e=:splat 301
-/artifacts/when-does-the-body-reach-the-mind-during-sleep /writing/when-does-the-body-reach-the-mind-during-sleep 301
-/artifacts/when-does-the-body-reach-the-mind-during-sleep.html /writing/when-does-the-body-reach-the-mind-during-sleep 301
+/artifacts/when-does-the-body-reach-the-mind-during-sleep /notes/when-does-the-body-reach-the-mind-during-sleep 301
+/artifacts/when-does-the-body-reach-the-mind-during-sleep.html /notes/when-does-the-body-reach-the-mind-during-sleep 301
+/writing/when-does-the-body-reach-the-mind-during-sleep /notes/when-does-the-body-reach-the-mind-during-sleep 301
+/writing/when-does-the-body-reach-the-mind-during-sleep.html /notes/when-does-the-body-reach-the-mind-during-sleep 301
+/soil-history /notes/soil-history/ 301
+/soil-history/* /notes/soil-history/:splat 301
+/artifacts/* /notes/:splat 301

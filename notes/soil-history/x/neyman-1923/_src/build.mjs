@@ -1,5 +1,5 @@
 // Builds ../index.html: Neyman 1923, potential outcomes on a simulated field.
-//   node soil-history/x/neyman-1923/_src/build.mjs [path/to/soilytix-illustration]
+//   node notes/soil-history/x/neyman-1923/_src/build.mjs [path/to/soilytix-illustration]
 // Kit (anatomy iso core + tokens, MIT) and page shell come from the illustration skill; the first frame is
 // rendered here so the page reads without script. Output is committed; nothing runs at serve time.
 import { readFileSync, writeFileSync } from "node:fs";

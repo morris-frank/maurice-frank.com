@@ -1,5 +1,5 @@
 // Builds ../index.html: Besag & Higdon 1999 in the Soilytix illustration style, unbranded.
-//   node soil-history/x/besag-higdon-1999/_src/build.mjs [path/to/soilytix-illustration]
+//   node notes/soil-history/x/besag-higdon-1999/_src/build.mjs [path/to/soilytix-illustration]
 // Kit (anatomy iso core + tokens, MIT) and page shell come from the skill; the first frame is rendered
 // here so the page reads without script. Output is committed; nothing runs at serve time.
 import { readFileSync, writeFileSync } from "node:fs";

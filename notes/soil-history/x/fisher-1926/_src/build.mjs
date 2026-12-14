@@ -1,5 +1,5 @@
 // Builds ../index.html: the Fisher 1926 figure, drawn with the soilytix-illustration kit.
-//   node soil-history/x/fisher-1926/_src/build.mjs [path/to/soilytix-illustration]
+//   node notes/soil-history/x/fisher-1926/_src/build.mjs [path/to/soilytix-illustration]
 // Kit (anatomy iso core + Soilytix tokens, MIT) and page shell come from the skill; the first frame is rendered
 // here so the page reads without script. Output is committed; nothing runs at serve time.
 import { readFileSync, writeFileSync } from "node:fs";

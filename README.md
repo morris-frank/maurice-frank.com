@@ -23,9 +23,9 @@
 | Path | What |
 |---|---|
 | `index.html`, `style.css`, `tokens.css` | the whole site |
-| `page.css` | the shell for long-form pages (artifacts, soil history): sidebar, sections, tables |
-| `artifacts/` | standalone interactive pages, e.g. the NL tax simulator |
-| `writing/`, `writing.css` | long-form notes and their index, set in ETbb (`assets/fonts/etbb/`, from the CTAN `etbb` package) |
+| `page.css` | the shell for long-form pages (notes): sidebar, sections, tables |
+| `notes/` | long-form and interactive pages: soil history, the sleep review, the NL tax simulator, the value ledger |
+| `writing/`, `writing.css` | the notes' index, and their ETbb reading column (`assets/fonts/etbb/`, from the CTAN `etbb` package) |
 | `drift/` | Drift, the endless downtempo generator (built output and valley plates) |
 | `tools/drift/` | Drift's source: `pnpm install && pnpm build` writes `drift/` |
 | `motion-stills/` | the motion-stills gallery page |
