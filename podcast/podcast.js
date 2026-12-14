@@ -3,10 +3,6 @@
 const CDN = 'https://cdn.maurice-frank.com/morris-media/podcast/';
 const params = new URLSearchParams(location.search);
 const base = (params.get('data') || CDN).replace(/\/?$/, '/');
-/* ?edit=<local mirror path> (once, kept in this browser; ?edit= forgets it) adds an "Edit notes" link that
-   opens the episode's notes file in Zed. Only my machine has the mirror, so the path is never in the page. */
-if (params.has('edit')) params.get('edit') ? localStorage.setItem('podcast-edit', params.get('edit').replace(/\/$/, '')) : localStorage.removeItem('podcast-edit');
-const EDIT = localStorage.getItem('podcast-edit');
 const local = (u) => (u && u.startsWith(CDN) ? base + u.slice(CDN.length) : u);
 
 function h(tag, attrs = {}, ...kids) {
@@ -275,8 +271,7 @@ const actions = (ep) => h('p', { class: 'detail-actions' },
     ? downloadButton(local(ep.audio.url), '#i-file-audio', 'Audio', `Audio download (${ext(ep.audio.url)}, ${mb(ep.audio.size)})`, `${fileStem(ep)}.${ext(ep.audio.url)}`, ep)
     : fileLink(local(ep.audio.url), '#i-file-pdf', 'Document', `Document PDF (${mb(ep.audio.size)})`, ep),
   ep.transcript?.pdf ? fileLink(local(ep.transcript.pdf), '#i-file-pdf', 'PDF', 'PDF transcript', ep) : null,
-  ep.transcript?.md ? downloadButton(local(ep.transcript.md), '#i-file-md', 'Markdown', 'Markdown transcript download', `${fileStem(ep)}.md`, ep) : null,
-  EDIT && ep.audio.url.startsWith(CDN) ? fileLink(encodeURI(`zed://file${EDIT}/${ep.audio.url.slice(CDN.length).split('/')[0]}/${ep.id}.notes.md`), '#i-pencil', 'Notes', 'Edit notes', ep) : null);
+  ep.transcript?.md ? downloadButton(local(ep.transcript.md), '#i-file-md', 'Markdown', 'Markdown transcript download', `${fileStem(ep)}.md`, ep) : null);
 
 /* The list: one row per episode, a link to #<id> stretched over the row; copy sits above it. */
 const rows = new Map();
@@ -294,24 +289,10 @@ function episode(ep) {
       h('h2', {}, link),
       h('p', { class: 'ep-meta' },
         h('time', { datetime: ep.date.slice(0, 10) }, day(ep.date)), ' · ', plural(n, 'source'),
-        ep.notes?.length ? [' · ', h('span', { class: 'ep-notes' }, h('img', { src: '../favicon.jpg', alt: '' }), plural(ep.notes.length, 'note'))] : null)),
+        ep.shortlist ? [' · ', h('span', { class: 'ep-short' }, 'Shortlist')] : null)),
     ep.transcript?.md ? copyButton(ep, 'ep-copy') : h('span'));
   rows.set(ep.id, row);
   return row;
-}
-
-/* My listening notes: a leading m:ss or h:mm:ss becomes a button that plays the episode from there. */
-function note(ep, x) {
-  const m = x.match(/^(?:(\d+):)?(\d{1,2}):(\d{2})\s+(.*)$/);
-  if (!m || !playable(ep)) return h('li', {}, x);
-  const t = (Number(m[1] || 0) * 60 + Number(m[2])) * 60 + Number(m[3]);
-  const btn = h('button', { type: 'button', class: 'note-time', 'aria-label': `Play from ${clock(t)}` }, clock(t));
-  btn.addEventListener('click', () => {
-    const { audio, btn: play } = player(ep);
-    audio.currentTime = t;
-    if (audio.paused) play.click();
-  });
-  return h('li', {}, btn, ' ', m[4]);
 }
 
 /* With a revoicing, a tiny "orig"/"rev" mark on the play button's corner switches the voice: swaps the
@@ -339,7 +320,7 @@ function withVoice(ep) {
   return p.el;
 }
 
-/* The detail column: head, player and file actions, summary, notes and sources, then the transcript. */
+/* The detail column: head, player and file actions, summary and sources, then the transcript. */
 const episodes = new Map();
 const transcripts = new Map();
 const TITLE = document.title;
@@ -423,10 +404,6 @@ function detail(ep) {
     h('div', { class: 'detail-controls' }, playable(ep) ? withVoice(ep) : null, actions(ep)),
     // Summary, sources and transcript share one scroller in the wide layout; the copy button sticks in its corner.
     h('div', { class: 'detail-scroll', tabindex: '0', role: 'region', 'aria-label': 'Summary, sources and transcript' },
-      // My notes first, signed, apart from the machine-made summary below them.
-      ep.notes?.length ? h('aside', { class: 'my-notes', 'aria-label': 'My notes' },
-        h('p', { class: 'my-notes-by' }, h('img', { src: '../favicon.jpg', alt: '', width: 24, height: 24 }), h('span', {}, 'Maurice’s notes')),
-        h('ul', { class: 'notes' }, ep.notes.map((x) => note(ep, x)))) : null,
       ep.summary.length ? h('div', { class: 'summary' },
         ep.notebook.title && ep.notebook.title !== ep.title ? h('h3', { class: 'summary-title' }, ep.notebook.title) : null,
         ep.summary.map((x) => h('p', {}, x))) : null,
@@ -534,17 +511,17 @@ function close() {
   route(true);
 }
 
-/* Search (⌘K / Ctrl+K): every term must appear in the episode's title, summary, tags, notes, sources or
+/* Search (⌘K / Ctrl+K): every term must appear in the episode's title, summary, tags, sources or
    transcript. Results show in an overlay; transcripts (search.json) load on first open; a transcript hit
    quotes its passage. Arrow keys pick a result, Enter opens it. */
 let texts = null;
 // The search handed to Claude or ChatGPT: where the episodes and transcripts are, and what to answer with.
 const ask = (q) => `Search Maurice Frank's audio overviews (${location.origin}${location.pathname}) for: ${q}
 
-The episode index, with titles, summaries, tags, notes and sources, is ${base}episodes.json. The full transcripts, as plain text keyed by episode id, are in ${base}search.json. Fetch both, find the episodes that match best, and for each give its title, its link (${location.origin}${location.pathname}#<id>) and the passage that matches, quoted.`;
+The episode index, with titles, summaries, tags and sources, is ${base}episodes.json. The full transcripts, as plain text keyed by episode id, are in ${base}search.json. Fetch both, find the episodes that match best, and for each give its title, its link (${location.origin}${location.pathname}#<id>) and the passage that matches, quoted.`;
 function search(eps) {
   const dlg = $('search-dialog'), input = $('search'), list = $('search-results');
-  const hay = (ep) => [ep.title, ...ep.summary, ...(ep.tags || []), ...(ep.notes || []), ...ep.sources.map((s) => s.citation), texts?.[ep.id] || ''].join(' ').toLowerCase();
+  const hay = (ep) => [ep.title, ...ep.summary, ...(ep.tags || []), ...ep.sources.map((s) => s.citation), texts?.[ep.id] || ''].join(' ').toLowerCase();
   const passage = (t, term) => {
     const i = t.toLowerCase().indexOf(term);
     if (i < 0) return null;
@@ -623,25 +600,42 @@ const TOPIC_NOTES = {
   Systems: 'Feedback, complexity and how parts become a whole.',
 };
 
-/* Topics: the episodes' tags as a filter in the sidebar; one at a time, pressing it again shows all. */
-function topics(eps) {
+/* Filters in the sidebar: the shortlist (episodes I marked with `podcast.py star`), then the episodes' tags as
+   topics, one at a time. Pressing a filter again lifts it; the shortlist narrows whichever topic is chosen. */
+function filters(eps) {
   const intro = [$('intro-title').textContent, [...$('intro-text').childNodes]];
   const n = new Map();
   for (const ep of eps) for (const t of ep.tags || []) n.set(t, (n.get(t) || 0) + 1);
-  if (!n.size) return;
-  let on = null;
+  const starred = eps.filter((ep) => ep.shortlist).length;
+  if (!n.size && !starred) return;
+  let on = null, short = false;
+  const apply = () => {
+    for (const ep of eps) rows.get(ep.id).hidden = (Boolean(on) && !ep.tags?.includes(on)) || (short && !ep.shortlist);
+    $('intro-title').textContent = on || (short ? 'Shortlist' : intro[0]);
+    $('intro-text').replaceChildren(...(on ? [TOPIC_NOTES[on] || ''] : short ? [] : intro[1]));
+    const k = eps.filter((ep) => !rows.get(ep.id).hidden).length;
+    announce(on || short ? `${plural(k, 'episode')}${short ? ' on the shortlist' : ''}${on ? ` on ${on}` : ''}` : 'All episodes');
+  };
+  const filter = (label, k) => h('button', { type: 'button', class: 'social-link tag-filter', 'aria-pressed': 'false' }, label, h('span', { class: 'tag-count' }, String(k)));
   const btns = [...n].sort((a, b) => a[0].localeCompare(b[0])).map(([t, k]) => {
-    const b = h('button', { type: 'button', class: 'social-link tag-filter', 'aria-pressed': 'false' }, t, h('span', { class: 'tag-count' }, String(k)));
+    const b = filter(t, k);
     b.addEventListener('click', () => {
       on = on === t ? null : t;
       for (const x of btns) x.setAttribute('aria-pressed', String(x === b && Boolean(on)));
-      for (const ep of eps) rows.get(ep.id).hidden = Boolean(on) && !ep.tags?.includes(on);
-      $('intro-title').textContent = on || intro[0];
-      $('intro-text').replaceChildren(...(on ? [TOPIC_NOTES[on] || ''] : intro[1]));
-      announce(on ? `${plural(k, 'episode')} on ${t}` : 'All episodes');
+      apply();
     });
     return b;
   });
+  if (starred) {
+    const b = filter('Shortlist', starred);
+    b.classList.add('shortlist-filter');
+    b.addEventListener('click', () => {
+      short = !short;
+      b.setAttribute('aria-pressed', String(short));
+      apply();
+    });
+    $('tags').append(b);
+  }
   $('tags').append(...btns);
   $('tags').hidden = false;
 }
@@ -658,7 +652,7 @@ async function main() {
     const listed = data.episodes.filter((ep) => !ep.unlisted);
     $('episodes').append(...listed.map(episode));
     search(listed);
-    topics(listed);
+    filters(listed);
     status.hidden = true;
     route(false);
     addEventListener('popstate', () => route(true));
