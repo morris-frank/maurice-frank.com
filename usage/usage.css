@@ -425,6 +425,9 @@ tfoot td {
 .sources { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 8px; }
 .sources li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; }
 .sources .src-sub { text-align: right; white-space: nowrap; }
+.sources .src-part { padding: 0 0 0 0.9rem; font-size: 0.68rem; color: var(--text-muted); }
+.sources .src-part .src { font-weight: 400; color: inherit; }
+.sources .src-part .src-sub { font-size: inherit; }
 .facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 8px; }
 .facts dt { color: var(--text-muted); }
 .facts dd { margin: 0; overflow-wrap: anywhere; }

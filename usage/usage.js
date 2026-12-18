@@ -1038,24 +1038,32 @@ ${withCost ? (withPaid ? costCell(paidRows[rows.indexOf(row)], paidParts(rows.in
 
   function renderProvenance(report, rows, series, noun, url) {
     const { meta } = report;
-    const sourceCost = (p) => (p.totalCost == null || p.costSource === 'unavailable' ? ABSENT : wholeUsd(p.totalCost));
-    const source = (label, cost, count) => `<li><span class="src">${esc(label)}</span><span class="src-sub num">${meta.costIncluded ? cost : ''}</span><span class="src-sub num">${count}</span></li>`;
-    // Local agents split by agent: days each one ran and its cost, from the agent rows that come from local logs only; rows mixing sources stay in the remainder, so the parts add up to the source's total.
-    const localAgents = (p) => {
+    const cost = (usd) => (meta.costIncluded && usd != null ? wholeUsd(usd) : meta.costIncluded ? ABSENT : '');
+    const line = (cls, label, usd, count) => `<li class="${cls}"><span class="src">${esc(label)}</span><span class="src-sub num">${cost(usd)}</span><span class="src-sub num">${count}</span></li>`;
+    // Every source as a part (platforms, and local agents split by agent from the rows that come from local logs only; rows mixing sources stay in the remainder, so the parts add up to the source's total), collapsed by company.
+    const parts = [];
+    const add = (group, label, usd, count) => parts.push({ group, label, usd, count });
+    for (const p of meta.providers) {
+      const usd = p.totalCost == null || p.costSource === 'unavailable' ? null : p.totalCost;
+      if (vendorOf(p.id) !== 'local' || !report.daily) { add(groupOf(vendorOf(p.id), p.label), p.label, usd, `${p.recordCount.toLocaleString('en-US')} rows`); continue; }
       const byAgent = new Map();
       report.daily.forEach((day) => day.agentBreakdowns?.forEach((a) => {
         if (a.providers?.length !== 1 || a.providers[0] !== p.id) return;
         const seen = byAgent.get(a.id) ?? { days: 0, cost: 0 };
         byAgent.set(a.id, { days: seen.days + 1, cost: seen.cost + (a.cost ?? 0) });
       }));
-      const parts = [...byAgent].sort((x, y) => y[1].cost - x[1].cost);
-      const rest = (p.totalCost ?? 0) - parts.reduce((sum, [, v]) => sum + v.cost, 0);
-      return parts.map(([id, v]) => source(canonicalName(id), wholeUsd(v.cost), `${v.days} ${v.days === 1 ? 'day' : 'days'}`)).join('')
-        + (meta.costIncluded && rest >= 0.5 ? source('Other local agents', wholeUsd(rest), '') : '');
-    };
-    const sources = `<ul class="sources">${meta.providers.map((p) => (vendorOf(p.id) === 'local' && report.daily
-      ? localAgents(p)
-      : source(p.label, sourceCost(p), `${p.recordCount.toLocaleString('en-US')} rows`))).join('')}</ul>`;
+      for (const [id, v] of byAgent) add(groupOf(vendorOf(id), 'Other local agents'), canonicalName(id), v.cost, `${v.days} ${v.days === 1 ? 'day' : 'days'}`);
+      const rest = (p.totalCost ?? 0) - [...byAgent.values()].reduce((sum, v) => sum + v.cost, 0);
+      if (meta.costIncluded && rest >= 0.5) add('Other local agents', 'Unattributed', rest, '');
+    }
+    const groups = new Map();
+    for (const part of parts) groups.set(part.group, [...(groups.get(part.group) ?? []), part]);
+    const total = (list) => (list.some((x) => x.usd != null) ? list.reduce((sum, x) => sum + (x.usd ?? 0), 0) : null);
+    const sources = `<ul class="sources">${[...groups].sort((a, b) => (a[0] === 'Other local agents') - (b[0] === 'Other local agents') || (total(b[1]) ?? 0) - (total(a[1]) ?? 0)).map(([group, list]) => {
+      list.sort((a, b) => (b.usd ?? 0) - (a.usd ?? 0));
+      const sub = list.length > 1 ? list.map((x) => line('src-part', x.label, x.usd, x.count)).join('') : '';
+      return line('', group, total(list), list.length > 1 ? '' : list[0].count) + sub;
+    }).join('')}</ul>`;
     const notices = meta.notices.length === 0
       ? '<p>None.</p>'
       : `<ul class="notices">${meta.notices.map((n) => `<li><code>${esc(n.code)}</code> <span class="level">${esc([n.level, n.provider].filter(Boolean).join(' · '))}</span><span class="msg">${esc(n.message)}</span></li>`).join('')}</ul>`;
