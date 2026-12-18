@@ -3533,7 +3533,7 @@ vec2 g_world; // this pixel in frame space, so the crackle stays put while photo
             const MAX_LANE = 10;
             const lane = [];
             const wrap = document.querySelector('.photo-scroller-wrap');
-            if (LANE_EFFECT === 'lens' && wrap) {
+            if (LANE_EFFECT === 'lens' && wrap && matchMedia('(min-width: 900px)').matches) { /* small screens keep the CSS glass ends */
                 wrap.dataset.laneEffect = 'lens';
                 wrap.querySelectorAll('.photo-item:not([hidden])').forEach((item) => {
                     const img = item.querySelector('img');

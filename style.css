@@ -75,7 +75,7 @@ body {
 
 /* Sticky Sidebar */
 .site-sidebar {
-  padding: var(--space-xl) 0 var(--space-lg);
+  padding: var(--space-xl) 0 var(--space-md);
   border-bottom: 1px solid var(--border-hairline);
 }
 
@@ -91,7 +91,7 @@ body {
     overflow-y: auto;
     border-bottom: none;
     border-right: 1px solid var(--border-hairline);
-    padding: var(--space-xl) var(--side-gutter) var(--space-lg) 8px;
+    padding: var(--space-xl) var(--side-gutter) var(--space-md) 8px;
     display: flex;
     flex-direction: column;
     scrollbar-width: none;
@@ -122,7 +122,7 @@ body {
   letter-spacing: -0.03em;
   color: var(--text-primary);
   line-height: 1.15;
-  margin-bottom: var(--space-xs);
+  margin-bottom: 0;
 }
 
 .site-subtitle {
@@ -209,6 +209,12 @@ body {
   .sidebar-nav {
     display: none;
   }
+}
+
+/* Desktop: the nav sits centred in the room between the header and the links at the foot. */
+@media (min-width: 900px) {
+  .sidebar-top { flex: 1 0 auto; display: flex; flex-direction: column; }
+  .sidebar-nav { margin-block: auto; }
 }
 
 /* Sidebar Links */
@@ -328,7 +334,7 @@ body {
 }
 
 .section-header {
-  margin-bottom: 3rem;
+  margin-bottom: 1rem;
   color: var(--text-primary);
 }
 
