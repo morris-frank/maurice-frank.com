@@ -404,6 +404,98 @@ body {
   margin-top: 0;
 }
 
+/* A photo by someone else: the figure carries the section gap, the credit sits in its corner. */
+.focus-figure {
+  position: relative;
+  margin: 9rem 0 0;
+  border-radius: 13px;
+  overflow: hidden;
+}
+
+.focus-figure > .focus-photo,
+.focus-figure > .focus-lens {
+  margin-top: 0;
+}
+
+/* The photographer's logo over the photo, linking to the story it comes from; only the logo is a link. */
+.photo-credit {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  z-index: 1;
+  display: block;
+  width: min(7.5rem, 40%);
+  line-height: 0;
+  filter: drop-shadow(0 0 3px oklch(0 0 0 / 0.7));
+  opacity: 0.92;
+  transition: opacity var(--dur-1) ease;
+}
+
+.photo-credit:hover,
+.photo-credit:focus-visible {
+  opacity: 1;
+}
+
+/* A soft shade under the logo keeps the white mark readable on snow. */
+.photo-credit::before {
+  content: "";
+  position: absolute;
+  inset: -60% -18%;
+  z-index: -1;
+  background: radial-gradient(closest-side, oklch(0 0 0 / 0.5), oklch(0 0 0 / 0.25) 60%, transparent);
+  pointer-events: none;
+}
+
+.photo-lightbox-credit::before {
+  display: none;
+}
+
+.photo-credit img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* In the gallery a credited photo and its logo travel together as one cell. */
+.photo-cell {
+  position: relative;
+  flex: 0 0 auto;
+  display: block;
+  line-height: 0;
+  overflow: hidden;
+}
+
+.photo-cell > .photo-credit {
+  right: 8px;
+  bottom: 8px;
+  width: min(8.5rem, 72%);
+}
+
+.photo-lightbox-credit {
+  position: static;
+  width: 7rem;
+}
+
+.photo-lightbox-credit[hidden] {
+  display: none;
+}
+
+/* The lens shader draws a gallery photo while it is mounted; its preview and image step aside. */
+.photo-item.is-live::before,
+.photo-item.is-live img {
+  visibility: hidden;
+}
+
+.photo-item.is-live:hover canvas,
+.photo-item.is-live:focus-visible canvas {
+  opacity: 0.9;
+}
+
+/* Lanes using the lens drop the glass ends. */
+.media-scroller-wrap[data-lane-effect="lens"] > .edge-blur {
+  display: none;
+}
+
 .focus-lens.is-live > .focus-photo {
   visibility: hidden;
 }
