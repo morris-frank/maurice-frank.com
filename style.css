@@ -408,78 +408,141 @@ body {
   visibility: hidden;
 }
 
-/* Dual Focus List */
-.dual-focus-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-md);
-  margin-top: var(--space-lg);
-  border-top: 1px solid var(--border-hairline);
-  padding-top: var(--space-md);
-}
-
-@media (min-width: 600px) {
-  .dual-focus-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-/* ui-slop-ok: mono-eyebrow — the label is the heading itself, not a kicker above one */
-.focus-col h4 {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-muted);
-  margin-bottom: var(--space-sm);
-}
-
-.focus-list {
-  list-style: none;
-}
-
-.focus-list li {
-  font-size: 0.875rem;
-  color: var(--text-secondary);
-  padding: 4px 0;
-  border-bottom: 1px dashed var(--border-hairline);
+/* Rows (ventures, career, research, software): one grid of lead | body | end, bled past the
+   column so the text lines up with it. Each list sets its lead width; on mobile the end drops under the body. */
+.rows {
+  position: relative;
+  isolation: isolate;
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  list-style: none;
+  padding: 0;
+  margin: 0 calc(-1 * var(--space-sm));
 }
 
-.focus-list li:last-child {
-  border-bottom: none;
-}
-
-.focus-list .tag {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--text-muted);
-}
-
-/* Ventures: logo box on the left spanning date + description; borderless until hovered. */
-.ventures {
+.row {
+  position: relative;
   display: grid;
-}
-
-.venture {
-  display: grid;
-  grid-template-columns: 5rem 1fr;
-  column-gap: var(--space-md);
-  row-gap: var(--space-xs);
-  padding: 0.625rem var(--space-sm) 0.625rem var(--space-md);
+  grid-template-columns: var(--row-lead) minmax(0, 1fr) var(--row-end, auto);
+  column-gap: var(--row-gap, var(--space-md));
+  align-items: var(--row-align, center);
+  padding: 0.5rem var(--space-sm);
   border-radius: 10px;
   color: inherit;
   text-decoration: none;
-  transition: var(--transition-fast);
 }
 
-.venture:hover {
-  background-color: var(--bg-hover);
+.row-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
+.row-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-xs);
+  margin-left: var(--space-sm);
+  text-align: right;
+}
+
+@media (max-width: 599px) {
+  .row {
+    grid-template-columns: var(--row-lead) minmax(0, 1fr);
+    row-gap: var(--space-xs);
+  }
+  .row-lead {
+    grid-row: span 2;
+  }
+  .row-end {
+    grid-column: 2;
+    align-items: flex-start;
+    margin-left: 0;
+    text-align: left;
+  }
+}
+
+.rows--ventures { --row-lead: 5rem; }
+.rows--cv { --row-lead: 6.25rem; --row-gap: var(--space-sm); --row-align: baseline; font-size: 0.875rem; }
+.rows--pubs { --row-end: 9.5rem; }
+.rows--software { --row-lead: 32px; --row-gap: var(--space-sm); }
+
+/* Cards (tools, web apps, audio): one auto-fill grid, bled like the rows. */
+.cards {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--card-min, 14rem), 100%), 1fr));
+  gap: var(--card-gap, var(--space-xs));
+  list-style: none;
+  padding: 0;
+  margin: 0 calc(-1 * var(--space-sm));
+}
+
+.card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  row-gap: 2px;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: 10px;
+}
+
+.cards--wide,
+.cards--media {
+  --card-min: 17rem;
+  --card-gap: var(--space-md);
+}
+
+.cards--media {
+  margin-inline: calc(-1 * var(--space-md));
+}
+
+/* A row's or card's main link covers it; the pills and author toggles sit above as their own controls. */
+.row-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.row-link:focus-visible {
+  outline: none;
+}
+
+a.row:focus-visible,
+:is(.row, .card):has(.row-link:focus-visible) {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+/* Every row and card list shares one highlight that glides to the hovered or focused item. */
+.glide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform var(--dur-2) var(--ease-out), height var(--dur-2) var(--ease-out), opacity var(--dur-1) ease;
+}
+
+.cards > .glide {
+  right: auto;
+  transition: transform var(--dur-2) var(--ease-out), width var(--dur-2) var(--ease-out), height var(--dur-2) var(--ease-out), opacity var(--dur-1) ease;
+}
+
+.is-gliding > .glide {
+  opacity: 1;
+}
+
+/* Ventures: the logo, centred in the lead column. */
 .venture-logo {
-  grid-row: 1 / 3;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -516,14 +579,12 @@ body {
 }
 
 .venture-date {
-  align-self: end;
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--text-muted);
 }
 
 .venture-desc {
-  align-self: start;
   margin: 0;
   font-size: 0.88rem;
   color: var(--text-secondary);
@@ -537,78 +598,39 @@ body {
 }
 
 /* Minimal CV Table */
-.cv-compact-section {
-  margin-top: var(--space-xl);
-  border-top: 1px solid var(--border-hairline);
-  padding-top: var(--space-lg);
-}
-
-/* CV and publications: ordered lists of rows; bled past the column so the row padding lines the text up with it. */
-.cv-list {
-  list-style: none;
-  margin-inline: calc(-1 * var(--space-sm));
-  font-size: 0.875rem;
-}
-
-.cv-row {
-  position: relative;
-  display: grid;
-  grid-template-columns: calc(100px - var(--space-sm)) 1fr auto;
-  align-items: baseline;
-  padding: 0.6rem var(--space-sm);
-  border-radius: 10px;
-}
-
-/* Same column for every publication row, so titles wrap as one column. */
-.pub-list .cv-row {
-  grid-template-columns: calc(100px - var(--space-sm)) 1fr calc(8.5rem + var(--space-md));
-}
-
-.pub-list .cv-detail-col {
-  align-self: start;
-}
-
 /* Only rule in the list: between career and education. */
-.cv-row.cv-edu-start {
+.row.cv-edu-start {
   margin-top: 1px;
 }
 
-.cv-row.cv-edu-start::before {
+.row.cv-edu-start::before {
   content: '';
   position: absolute;
   inset: -1px 0 auto;
   border-top: 1px solid var(--border-hairline);
 }
 
-.cv-date-col {
+.cv-date {
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--text-muted);
   white-space: nowrap;
 }
 
-.cv-title-col {
+.cv-title {
   font-weight: 500;
   color: var(--text-primary);
 }
 
-.cv-title-col a,
-.cv-detail-col a {
+.cv-title a,
+.cv-detail a {
   color: inherit;
   text-decoration: none;
 }
 
-/* Each row is one link: the row's link stretches over it, the author toggle stays on top. */
-.cv-row > span > a::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-
-.cv-detail-col {
+.cv-detail {
   font-size: 0.8rem;
   color: var(--text-muted);
-  text-align: right;
   font-family: var(--font-mono);
 }
 
@@ -661,112 +683,8 @@ button.pub-authors:active {
   font-size: 0.85em;
 }
 
-.pub-list .cv-detail-col {
-  padding-left: var(--space-md);
-}
-
-/* Row hover and keyboard focus: same fill as software rows; focus rings the whole row. */
-.cv-row:hover,
-.cv-row:has(> span > a:focus-visible) {
-  background-color: var(--bg-subtle);
-}
-
-.cv-row > span > a:focus-visible {
-  outline: none;
-}
-
-.cv-row:has(> span > a:focus-visible) {
-  outline: 2px solid var(--text-primary);
-  outline-offset: 2px;
-}
-
-/* Mobile: one column; publications put the journal on the date line, right-aligned, title below. */
-@media (max-width: 550px) {
-  .cv-row {
-    display: flex;
-    flex-direction: column;
-    padding: 0.5rem var(--space-sm);
-  }
-  .cv-row > span {
-    padding: 1px 0;
-  }
-  .cv-detail-col {
-    text-align: left;
-  }
-  .pub-list .cv-row {
-    flex-flow: row wrap;
-    align-items: baseline;
-  }
-  .pub-list .cv-detail-col {
-    align-self: baseline;
-    margin-left: auto;
-    padding-left: var(--space-md);
-    text-align: right;
-  }
-  .pub-list .cv-title-col {
-    order: 1;
-    flex-basis: 100%;
-  }
-}
-
-/* Software & GitHub Items */
-.software-list {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-}
-
-.software-glide {
-  position: absolute;
-  top: 0;
-  left: calc(-1 * var(--space-sm));
-  right: calc(-1 * var(--space-sm));
-  z-index: -1;
-  border-radius: 10px;
-  background: var(--bg-subtle);
-  opacity: 0;
-  pointer-events: none;
-  transition: transform var(--dur-2) var(--ease-out), height var(--dur-2) var(--ease-out), opacity var(--dur-1) ease;
-}
-
-.is-gliding > .software-glide {
-  opacity: 1;
-}
-
-.software-item {
-  position: relative;
-  padding: 0.375rem 0;
-  border-radius: 10px;
-  display: flex;
-  flex-direction: column;
-  text-decoration: none;
-  color: inherit;
-  transition: var(--transition-fast);
-}
-
-@media (min-width: 600px) {
-  .software-item {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: baseline;
-  }
-}
-
-.software-left {
-  display: grid;
-  grid-template-columns: 32px minmax(0, 1fr);
-  min-width: 0;
-  column-gap: var(--space-sm);
-}
-
-.software-left > :not(.software-icon) {
-  grid-column: 2;
-}
-
+/* Software: icon in the lead column. */
 .software-icon {
-  grid-row: 1 / span 2;
-  align-self: center;
   width: 32px;
   height: 32px;
   border-radius: 7px;
@@ -784,60 +702,11 @@ button.pub-authors:active {
   padding: 4px;
 }
 
-@media (max-width: 599px) {
-  /* Centre the icon over the whole stacked row, links included. */
-  .software-icon {
-    position: absolute;
-    top: 50%;
-    translate: 0 -50%;
-  }
-  .software-right {
-    padding-left: calc(32px + var(--space-sm));
-    margin-top: var(--space-xs);
-  }
-}
-
-@media (min-width: 600px) {
-  .software-right {
-    align-items: flex-end;
-    padding-left: var(--space-md);
-  }
-}
-
-@media (min-width: 600px) {
-  .software-item {
-    align-items: center;
-  }
-}
-
 .software-name {
   font-size: 0.95rem;
   font-weight: 600;
   color: var(--text-primary);
   text-decoration: none;
-}
-
-/* The name's link covers the whole row; the badges sit above it as their own links. */
-.software-name::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-
-.software-name:focus-visible {
-  outline: none;
-}
-
-.software-item:has(.software-name:focus-visible) {
-  outline: 2px solid var(--text-primary);
-  outline-offset: 2px;
-}
-
-.software-right {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  flex-shrink: 0;
 }
 
 .software-links {
@@ -922,118 +791,44 @@ a.media-card-title svg {
   height: 13px;
 }
 
-/* Tools: a responsive grid of small cards; the name's link covers the card. */
-.tool-grid {
-  list-style: none;
-  margin: var(--space-sm) 0 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
-  gap: var(--space-xs);
-  position: relative;
-  isolation: isolate;
-}
-
-/* The cards share the lists' gliding highlight, here moving in both directions. */
-.tool-grid > .software-glide {
-  left: 0;
-  right: auto;
-  transition: transform var(--dur-2) var(--ease-out), width var(--dur-2) var(--ease-out), height var(--dur-2) var(--ease-out), opacity var(--dur-1) ease;
-}
-
-.tool-card {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  column-gap: var(--space-sm);
-  row-gap: 2px;
-  padding: var(--space-xs) var(--space-sm);
-  border-radius: 10px;
-  transition: var(--transition-fast);
-}
-
-.tool-card .software-icon {
-  position: static;
-  translate: none;
-}
-
-.tool-card .software-summary,
-.tool-card .software-links {
-  grid-column: 1 / -1;
-}
-
-.tool-card .software-head {
-  align-self: center;
+/* Card names never wrap. */
+.card .software-head {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.tool-grid:not(.tool-grid--wide) .software-name {
+/* Tools: small type. */
+.cards:not(.cards--wide) .software-name {
   font-size: 0.85rem;
 }
 
-.tool-grid:not(.tool-grid--wide) .software-summary {
+.cards:not(.cards--wide) .software-summary {
   font-size: 0.72rem;
   line-height: 1.35;
 }
 
-/* Websites: the same cards, slightly larger. */
-.tool-grid--wide {
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-  gap: var(--space-md);
-}
-
-.tool-grid--wide .tool-card {
+/* Web apps: the square icon spans the title and the links; the summary runs full width below. */
+.cards--wide .card {
   grid-template-columns: 40px minmax(0, 1fr);
+  grid-template-areas: "icon head" "icon links" "summary summary";
   column-gap: 0.75rem;
   row-gap: var(--space-xs);
-  padding: 0.75rem;
+  padding: var(--space-sm);
 }
 
-.tool-grid--wide .software-icon {
+.cards--wide .software-icon {
+  grid-area: icon;
   width: 40px;
   height: 40px;
   border-radius: 9px;
 }
 
-/* Websites: the square icon spans the title and the links; the summary runs full width below. */
-.tool-grid--wide .tool-card {
-  grid-template-areas: "icon head" "icon links" "summary summary";
-}
-
-.tool-grid--wide .software-icon { grid-area: icon; }
-.tool-grid--wide .software-head { grid-area: head; }
-.tool-grid--wide .software-links { grid-area: links; }
-.tool-grid--wide .software-summary { grid-area: summary; }
-
-.tool-card:has(.software-name:focus-visible) {
-  outline: 2px solid var(--text-primary);
-  outline-offset: 2px;
-}
+.cards--wide .software-head { grid-area: head; }
+.cards--wide .software-links { grid-area: links; }
+.cards--wide .software-summary { grid-area: summary; }
 
 /* Playable Media & Audio Cards */
-.media-subsection {
-  margin-top: var(--space-xl);
-}
-
-.section-header + .media-subsection {
-  margin-top: 0;
-}
-
-.media-cards-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-md);
-}
-
-@media (min-width: 600px) {
-  .media-cards-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
 .media-card,
 .video-card {
   background-color: var(--bg-surface);
@@ -1045,7 +840,7 @@ a.media-card-title svg {
   justify-content: space-between;
 }
 
-.media-cards-grid .media-card {
+.cards--media .media-card {
   position: relative;
   background-color: transparent;
   border-color: transparent;
@@ -1053,7 +848,7 @@ a.media-card-title svg {
   transition: var(--transition-fast);
 }
 
-.media-cards-grid .media-card:has(a.media-card-title):hover {
+.cards--media .media-card:has(a.media-card-title):hover {
   background-color: var(--bg-subtle);
 }
 
@@ -1061,7 +856,7 @@ a.media-card-title:focus-visible {
   outline: none;
 }
 
-.media-cards-grid .media-card:has(a.media-card-title:focus-visible) {
+.cards--media .media-card:has(a.media-card-title:focus-visible) {
   outline: 2px solid var(--text-primary);
   outline-offset: 2px;
 }
@@ -1550,7 +1345,7 @@ a.media-card-title svg {
 }
 
 /* A playing track's card floats at the bottom of the window. */
-.media-cards-grid .media-card.is-floating {
+.cards--media .media-card.is-floating {
   position: fixed;
   left: 50%;
   bottom: var(--space-md);
@@ -1975,7 +1770,7 @@ html:has(.photo-lightbox.is-open) {
   .photo-lightbox-image {
     transition: none;
   }
-  .software-glide {
+  .glide {
     transition: opacity var(--dur-1) ease;
   }
   .gh-pill svg,
