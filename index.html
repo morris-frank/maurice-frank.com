@@ -3492,13 +3492,23 @@ uniform float u_boxH;    // the photo's length along its frame
 uniform float u_across;  // 1: the frame runs left to right (a lane); 0: top to bottom (the screen)
 uniform float u_in;      // depth of the incoming end (bottom, or right)
 uniform float u_out;     // depth of the outgoing end (top, or left)
-float g_amt;`)
+uniform float u_frameScale; // the frame's length in photo heights (lane) or the screen in photo heights (page)
+float g_amt;
+float g_edge;
+vec2 g_world; // this pixel in frame space, so the crackle stays put while photos slide through it`)
                 .replace('outStrength = strength;', 'strength *= g_amt;\n  outStrength = strength;')
                 .replace('vec2 uv = v_imageUV;', `vec2 uv = v_imageUV;
   float along = mix(1. - gl_FragCoord.y / u_resolution.y, gl_FragCoord.x / u_resolution.x, u_across);
   float pos = u_boxTop + along * u_boxH;
   float edge = max(clamp((pos - (1. - u_in)) / u_in, 0., 1.), clamp((u_out - pos) / u_out, 0., 1.));
-  g_amt = pow(edge, 4.);`)
+  g_edge = edge;
+  g_amt = pow(edge, 4.);
+  vec2 local = vec2((uv.x - .5) * u_imageAspectRatio, uv.y - .5);
+  g_world = mix(vec2(local.x, pos * u_frameScale), vec2(pos * u_frameScale, local.y), u_across);`)
+                /* Noise in frame space, not each photo's own: one field across the lane, no seams between photos. */
+                .replace('valueNoise(fromCenter * u_noiseFrequency * 18. + u_noiseOffset * 30.)', 'valueNoise(g_world * u_noiseFrequency * 18. + u_noiseOffset * 30.)')
+                /* In lanes the grain rises with the edge too, so a photo looks the same just before and after its mount. */
+                .replace('min(1., .35 * grainStrength)', 'min(1., .35 * grainStrength * mix(1., min(1., g_edge * 4.), u_across))')
                 /* Fade capped at half strength: a full fade read as a white gap before the screen edge. */
                 .replace('fragColor = vec4(premult, alpha) * bulgeFade;', 'fragColor = vec4(premult, alpha) * bulgeFade * (1. - .5 * smoothstep(.5, 1., g_amt));');
             const base = {
@@ -3506,7 +3516,7 @@ float g_amt;`)
                 u_dispersionShift: 0, u_dispersionColor: 0.6, u_focusCenter: 0, u_focusEdges: 0, u_swirl: 0,
                 u_noise: 0.7, u_noiseFrequency: 0.7, u_noiseOffset: 0, u_lensBulge: 0, u_lensCircle: 0,
                 u_grainMixer: 0.6, u_grainOverlay: 0.1, u_imageX: 0, u_imageY: 0, u_boxTop: 2, u_boxH: 1,
-                u_across: 0, u_in: 0.25, u_out: 0.15,
+                u_across: 0, u_in: 0.25, u_out: 0.15, u_frameScale: 1,
                 u_fit: 2, u_scale: 1, u_rotation: 0, u_originX: 0.5, u_originY: 0.5, u_offsetX: 0, u_offsetY: 0,
                 u_worldWidth: 0, u_worldHeight: 0,
             };
@@ -3550,7 +3560,7 @@ float g_amt;`)
                     if (!hot && !l.hot) continue;
                     l.hot = hot;
                     busy = busy || (hot && e > 0);
-                    l.mount.setUniforms({ u_boxTop: top, u_boxH: height, ...motion });
+                    l.mount.setUniforms({ u_boxTop: top, u_boxH: height, u_frameScale: h / r.height, ...motion });
                 }
                 const rows = new Map();
                 for (const l of lane) {
@@ -3584,7 +3594,7 @@ float g_amt;`)
                     l.hot = hot;
                     l.used = time;
                     busy = busy || (hot && e > 0);
-                    l.mount.setUniforms({ u_boxTop: start, u_boxH: len, u_in: f.uIn, u_out: f.uOut, ...motion });
+                    l.mount.setUniforms({ u_boxTop: start, u_boxH: len, u_in: f.uIn, u_out: f.uOut, u_frameScale: f.w / r.height, ...motion });
                 }
                 if (busy) raf = requestAnimationFrame(tick);
                 else prev = 0;

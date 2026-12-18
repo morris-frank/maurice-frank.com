@@ -763,9 +763,9 @@ button.pub-authors:active {
 
 .pub-authors strong {
   color: var(--text-secondary);
-  font-family: var(--font-hand);
+  font-family: var(--font-serif);
   font-weight: 400;
-  font-size: 0.85em;
+  font-size: 1.15em;
 }
 
 /* Software: icon in the lead column. */
