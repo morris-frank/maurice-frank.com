@@ -233,7 +233,7 @@
 
   /**
    * Out of pocket under the stated plans (meta.billing): a metered agent its API
-   * cost, a credit-funded one nothing, a subscription its monthly fee spread over
+   * cost (credits too: they were bought), a subscription its monthly fee spread over
    * `days`. An agent with no stated plan stays at API cost and is named. Null
    * without plans or without a per-agent split. UNRESOLVED (as in aiusage): a plan
    * is taken to hold across the whole window.
@@ -249,7 +249,7 @@
         const id = agent.id ?? agent.name;
         const plan = billing[id];
         if (!plan) atApiRates.add(id);
-        if (!plan || plan.kind === 'metered') usd += agent.cost ?? 0;
+        if (plan?.kind !== 'subscription') usd += agent.cost ?? 0;
       }
     }
     for (const [, plan] of plans) if (plan.kind === 'subscription') usd += ((plan.monthlyUsd * 12) / 365) * days;
@@ -260,7 +260,7 @@
 
   /**
    * Each series' billed amount per period, paidOf's arithmetic split by series: metered
-   * or unplanned at API cost, credits nothing, a subscription its daily fee on every
+   * credits or unplanned at API cost, a subscription its daily fee on every
    * period with usage (so a day without any usage, absent from the rows, carries none,
    * and a plan no series used is not drawn). Assumes series are agents (paidOf's key)
    * and periods are days, as the table's Paid column does. Sets `s.billed`; false when
@@ -271,7 +271,7 @@
     if (!report.meta.costIncluded || paidOf(rows, 1, plans) === null) return false;
     for (const s of series) {
       const plan = plans[s.key];
-      s.billed = s.cost.map((cost) => (plan?.kind === 'subscription' ? feePerDay(plan) : plan?.kind === 'credits' ? 0 : cost));
+      s.billed = s.cost.map((cost) => (plan?.kind === 'subscription' ? feePerDay(plan) : cost));
     }
     return true;
   }
@@ -321,7 +321,7 @@
     for (const id of Object.keys(billing)) if (!agents.has(id)) agents.set(id, { api: 0, absent: false, unused: true });
     const lines = [...agents.entries()].map(([id, entry]) => {
       const plan = billing[id];
-      const paid = !plan || plan.kind === 'metered' ? entry.api : plan.kind === 'credits' ? 0 : ((plan.monthlyUsd * 12) / 365) * days;
+      const paid = plan?.kind !== 'subscription' ? entry.api : ((plan.monthlyUsd * 12) / 365) * days;
       const name = !plan ? 'no plan: API rates' : plan.kind === 'subscription' ? `$${plan.monthlyUsd}/mo` : plan.kind === 'credits' ? 'credits' : 'metered';
       return { id, entry, paid, name };
     }).sort((a, b) => b.entry.api - a.entry.api || a.id.localeCompare(b.id));
@@ -738,7 +738,7 @@
     const views = [
       ['tokens', 'Tokens', 'Tokens per period, by series', series, 'tokens'],
       ...(usd ? [['cost', 'API value', 'What the usage would cost at API rates, by who bills it: an agent under its company, pi under OpenRouter as the report states', billers, 'cost']] : []),
-      ...(billed ? [['billed', 'Billed', 'What was paid under the stated plans: metered at API cost, credits nothing, a subscription its daily fee on each day with usage', series, 'billed']] : []),
+      ...(billed ? [['billed', 'Billed', 'What was paid under the stated plans: metered and credits at API cost, a subscription its daily fee on each day with usage', series, 'billed']] : []),
     ];
     let view = views[0];
     const tabs = $('tabs');
