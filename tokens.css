@@ -23,6 +23,7 @@
   --font-sans: "Atkinson Hyperlegible Next", system-ui, sans-serif;
   --font-mono: var(--font-sans);
   --font-hand: "Rock Salt", cursive;
+  --font-serif: "ETbb", "Iowan Old Style", Georgia, serif;
 
   --sidebar-width: 280px;
   --content-max-width: 800px;

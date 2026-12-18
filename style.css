@@ -137,6 +137,10 @@ body {
   font-family: var(--font-hand);
 }
 
+.site-subtitle-serif {
+  font-family: var(--font-serif);
+}
+
 .sidebar-bio {
   font-size: 0.85rem;
   color: var(--text-muted);
@@ -310,7 +314,8 @@ body {
 @media (min-width: 900px) {
   .site-main {
     min-width: 0;
-    padding: var(--space-xl) 0 var(--space-lg);
+    /* Front page: the first line of Focus sits on the name's baseline in the sidebar. */
+    padding: 12.7rem 0 var(--space-lg);
   }
 }
 
@@ -326,10 +331,9 @@ body {
 }
 
 .section-title {
-  font-family: var(--font-hand);
-  font-size: 1.22rem;
+  font-family: var(--font-serif);
+  font-size: 2rem;
   font-weight: 600;
-  text-transform: uppercase;
   letter-spacing: -0.02em;
   color: var(--text-primary);
   margin-top: 3rem;
@@ -877,6 +881,7 @@ a.media-card-title:focus-visible {
 }
 
 .media-card-title--lead {
+  font-family: var(--font-sans);
   font-size: 1.35rem;
 }
 
