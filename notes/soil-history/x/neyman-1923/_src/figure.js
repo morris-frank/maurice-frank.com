@@ -68,7 +68,7 @@ const FIG = (() => {
   }).sort((a, b) => a.depth - b.depth).map(s => s.svg).join('');
   const beds = plots.flatMap(p => ['A', 'B'].map(v => {
     const plan = { x: p.col * PITCH + 0.5, y: p.row * PITCH + (v === 'A' ? 0.5 : 7.25), w: PS - 1, d: 6.25 };
-    const role = v === 'A' ? 'subject' : 'comparison', deep = v === 'A' ? LIME_DEEP : GOLD_DEEP;
+    const role = v === 'A' ? 'subject' : 'comparison', deep = v === 'A' ? SUBJECT_DEEP : COMPARISON_DEEP;
     const grown = plot(plan, PJ, { role, z: SOIL, spacing: spacing(p[v]), rnd: seeded(p.k * 31 + (v === 'A' ? 7 : 19)) });
     const ring = `<path d="${onTop(ringOf({ r: 1, ...plan }, 4), SOIL + 0.06, PJ, true)}" fill="none" stroke="${deep}" stroke-width="1.3" stroke-dasharray="2.5 2"/>`;
     const tarp = { x: plan.x - 0.2, y: plan.y - 0.2, w: plan.w + 0.4, d: plan.d + 0.4, r: 0.8 };
@@ -77,12 +77,12 @@ const FIG = (() => {
     return { k: p.k, v, depth: depthOf([plan.x + plan.w / 2, plan.y + plan.d / 2, 0], PJ), grown, ring, cover };
   })).sort((a, b) => a.depth - b.depth);
   const label = (xyz, s, fill) => { const [x, y] = iso(xyz, PJ); return `<text x="${fx(x)}" y="${fx(y + 4)}" ${MONO} font-size="12" font-weight="600" fill="${fill}" text-anchor="middle">${s}</text>`; };
-  const labels = label([-5.5, 3.6, 0], 'A', LIME_DEEP) + label([-5.5, 10.4, 0], 'B', GOLD_DEEP);
+  const labels = label([-5.5, 3.6, 0], 'A', SUBJECT_DEEP) + label([-5.5, 10.4, 0], 'B', COMPARISON_DEEP);
   function bedsSvg() {
     return beds.map(b => `<g class="bed" data-k="${b.k}" data-v="${b.v}" data-s="${bedState(b.k, b.v)}"><g class="grown">${b.grown}</g><g class="ghost">${b.ring}</g><g class="cover">${b.cover}</g></g>`).join('');
   }
 
-  // The measure: this draw's estimate as a lime bar from zero, the true difference as the gold notch (when seen).
+  // The measure: this draw's estimate as a dark bar from zero, the true difference as the grey notch (when seen).
   const LO = Math.min(0, ...all) - 0.1, HI = Math.max(...all) + 0.1, frac = v => Math.max(0, Math.min(1, (v - LO) / (HI - LO)));
   const fmt = d => (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(2);
   const anchorBed = plots[4];
@@ -113,8 +113,8 @@ const FIG = (() => {
     }
     o += `<path d="M${HX0} ${HY0}H${HX1}" stroke="#8A908D"/>`;
     const z = xOf(0); if (z > HX0 && z < HX1) o += `<path d="M${fx(z)} ${HY0}v4" stroke="#8A908D"/>` + txt(z, HY0 + 15, '0', { anchor: 'middle' });
-    if (showTruth()) { const t = xOf(trueDiff); o += `<path d="M${fx(t)} ${HYT - 6}V${HY0}" stroke="${GOLD_DEEP}" stroke-width="1.4" stroke-dasharray="4 3"/>` + txt(t + 6, HYT - 2, 'true ' + fmt(trueDiff), { fill: GOLD_DEEP, strong: true }); }
-    if (S.current !== null && S.step !== 1) o += `<circle cx="${fx(xOf(est(S.current)))}" cy="${HY0}" r="3.5" fill="${LIME}"/>`;
+    if (showTruth()) { const t = xOf(trueDiff); o += `<path d="M${fx(t)} ${HYT - 6}V${HY0}" stroke="${COMPARISON_DEEP}" stroke-width="1.4" stroke-dasharray="4 3"/>` + txt(t + 6, HYT - 2, 'true ' + fmt(trueDiff), { fill: COMPARISON_DEEP, strong: true }); }
+    if (S.current !== null && S.step !== 1) o += `<circle cx="${fx(xOf(est(S.current)))}" cy="${HY0}" r="3.5" fill="${SUBJECT}"/>`;
     o += txt(HX0, 10, n ? `${n} draw${n > 1 ? 's' : ''}` : 'no draws yet') + txt(HX1, HY0 + 15, 'mean B − mean A', { anchor: 'end' });
     return o;
   }

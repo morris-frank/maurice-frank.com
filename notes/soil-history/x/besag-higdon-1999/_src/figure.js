@@ -1,5 +1,5 @@
 // Pure part of the page: the El Batán field as a two-layer stack (trend under, yield on top) and the
-// flat rank chart, as SVG strings drawn with the soilytix-illustration kit (iso core + tokens, globals).
+// flat rank chart, as SVG strings drawn with the illustration kit (iso core + tokens, globals).
 // Evaluated twice: by build.mjs in Node for the no-script first frame, and in the browser. Defines FIG.
 const FIG = (() => {
   'use strict';
@@ -23,7 +23,7 @@ const FIG = (() => {
 
   // Tones: straw wheat, lime for the selected variety, soil tops from poor to rich by fitted trend.
   const STRAW = { paper: '#E9D9A6', 'shade-0': '#B9A25E', 'shade-1': '#C7B275', 'shade-2': '#D6C285', 'shade-3': '#E0CE96', lo: '#A38D4E' };
-  const LIMES = { paper: LIME, 'shade-0': LIME_DEEP, 'shade-1': '#6AAE2A', 'shade-2': '#77C22E', 'shade-3': '#83D034', lo: LIME_DEEP };
+  const SUBJECTS = { paper: SUBJECT, 'shade-0': SUBJECT_DEEP, 'shade-1': '#262626', 'shade-2': '#303030', 'shade-3': '#3D3D3D', lo: SUBJECT_DEEP };
   const SOIL_POOR = '#EEE8DF', SOIL_RICH = '#9A7853';
   const mix = (a, b, f) => { const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * Math.max(0, Math.min(1, f))).toString(16).padStart(2, '0')).join(''); };
 
@@ -34,7 +34,7 @@ const FIG = (() => {
       const r = i % NR, c = (i / NR) | 0, x0 = r * PW + 0.12, y0 = yOf(c) + 0.12, ring = rect(x0, y0, x0 + PW - 0.24, y0 + SD - 0.24);
       const h = Math.max(0.04, v.soil[i] * ZS), f = (v.soil[i] - BASE + 0.9) / 2.1;
       o += solid(extrude(ring, z, h, PJ), v.soil[i] > 0.02 ? mix(SOIL_POOR, SOIL_RICH, f) : SOIL_POOR);
-      if (G[i] === v.sel) o += `<path d="${onTop(ring, z + h + 0.02, PJ, true)}" fill="none" stroke="${LIME_DEEP}" stroke-width="1.6"/>`;
+      if (G[i] === v.sel) o += `<path d="${onTop(ring, z + h + 0.02, PJ, true)}" fill="none" stroke="${SUBJECT_DEEP}" stroke-width="1.6"/>`;
     }
     return o;
   }
@@ -42,12 +42,12 @@ const FIG = (() => {
     let o = '';
     for (const i of order) {
       const r = i % NR, c = (i / NR) | 0, x0 = r * PW + 0.3, y0 = yOf(c) + 0.6;
-      const tones = G[i] === v.sel ? LIMES : STRAW;
+      const tones = G[i] === v.sel ? SUBJECTS : STRAW;
       o += `<g class="p" data-v="${G[i]}">${solid(extrude(rect(x0, y0, x0 + PW - 0.6, y0 + SD - 1.2), z, Math.max(0.3, v.top[i] * ZS), PJ), tones.paper, tones)}</g>`;
     }
     return o;
   }
-  // The selected variety's headline: its rank, lime bar = 90% interval of the levelled rank, gold notch = plain-mean rank.
+  // The selected variety's headline: its rank, dark bar = 90% interval of the levelled rank, grey notch = plain-mean rank.
   const rk = r => (r - 0.5) / NV;
   function measureSvg(v) {
     if (!v.m) return '';
@@ -70,7 +70,7 @@ const FIG = (() => {
   // r: { slot[v] (eased position 0..49), est[v] or null, ci[v] or null, sel, ranked }
   function rankSvg(r) {
     const X = v => L + (r.slot[v] + 0.5) * SLOT;
-    let o = `<rect x="${fx(X(r.sel) - SLOT / 2 - 1)}" y="${T0 - 6}" width="${fx(SLOT + 2)}" height="${B0 - T0 + 12}" rx="3" fill="#EDFCDE"/>`;
+    let o = `<rect x="${fx(X(r.sel) - SLOT / 2 - 1)}" y="${T0 - 6}" width="${fx(SLOT + 2)}" height="${B0 - T0 + 12}" rx="3" fill="#EFEFEF"/>`;
     o += `<path d="M${L - 6} ${T0}V${B0}" stroke="#CED0CF"/><path d="M${L - 6} ${fx(yv(0))}H${R}" stroke="#CED0CF" stroke-dasharray="2 3"/>`;
     o += label(L - 10, T0 + 8, 'better', { anchor: 'end' }) + label(L - 10, yv(0) + 4, 'avg', { anchor: 'end' }) + label(L - 10, B0, 'worse', { anchor: 'end' });
     const mark = (v, on) => {
@@ -78,10 +78,10 @@ const FIG = (() => {
       let m = '';
       if (r.est) {
         const [a, b] = r.ci ? r.ci[v] : [r.est[v], r.est[v]];
-        m += `<path d="M${x} ${fx(yv(b))}V${fx(yv(a))}" stroke="${on ? LIME_DEEP : '#CED0CF'}" stroke-width="${on ? 3 : 1.5}" stroke-linecap="round"/>`;
-        m += on ? `<circle cx="${x}" cy="${fx(yv(r.est[v]))}" r="3.6" fill="${LIME}"/>` : `<circle cx="${x}" cy="${fx(yv(r.est[v]))}" r="2" fill="#8A908D"/>`;
+        m += `<path d="M${x} ${fx(yv(b))}V${fx(yv(a))}" stroke="${on ? SUBJECT_DEEP : '#CED0CF'}" stroke-width="${on ? 3 : 1.5}" stroke-linecap="round"/>`;
+        m += on ? `<circle cx="${x}" cy="${fx(yv(r.est[v]))}" r="3.6" fill="${SUBJECT}"/>` : `<circle cx="${x}" cy="${fx(yv(r.est[v]))}" r="2" fill="#8A908D"/>`;
       }
-      m += `<circle cx="${x}" cy="${fx(yv(naive[v]))}" r="${on ? 3.6 : 2.6}" fill="#fff" stroke="${on ? GOLD_DEEP : '#A5A9A7'}" stroke-width="${on ? 1.8 : 1}"/>`;
+      m += `<circle cx="${x}" cy="${fx(yv(naive[v]))}" r="${on ? 3.6 : 2.6}" fill="#fff" stroke="${on ? COMPARISON_DEEP : '#A5A9A7'}" stroke-width="${on ? 1.8 : 1}"/>`;
       return m;
     };
     for (let v = 0; v < NV; v++) if (v !== r.sel) o += mark(v, false);

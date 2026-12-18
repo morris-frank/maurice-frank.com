@@ -1,5 +1,5 @@
 // Pure part of the page: Fisher's table, the analysis of variance and the figure as SVG strings,
-// drawn with the soilytix-illustration kit (iso core + tokens, in scope as globals).
+// drawn with the illustration kit (iso core + tokens, in scope as globals).
 // Evaluated twice: by build.mjs in Node for the no-script first frame, and in the browser. Defines the global FIG.
 const FIG = (() => {
   'use strict';
@@ -147,7 +147,7 @@ const FIG = (() => {
 
   // ---- companions: one line per variety across the dressings, and the variance table ----
   const CX = [70, 180, 290], CT = 14, CB = 150, lo = 1.4, hi = 4.4, ORDER = [2, 0, 1]; // Basal, Sulphate, Chloride
-  const SW = { 0: LIME, 1: GOLD, 2: "#B9BDBB" }, SWE = { 0: LIME_DEEP, 1: GOLD_DEEP, 2: "#6D7471" };
+  const SW = { 0: SUBJECT, 1: COMPARISON, 2: "#B9BDBB" }, SWE = { 0: SUBJECT_DEEP, 1: COMPARISON_DEEP, 2: "#6D7471" };
   const scale = {
     sum: q => CB - (q - lo) / (hi - lo) * (CB - CT),
     product: q => CB - (q - Math.log(lo)) / (Math.log(hi) - Math.log(lo)) * (CB - CT),

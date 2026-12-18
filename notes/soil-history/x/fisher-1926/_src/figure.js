@@ -1,5 +1,5 @@
 // Pure part of the page: the simulation (identical to ../fisher-1926) and the figure as SVG strings,
-// drawn with the soilytix-illustration kit (iso core + tokens, in scope as globals).
+// drawn with the illustration kit (iso core + tokens, in scope as globals).
 // Evaluated twice: by build.mjs in Node for the no-script first frame, and in the browser.
 // Defines the global FIG.
 const FIG = (() => {
@@ -124,7 +124,7 @@ const FIG = (() => {
     cache = { y: S.y, svg: items.map(it => it.svg).join('') };
     return cache.svg;
   }
-  // This harvest's estimate as the kit's measure: lime bar = its 95% interval, gold notch = the true effect.
+  // This harvest's estimate as the kit's measure: dark bar = its 95% interval, grey notch = the true effect.
   const LO = -8, HI = 18, frac = v => Math.max(0, Math.min(1, (v - LO) / (HI - LO)));
   function measureSvg() {
     const a = S.last; if (!a) return '';
@@ -143,11 +143,11 @@ const FIG = (() => {
     const h = S.hist[S.d].slice(-24), lo = -8, hi = 18;
     const Y = v => 8 + (hi - Math.max(lo, Math.min(hi, v))) / (hi - lo) * 100, X = k => 34 + k * 15;
     let o = `<path d="M28 ${fx(Y(0))}H396" stroke="#CED0CF"/>` + label(24, Y(0) + 4, '0', { anchor: 'end' });
-    o += `<path d="M28 ${fx(Y(S.effect))}H396" stroke="${GOLD_DEEP}" stroke-width="1.4" stroke-dasharray="4 3"/>` + label(24, Y(S.effect) + 4, '+' + S.effect, { anchor: 'end', fill: GOLD_DEEP, strong: true });
+    o += `<path d="M28 ${fx(Y(S.effect))}H396" stroke="${COMPARISON_DEEP}" stroke-width="1.4" stroke-dasharray="4 3"/>` + label(24, Y(S.effect) + 4, '+' + S.effect, { anchor: 'end', fill: COMPARISON_DEEP, strong: true });
     h.forEach((a, k) => {
       const w = a.t * a.se, miss = Math.abs(a.est - a.truth) > w, x = X(k);
       o += `<path d="M${x} ${fx(Y(a.est - w))}V${fx(Y(a.est + w))}M${x - 3} ${fx(Y(a.est - w))}h6M${x - 3} ${fx(Y(a.est + w))}h6" stroke="${miss ? '#D23628' : '#8A908D'}" stroke-width="${miss ? 1.6 : 1}" fill="none"/>`;
-      o += miss ? `<circle cx="${x}" cy="${fx(Y(a.est))}" r="3" fill="#fff" stroke="#D23628" stroke-width="1.6"/>` : `<circle cx="${x}" cy="${fx(Y(a.est))}" r="3" fill="${LIME}"/>`;
+      o += miss ? `<circle cx="${x}" cy="${fx(Y(a.est))}" r="3" fill="#fff" stroke="#D23628" stroke-width="1.6"/>` : `<circle cx="${x}" cy="${fx(Y(a.est))}" r="3" fill="${SUBJECT}"/>`;
     });
     return o;
   }
@@ -160,7 +160,7 @@ const FIG = (() => {
     const cmax = Math.max(...counts);
     let o = '';
     counts.forEach((n, k) => { if (!n) return; const hh = Math.max(1.5, n / cmax * 48); o += `<rect x="${fx(X(lo + k * bw) + 0.75)}" y="${fx(70 - hh)}" width="${fx(380 / nb - 1.5)}" height="${fx(hh)}" rx="1.2" fill="#CED0CF"/>`; });
-    o += `<path d="M10 70H390" stroke="#8A908D"/><path d="M${fx(X(obs))} 10V72" stroke="${INK}" stroke-width="2"/><circle cx="${fx(X(obs))}" cy="9" r="3" fill="${LIME}"/>`;
+    o += `<path d="M10 70H390" stroke="#8A908D"/><path d="M${fx(X(obs))} 10V72" stroke="${INK}" stroke-width="2"/><circle cx="${fx(X(obs))}" cy="9" r="3" fill="${SUBJECT}"/>`;
     const right = X(obs) > 260;
     o += label(X(obs) + (right ? -7 : 7), 18, 'observed ' + (obs >= 0 ? '+' : '') + obs.toFixed(1), { anchor: right ? 'end' : 'start', strong: true }) + label(X(0), 86, '0', { anchor: 'middle' });
     const title = set.length === 1 ? 'Only 1 possible arrangement: no reference distribution'
