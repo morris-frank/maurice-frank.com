@@ -340,11 +340,6 @@ body {
   text-align: end;
 }
 
-/* A section ending in a photo: 6rem above the photo and below it (the title margin collapses into this one). */
-.content-section:has(> .focus-lens:last-child, > .focus-photo:last-child) {
-  margin-bottom: 6rem;
-}
-
 /* Separator: a line drawn and animated by the script as it crosses the screen. Hidden for now; the whitespace alone parts the sections. */
 .section-curve {
   display: none;
@@ -395,11 +390,12 @@ body {
   object-fit: cover;
   background: var(--bg-subtle);
   border-radius: 13px;
-  margin-top: 6rem;
+  /* The gap between sections (their 9rem; the next title's margin collapses into it), above and below. */
+  margin-top: 9rem;
 }
 
 .focus-lens {
-  margin-top: 6rem;
+  margin-top: 9rem;
   border-radius: 13px;
   overflow: hidden;
 }
