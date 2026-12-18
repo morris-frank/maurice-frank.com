@@ -790,6 +790,11 @@ button.pub-authors:active {
   border-radius: 7px;
 }
 
+.software-icon--mascot {
+  object-fit: contain;
+  border-radius: 0;
+}
+
 .software-icon--logo {
   object-fit: contain;
   padding: 4px;
@@ -943,8 +948,8 @@ a.media-card-title svg {
   margin: var(--space-sm) 0 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
-  gap: var(--space-sm);
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-xs);
   position: relative;
   isolation: isolate;
 }
@@ -959,11 +964,11 @@ a.media-card-title svg {
 .tool-card {
   position: relative;
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   column-gap: var(--space-sm);
-  row-gap: var(--space-2xs);
-  padding: var(--space-sm);
+  row-gap: 2px;
+  padding: var(--space-xs) var(--space-sm);
   border-radius: 10px;
   transition: var(--transition-fast);
 }
@@ -980,6 +985,11 @@ a.media-card-title svg {
 
 .tool-card .software-head {
   align-self: center;
+}
+
+.tool-grid:not(.tool-grid--wide) .software-summary {
+  font-size: 0.78rem;
+  line-height: 1.35;
 }
 
 /* Websites: the same cards, slightly larger. */
