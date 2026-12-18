@@ -791,8 +791,10 @@ button.pub-authors:active {
 }
 
 .software-icon--mascot {
+  aspect-ratio: 1;
   object-fit: contain;
-  border-radius: 0;
+  padding: 3px;
+  background: var(--bg-subtle);
 }
 
 .software-icon--logo {
@@ -948,7 +950,7 @@ a.media-card-title svg {
   margin: var(--space-sm) 0 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
   gap: var(--space-xs);
   position: relative;
   isolation: isolate;
@@ -985,6 +987,9 @@ a.media-card-title svg {
 
 .tool-card .software-head {
   align-self: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .tool-grid:not(.tool-grid--wide) .software-summary {
