@@ -135,10 +135,12 @@ body {
 
 .site-subtitle-hand {
   font-family: var(--font-hand);
+  font-size: 1.24em;
 }
 
 .site-subtitle-serif {
   font-family: var(--font-serif);
+  font-size: 1.4em;
 }
 
 .sidebar-bio {
@@ -426,7 +428,6 @@ body {
   display: block;
   width: min(7.5rem, 40%);
   line-height: 0;
-  filter: drop-shadow(0 0 3px oklch(0 0 0 / 0.7));
   opacity: 0.92;
   transition: opacity var(--dur-1) ease;
 }
@@ -436,44 +437,36 @@ body {
   opacity: 1;
 }
 
-/* A soft shade under the logo keeps the white mark readable on snow. */
-.photo-credit::before {
-  content: "";
-  position: absolute;
-  inset: -60% -18%;
-  z-index: -1;
-  background: radial-gradient(closest-side, oklch(0 0 0 / 0.5), oklch(0 0 0 / 0.25) 60%, transparent);
-  pointer-events: none;
-}
-
-.photo-lightbox-credit::before {
-  display: none;
-}
-
 .photo-credit img {
   display: block;
   width: 100%;
   height: auto;
 }
 
-/* In the gallery a credited photo and its logo travel together as one cell. */
-.photo-cell {
-  position: relative;
-  flex: 0 0 auto;
-  display: block;
-  line-height: 0;
-  overflow: hidden;
-}
-
-.photo-cell > .photo-credit {
-  right: 8px;
-  bottom: 8px;
-  width: min(8.5rem, 72%);
-}
-
 .photo-lightbox-credit {
   position: static;
-  width: 7rem;
+  width: 9rem;
+}
+
+/* The photographer's name, bottom right, in the description's type. */
+.photo-lightbox-byline {
+  position: absolute;
+  right: 28px;
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  z-index: 1;
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: oklch(1 0 0 / 0.9);
+  pointer-events: none;
+}
+
+.photo-lightbox-byline[hidden] {
+  display: none;
+}
+
+.photo-lightbox-stage:has(.photo-lightbox-byline:not([hidden])) .photo-lightbox-desc {
+  padding-right: 11rem;
 }
 
 .photo-lightbox-credit[hidden] {
