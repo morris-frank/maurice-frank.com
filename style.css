@@ -316,29 +316,34 @@ body {
 
 /* Content Sections */
 .content-section {
-  margin-bottom: 7rem;
+  margin-bottom: 9rem;
   scroll-margin-top: var(--space-xl);
 }
 
 .section-header {
-  margin-bottom: var(--space-lg);
+  margin-bottom: 3rem;
   color: var(--text-primary);
 }
 
-/* ui-slop-ok: mono-eyebrow — the label is the heading itself, not a kicker above one (section titles under each separator) */
 .section-title {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-family: var(--font-hand);
+  font-size: 1.22rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-secondary);
-  margin-top: var(--space-sm);
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin-top: 3rem;
+  text-align: end;
 }
 
-/* Separator: a line drawn and animated by the script as it crosses the screen. */
+/* A section ending in a photo: 6rem above the photo and below it (the title margin collapses into this one). */
+.content-section:has(> .focus-lens:last-child, > .focus-photo:last-child) {
+  margin-bottom: 6rem;
+}
+
+/* Separator: a line drawn and animated by the script as it crosses the screen. Hidden for now; the whitespace alone parts the sections. */
 .section-curve {
-  display: block;
+  display: none;
   width: 100%;
   height: 28px;
   overflow: visible;
@@ -386,11 +391,11 @@ body {
   object-fit: cover;
   background: var(--bg-subtle);
   border-radius: 13px;
-  margin-top: var(--space-xl);
+  margin-top: 6rem;
 }
 
 .focus-lens {
-  margin-top: var(--space-xl);
+  margin-top: 6rem;
   border-radius: 13px;
   overflow: hidden;
 }
