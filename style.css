@@ -992,8 +992,12 @@ a.media-card-title svg {
   text-overflow: ellipsis;
 }
 
+.tool-grid:not(.tool-grid--wide) .software-name {
+  font-size: 0.85rem;
+}
+
 .tool-grid:not(.tool-grid--wide) .software-summary {
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   line-height: 1.35;
 }
 
