@@ -27,7 +27,6 @@ body {
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-weight: 400;
-  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   min-height: 100vh;
@@ -121,7 +120,7 @@ body {
   font-weight: 500;
   letter-spacing: -0.03em;
   color: var(--text-primary);
-  line-height: 1.15;
+  line-height: 1.12;
   margin-bottom: 0;
 }
 
@@ -201,7 +200,7 @@ body {
 
 .nav-count {
   margin-left: auto;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   color: color-mix(in oklch, var(--text-muted), var(--bg-app) 35%);
 }
 
@@ -389,6 +388,7 @@ body {
   letter-spacing: -0.02em;
   color: var(--text-primary);
   margin-top: 3rem;
+  line-height: 1.12;
   text-align: end;
   text-transform: lowercase;
 }
@@ -415,7 +415,11 @@ body {
   line-height: 1.5;
   color: var(--text-primary);
   letter-spacing: -0.01em;
-  max-width: 40rem;
+  max-inline-size: 65ch;
+}
+
+.lead p {
+  hyphens: auto;
 }
 
 .lead p + p {
@@ -426,8 +430,8 @@ body {
   color: inherit;
   font: inherit;
   text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-thickness: 0.5px;
+  text-underline-offset: 0.15em;
+  text-decoration-thickness: from-font;
 }
 
 .lead a:hover {
@@ -1254,7 +1258,7 @@ a.media-card-title svg {
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   color: oklch(1 0 0 / 0.85);
   text-shadow: 0 1px 3px oklch(0 0 0 / 0.65);
 }
@@ -1579,12 +1583,13 @@ a.media-card-title svg {
   position: absolute;
   bottom: 100%;
   translate: -50% -4px;
-  padding: 1px 6px;
+  padding: 0.4em 6px;
   border-radius: var(--btn-radius);
   background: var(--text-primary);
   color: var(--bg-app);
   font: 600 0.68rem/1.4 var(--font-mono);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
+  text-box: trim-both cap alphabetic;
   white-space: nowrap;
   opacity: 0;
   scale: 0.9;
@@ -1666,7 +1671,7 @@ a.media-card-title svg {
   flex-shrink: 0;
   font-family: var(--font-mono);
   font-size: 0.68rem;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: 0.02em;
   color: var(--text-muted);
   min-width: 5.6em;
@@ -1818,7 +1823,7 @@ html:has(.photo-lightbox.is-open) {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: oklch(1 0 0 / 0.58);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   white-space: nowrap;
 }
 

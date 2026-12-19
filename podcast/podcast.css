@@ -477,7 +477,7 @@ button.social-link { width: 100%; }
   margin-top: 1px;
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--text-muted);
 }
 
@@ -596,7 +596,7 @@ button.social-link { width: 100%; }
 
 .detail-meta {
   margin-top: var(--space-sm);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .detail-notebook {
@@ -722,7 +722,7 @@ button.social-link { width: 100%; }
 .sources li::before {
   content: counter(src);
   font-size: 0.72rem;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--text-muted);
   padding-top: 0.1em;
 }
@@ -948,7 +948,7 @@ button.social-link { width: 100%; }
   flex-shrink: 0;
   font-family: var(--font-mono);
   font-size: 0.68rem;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: 0.02em;
   color: var(--text-muted);
   min-width: 5.6em;

@@ -126,7 +126,7 @@ a {
 
 .nav-count {
   margin-left: auto;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   color: color-mix(in oklch, var(--text-muted), var(--bg-app) 35%);
 }
 
