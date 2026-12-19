@@ -3520,14 +3520,18 @@ const int bayer2x2`)
             const tick = () => {
                 raf = 0;
                 const h = innerHeight;
+                /* The incoming band is as deep as the space under the opening photo at the top of the page
+                   (at most 15%), so that photo is clean until it is scrolled. */
+                const first = document.querySelector('.focus-photo').getBoundingClientRect();
+                const uIn = Math.min(0.15, Math.max(0.02, (h - first.bottom - scrollY) / h));
                 for (const l of inline) {
                     const r = l.box.getBoundingClientRect();
                     if (r.bottom < 0 || r.top > h) continue;
                     const top = r.top / h, height = r.height / h;
-                    const hot = top + height > 0.85 || top < 0.1;
+                    const hot = top + height > 1 - uIn || top < 0.1;
                     if (!hot && !l.hot) continue;
                     l.hot = hot;
-                    l.mount.setUniforms({ u_boxTop: top, u_boxH: height });
+                    l.mount.setUniforms({ u_boxTop: top, u_boxH: height, u_in: uIn });
                 }
             };
             const queue = () => raf || (raf = requestAnimationFrame(tick));
