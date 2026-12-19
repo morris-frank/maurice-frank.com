@@ -3516,7 +3516,15 @@ const int bayer2x2`)
                 .replace('  fragColor = vec4(color, opacity);\n}', `  float cell = mix(getBayerValue(pxSizeUV, 8), hash21(floor(pxSizeUV)), .8);
   color = clamp(mix(vec3(dot(color, vec3(.2126, .7152, .0722))), color, 1.4), 0., 1.); // a touch more colour, less white
   fragColor = cell < smoothstep(0., .5, g_edge) ? vec4(color, opacity) : photo;
-  if (cell < smoothstep(.6, 1., g_edge)) fragColor = vec4(0.);
+  float gone = smoothstep(.6, 1., g_edge);
+  if (cell < gone) { // dropped cells: a noisy see-through of stray photo samples and salt and pepper, thinning to nothing at the edge
+    vec2 c = floor(pxSizeUV);
+    vec3 grain = sampleImage(clamp(imageUV + (vec2(hash21(c + 7.), hash21(c + 13.)) - .5) * .08, 0., 1.)).rgb;
+    float salt = hash21(c + 29.);
+    if (salt < .12) grain = vec3(step(.06, salt));
+    float a = (1. - gone) * hash21(c + 41.);
+    fragColor = vec4(grain * a, a);
+  }
 }`);
             const base = {
                 u_colorFront: [0, 0, 0, 1], u_colorBack: [0, 0, 0, 0], u_colorHighlight: [1, 1, 1, 1],
