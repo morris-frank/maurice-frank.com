@@ -3523,7 +3523,8 @@ const int bayer2x2`)
     vec3 grain = sampleImage(clamp(imageUV + (vec2(hash21(c + 7.), hash21(c + 13.)) - .5) * .08, 0., 1.)).rgb;
     float salt = hash21(c + 29.);
     if (salt < .12) grain = vec3(step(.06, salt));
-    float a = step(hash21(c + 53.), 1. - .6 * gone) * mix(.6, 1., hash21(c + 41.));
+    float a = 1.; // trial: no page showing through at all
+    // was: step(hash21(c + 53.), 1. - .6 * gone) * mix(.6, 1., hash21(c + 41.));
     fragColor = vec4(grain * a, a);
   }
 }`);
