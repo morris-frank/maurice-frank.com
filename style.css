@@ -403,13 +403,13 @@ body {
   margin-top: 9rem;
 }
 
-.focus-lens {
+.focus-dither {
   margin-top: 9rem;
   border-radius: 13px;
   overflow: hidden;
 }
 
-.focus-lens > .focus-photo {
+.focus-dither > .focus-photo {
   margin-top: 0;
 }
 
@@ -422,7 +422,7 @@ body {
 }
 
 .focus-figure > .focus-photo,
-.focus-figure > .focus-lens {
+.focus-figure > .focus-dither {
   margin-top: 0;
 }
 
@@ -480,23 +480,7 @@ body {
   display: none;
 }
 
-/* The lens shader draws a gallery photo while it is mounted; its preview and image step aside. */
-.photo-item.is-live::before,
-.photo-item.is-live img {
-  visibility: hidden;
-}
-
-.photo-item.is-live:hover canvas,
-.photo-item.is-live:focus-visible canvas {
-  opacity: 0.9;
-}
-
-/* Lanes using the lens drop the glass ends. */
-.media-scroller-wrap[data-lane-effect="lens"] > .edge-blur {
-  display: none;
-}
-
-.focus-lens.is-live > .focus-photo {
+.focus-dither.is-live > .focus-photo {
   visibility: hidden;
 }
 

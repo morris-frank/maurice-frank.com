@@ -3473,81 +3473,41 @@
         });
     </script>
     <script type="module">
-        /* One scroll effect for inline photos and the gallery: paper.design's lens distortion, patched so its
-           strength follows each pixel's place in its frame. Inline photos read the screen top to bottom:
-           whatever nears the bottom edge (coming in) or the top edge (going out) crackles apart and fades.
-           Gallery photos read their lane left to right the same way, the right end coming in.
-           LANE_EFFECT 'glass' keeps the CSS glass blur on the lane ends instead. */
-        const LANE_EFFECT = 'glass';
+        /* Inline photos dither in and out with scroll: paper.design's image dithering, patched so its strength
+           follows each pixel's place on screen. Near the bottom edge (coming in) or the top edge (going out)
+           the photo breaks into ordered-dither cells with fewer colour steps, then the cells drop out to the page. */
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            const { ShaderMount, lensDistortionFragmentShader: src } = await import('https://esm.sh/@paper-design/shaders@0.0.84');
+            const { ShaderMount, imageDitheringFragmentShader: src } = await import('https://esm.sh/@paper-design/shaders@0.0.84');
             const shader = src
-                .replace('uniform float u_imageY;', `uniform float u_imageY;
-uniform vec2 u_resolution; // same precision as the vertex shader, or the program fails to link
-uniform float u_boxTop;  // the photo's start along its frame, in fractions of the frame
-uniform float u_boxH;    // the photo's length along its frame
-uniform float u_across;  // 1: the frame runs left to right (a lane); 0: top to bottom (the screen)
-uniform float u_in;      // depth of the incoming end (bottom, or right)
-uniform float u_out;     // depth of the outgoing end (top, or left)
-uniform float u_frameScale; // the frame's length in photo heights (lane) or the screen in photo heights (page)
-float g_amt;
-float g_edge;
-vec2 g_world; // this pixel in frame space, so the crackle stays put while photos slide through it`)
-                .replace('outStrength = strength;', 'strength *= g_amt;\n  outStrength = strength;')
-                .replace('vec2 uv = v_imageUV;', `vec2 uv = v_imageUV;
-  float along = mix(1. - gl_FragCoord.y / u_resolution.y, gl_FragCoord.x / u_resolution.x, u_across);
-  float pos = u_boxTop + along * u_boxH;
-  float edge = max(clamp((pos - (1. - u_in)) / u_in, 0., 1.), clamp((u_out - pos) / u_out, 0., 1.));
-  g_edge = edge;
-  g_amt = pow(edge, 4.);
-  vec2 local = vec2((uv.x - .5) * u_imageAspectRatio, uv.y - .5);
-  g_world = mix(vec2(local.x, pos * u_frameScale), vec2(pos * u_frameScale, local.y), u_across);`)
-                /* Noise in frame space, not each photo's own: one field across the lane, no seams between photos. */
-                .replace('valueNoise(fromCenter * u_noiseFrequency * 18. + u_noiseOffset * 30.)', 'valueNoise(g_world * u_noiseFrequency * 18. + u_noiseOffset * 30.)')
-                /* In lanes the grain rises with the edge too, so a photo looks the same just before and after its mount. */
-                .replace('min(1., .35 * grainStrength)', 'min(1., .35 * grainStrength * mix(1., min(1., g_edge * 4.), u_across))')
-                /* Fade capped at half strength: a full fade read as a white gap before the screen edge. */
-                .replace('fragColor = vec4(premult, alpha) * bulgeFade;', 'fragColor = vec4(premult, alpha) * bulgeFade * (1. - .5 * smoothstep(.5, 1., g_amt));');
+                .replace('uniform float u_colorSteps;', `uniform float u_colorSteps;
+uniform float u_boxTop; // the photo's top on screen, in screen heights
+uniform float u_boxH;   // the photo's height, in screen heights
+uniform float u_in;     // depth of the incoming band at the bottom
+uniform float u_out;    // depth of the outgoing band at the top
+float g_edge;`)
+                .replace('  vec2 normalizedUV = canvasPixelizedUV / u_resolution;\n', `  vec2 normalizedUV = canvasPixelizedUV / u_resolution;
+  float pos = u_boxTop + (.5 - normalizedUV.y) * u_boxH;
+  g_edge = max(clamp((pos - (1. - u_in)) / u_in, 0., 1.), clamp((u_out - pos) / u_out, 0., 1.));
+  vec4 photo = sampleImage(getImageUV((gl_FragCoord.xy - .5 * u_resolution) / u_resolution));
+  if (g_edge <= 0.) { fragColor = photo; return; }
+`)
+                .replace('float colorSteps = max(floor(u_colorSteps), 1.);',
+                    'float colorSteps = max(floor(mix(u_colorSteps, 1., smoothstep(.2, .7, g_edge))), 1.);')
+                .replace('  fragColor = vec4(color, opacity);\n}', `  float cell = getBayerValue(pxSizeUV, 8);
+  fragColor = cell < smoothstep(0., .4, g_edge) ? vec4(color, opacity) : photo;
+  if (cell < smoothstep(.5, 1., g_edge)) fragColor = vec4(0.);
+}`);
             const base = {
-                u_spread: 1, u_bias: 0, u_angle: 0, u_perspective: 0, u_count: 40, u_dispersion: 1,
-                u_dispersionShift: 0, u_dispersionColor: 0.6, u_focusCenter: 0, u_focusEdges: 0, u_swirl: 0,
-                u_noise: 0.7, u_noiseFrequency: 0.7, u_noiseOffset: 0, u_lensBulge: 0, u_lensCircle: 0,
-                u_grainMixer: 0.6, u_grainOverlay: 0.1, u_imageX: 0, u_imageY: 0, u_boxTop: 2, u_boxH: 1,
-                u_across: 0, u_in: 0.25, u_out: 0.15, u_frameScale: 1,
+                u_colorFront: [0, 0, 0, 1], u_colorBack: [0, 0, 0, 0], u_colorHighlight: [1, 1, 1, 1],
+                u_type: 4, u_pxSize: 3, u_originalColors: true, u_inverted: false, u_colorSteps: 4,
+                u_boxTop: 2, u_boxH: 1, u_in: 0.25, u_out: 0.15,
                 u_fit: 2, u_scale: 1, u_rotation: 0, u_originX: 0.5, u_originY: 0.5, u_offsetX: 0, u_offsetY: 0,
-                u_worldWidth: 0, u_worldHeight: 0,
             };
-            const mountOn = (box, img, uniforms) => {
-                try { return new ShaderMount(box, shader, { u_image: img, ...base, ...uniforms }, undefined, 0); }
-                catch { box.querySelector('canvas')?.remove(); return null; /* no WebGL2: the plain photo stays */ }
-            };
-            const ready = (img) => img.complete && img.naturalWidth > 0;
 
-            /* Inline photos: one mount each, for good. */
             const inline = [];
-            /* Gallery photos: mounted only while in or near a lane end, at most MAX_LANE at once
-               (browsers keep about 16 WebGL contexts alive), the longest-idle one handed back first. */
-            const MAX_LANE = 10;
-            const lane = [];
-            const wrap = document.querySelector('.photo-scroller-wrap');
-            if (LANE_EFFECT === 'lens' && wrap && matchMedia('(min-width: 900px)').matches) { /* small screens keep the CSS glass ends */
-                wrap.dataset.laneEffect = 'lens';
-                wrap.querySelectorAll('.photo-item:not([hidden])').forEach((item) => {
-                    const img = item.querySelector('img');
-                    lane.push({ item, img, mount: null, hot: false, used: 0 });
-                    if (!ready(img)) img.addEventListener('load', () => queue(), { once: true });
-                });
-            }
-
-            /* The crackle advances only while something scrolls and stills 700ms after it stops. */
-            let raf = 0, lastScroll = -1e9, prev = 0, t = 0;
-            const tick = (time) => {
+            let raf = 0;
+            const tick = () => {
                 raf = 0;
-                const e = Math.min(1, Math.max(0, 1 - (time - lastScroll) / 700));
-                t += prev ? (time - prev) * e : 0;
-                prev = time;
-                const motion = { u_noiseOffset: t * 0.00012, u_spread: 0.97 + 0.03 * Math.sin(t * 0.004) };
-                let busy = false;
                 const h = innerHeight;
                 for (const l of inline) {
                     const r = l.box.getBoundingClientRect();
@@ -3556,64 +3516,26 @@ vec2 g_world; // this pixel in frame space, so the crackle stays put while photo
                     const hot = top + height > 0.75 || top < 0.15;
                     if (!hot && !l.hot) continue;
                     l.hot = hot;
-                    busy = busy || (hot && e > 0);
-                    l.mount.setUniforms({ u_boxTop: top, u_boxH: height, u_frameScale: h / r.height, ...motion });
+                    l.mount.setUniforms({ u_boxTop: top, u_boxH: height });
                 }
-                const rows = new Map();
-                for (const l of lane) {
-                    const row = l.item.closest('.photo-row');
-                    if (!row) continue;
-                    if (!rows.has(row)) {
-                        const fr = row.getBoundingClientRect();
-                        const w = fr.width || 1;
-                        const style = getComputedStyle(wrap);
-                        const inPx = Math.max(parseFloat(style.getPropertyValue('--bleed')) || 0, 32);
-                        const outPx = Math.max(parseFloat(style.getPropertyValue('--bleed-left')) || 0, 24);
-                        rows.set(row, fr.bottom < 0 || fr.top > h ? null : { fr, w, uIn: Math.min(inPx / w, 0.3), uOut: Math.min(outPx / w, 0.2) });
-                    }
-                    const f = rows.get(row);
-                    if (!f) { l.hot = false; continue; }
-                    const r = l.item.getBoundingClientRect();
-                    const start = (r.left - f.fr.left) / f.w, len = r.width / f.w;
-                    const hot = start + len > 1 - f.uIn && start < 1 && start + len > 0 || start < f.uOut && start + len > 0;
-                    if (hot && !l.mount && ready(l.img)) {
-                        const live = lane.filter((x) => x.mount);
-                        if (live.length >= MAX_LANE) {
-                            const idle = live.filter((x) => !x.hot).sort((a, b) => a.used - b.used)[0];
-                            if (idle) { idle.mount.dispose(); idle.mount = null; idle.item.classList.remove('is-live'); }
-                        }
-                        if (lane.filter((x) => x.mount).length < MAX_LANE) {
-                            l.mount = mountOn(l.item, l.img, { u_across: 1 });
-                            if (l.mount) l.item.classList.add('is-live');
-                        }
-                    }
-                    if (!l.mount || (!hot && !l.hot)) { l.hot = hot; continue; }
-                    l.hot = hot;
-                    l.used = time;
-                    busy = busy || (hot && e > 0);
-                    l.mount.setUniforms({ u_boxTop: start, u_boxH: len, u_in: f.uIn, u_out: f.uOut, u_frameScale: f.w / r.height, ...motion });
-                }
-                if (busy) raf = requestAnimationFrame(tick);
-                else prev = 0;
             };
             const queue = () => raf || (raf = requestAnimationFrame(tick));
-            /* Captured, so a lane scrolling sideways counts as well as the page. */
-            document.addEventListener('scroll', () => { lastScroll = performance.now(); queue(); }, { passive: true, capture: true });
+            addEventListener('scroll', queue, { passive: true });
             addEventListener('resize', queue);
             document.querySelectorAll('.focus-photo').forEach(async (img) => {
                 const box = document.createElement('div');
-                box.className = 'focus-lens';
+                box.className = 'focus-dither';
                 img.before(box);
                 box.append(img);
                 if (!img.complete) await new Promise((ok) => img.addEventListener('load', ok, { once: true }));
                 if (!img.naturalWidth) return;
-                const mount = mountOn(box, img, {});
-                if (!mount) return;
+                let mount;
+                try { mount = new ShaderMount(box, shader, { u_image: img, ...base }, undefined, 0); }
+                catch { box.querySelector('canvas')?.remove(); return; /* no WebGL2: the plain photo stays */ }
                 inline.push({ box, mount, hot: true });
                 box.classList.add('is-live');
                 queue();
             });
-            queue();
         }
     </script>
 </body>
