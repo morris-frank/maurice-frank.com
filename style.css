@@ -525,20 +525,6 @@ body {
   display: none;
 }
 
-/* A dithering lane photo: the shader draws it, its preview and image step aside; the glass ends go. */
-.photo-item.is-live::before,
-.photo-item.is-live img {
-  visibility: hidden;
-}
-
-.photo-item.is-live {
-  background: transparent;
-}
-
-.media-scroller-wrap[data-lane-effect="dither"] > .edge-blur {
-  display: none;
-}
-
 .focus-dither.is-live > .focus-photo {
   visibility: hidden;
 }
