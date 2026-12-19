@@ -713,6 +713,12 @@ a.row:focus-visible,
   text-decoration: none;
 }
 
+/* A paper's row is its link: hovering anywhere on it underlines the title, dotted like the authors. */
+.rows--pubs .row:hover .cv-title > a.row-link {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
 .cv-detail {
   font-size: 0.8rem;
   color: var(--text-muted);
