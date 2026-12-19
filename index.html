@@ -3503,10 +3503,11 @@ float g_edge;`)
 const int bayer2x2`)
                 .replace('  vec2 normalizedUV = canvasPixelizedUV / u_resolution;\n', `  vec2 normalizedUV = canvasPixelizedUV / u_resolution;
   float pos = u_boxTop + (.5 - normalizedUV.y) * u_boxH;
-  g_edge = max(clamp((pos - (1. - u_in)) / u_in, 0., 1.), clamp((u_out - pos) / u_out, 0., 1.));
+  // Noise added before the clamp, so the band's inner front is ragged too instead of a straight cut-off line.
+  g_edge = max((pos - (1. - u_in)) / u_in, (u_out - pos) / u_out);
+  g_edge = clamp(g_edge + (cellNoise(floor(pxSizeUV) * .1) - .5) * .6, 0., 1.);
   vec4 photo = sampleImage(getImageUV((gl_FragCoord.xy - .5 * u_resolution) / u_resolution));
   if (g_edge <= 0.) { fragColor = photo; return; }
-  g_edge = clamp(g_edge + (cellNoise(floor(pxSizeUV) * .05) - .5) * .9 * smoothstep(0., .2, g_edge), 0., 1.);
 `)
                 /* Cells at the photo's edge sample its border instead of going black, so nothing outlines the photo. */
                 .replace('vec4 image = sampleImage(imageUV);\n  float frame = getUvFrame(imageUV, pxSize / u_resolution);',
@@ -3522,7 +3523,7 @@ const int bayer2x2`)
     vec3 grain = sampleImage(clamp(imageUV + (vec2(hash21(c + 7.), hash21(c + 13.)) - .5) * .08, 0., 1.)).rgb;
     float salt = hash21(c + 29.);
     if (salt < .12) grain = vec3(step(.06, salt));
-    float a = step(hash21(c + 53.), 1. - .8 * gone) * mix(.6, 1., hash21(c + 41.));
+    float a = step(hash21(c + 53.), 1. - .6 * gone) * mix(.6, 1., hash21(c + 41.));
     fragColor = vec4(grain * a, a);
   }
 }`);
