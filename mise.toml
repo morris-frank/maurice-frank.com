@@ -26,3 +26,17 @@ run = "python3 tools/music/music.py"
 [tasks."podcast:star"]
 description = "Put a podcast episode on the shortlist or take it off, then rebuild"
 run = "python3 tools/podcast/podcast.py star"
+
+[tasks."podsync:deploy"]
+description = "Deploy the gpodder sync server to Cloud Run (maurice-frank/europe-west4); password from Keychain (podsync/morris)"
+dir = "tools/podsync"
+run = """
+gcloud run deploy podsync --source . --region europe-west4 \
+  --account=mrtukkin@gmail.com --project=maurice-frank \
+  --allow-unauthenticated --min-instances 0 --max-instances 1 \
+  --execution-environment gen2 \
+  --add-volume name=data,type=cloud-storage,bucket=maurice-frank-podsync \
+  --add-volume-mount volume=data,mount-path=/data \
+  --set-env-vars "DATA_DIR=/data,PODSYNC_USER=morris,PODSYNC_PASSWORD=$(security find-generic-password -s podsync -a morris -w)" \
+  --quiet
+"""
