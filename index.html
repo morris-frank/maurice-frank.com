@@ -3472,6 +3472,16 @@
             });
         });
     </script>
+    <script>
+        /* The space under the opening photo and the gap before Ventures collapse into one: --focus-space
+           tells the stylesheet how much of the section gap the window's spare room already covers. */
+        {
+            const photo = document.querySelector('#focus > .focus-figure');
+            const measure = () => document.documentElement.style.setProperty('--focus-space',
+                `${document.getElementById('focus').getBoundingClientRect().bottom - photo.getBoundingClientRect().bottom}px`);
+            new ResizeObserver(measure).observe(document.getElementById('focus'));
+        }
+    </script>
     <script type="module">
         /* Inline photos dither in and out with scroll: paper.design's image dithering, patched so its strength
            follows each pixel's place on screen. Near the bottom edge (coming in) or the top edge (going out)

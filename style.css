@@ -335,6 +335,13 @@ body {
     gap: var(--space-lg);
     padding-block: var(--space-lg);
     box-sizing: border-box;
+    /* The section gap, less the room already under the photo (measured by the page). */
+    margin-bottom: max(0px, 9rem - var(--focus-space, 0px));
+  }
+
+  /* The next title's own margin would otherwise win the collapse and reopen the gap. */
+  #focus + .content-section .section-title {
+    margin-top: 0;
   }
 
   #focus > * {
