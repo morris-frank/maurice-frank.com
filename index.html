@@ -3486,9 +3486,7 @@
            follows each pixel's place on screen. Near the bottom edge (coming in) or the top edge (going out)
            the photo breaks into ragged, coloured dither cells with fewer colour steps, then the cells drop out to the page. */
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            const { ShaderMount, imageDitheringFragmentShader: src, halftoneDotsFragmentShader: dotsSrc } = await import('https://esm.sh/@paper-design/shaders@0.0.84');
-            /* Trial: ?fx=dots (paper's halftone default preset), ?fx=holes (its "round and square"), ?fx=dither. */
-            const fx = new URLSearchParams(location.search).get('fx') || 'dots';
+            const { ShaderMount, imageDitheringFragmentShader: src } = await import('https://esm.sh/@paper-design/shaders@0.0.84');
             const shader = src
                 .replace('uniform float u_colorSteps;', `uniform float u_colorSteps;
 uniform float u_boxTop; // the photo's top on screen, in screen heights
@@ -3536,36 +3534,6 @@ const int bayer2x2`)
                 u_boxTop: 2, u_boxH: 1, u_in: 0.15, u_out: 0.1,
                 u_fit: 2, u_scale: 1, u_rotation: 0, u_originX: 0.5, u_originY: 0.5, u_offsetX: 0, u_offsetY: 0,
             };
-            /* Halftone dots in the photo's own colours, the dots growing toward the screen edge. Size steps in
-               quarters (one grid per step), so the ragged front between steps reads as the image coming apart. */
-            const dots = dotsSrc
-                .replace('uniform float u_size;', `uniform float u_size;
-uniform vec2 u_resolution;
-uniform float u_pixelRatio;
-uniform float u_boxTop, u_boxH, u_in, u_out;`)
-                .replace('void main() {\n', `float cellNoise(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  f = f * f * (3. - 2. * f);
-  return mix(mix(hash21(i), hash21(i + vec2(1., 0.)), f.x), mix(hash21(i + vec2(0., 1.)), hash21(i + 1.), f.x), f.y);
-}
-
-void main() {
-  float pos = u_boxTop + (1. - gl_FragCoord.y / u_resolution.y) * u_boxH;
-  float g = max((pos - (1. - u_in)) / u_in, (u_out - pos) / u_out);
-  g = clamp(g + (cellNoise(gl_FragCoord.xy / (6. * u_pixelRatio) * .1) - .5) * .6, 0., 1.);
-  if (g <= 0.) { fragColor = sampleImage(v_imageUV); return; }
-  float size = u_size * mix(.8, 1.6, ceil(g * 4.) / 4.);
-`)
-                .replace('mix(300., 7., pow(u_size, .7));\n  if (u_size > 1.) {\n    cellsPerSide = 7. / u_size;',
-                    'mix(300., 7., pow(size, .7));\n  if (size > 1.) {\n    cellsPerSide = 7. / size;');
-            const band = { u_boxTop: 2, u_boxH: 1, u_in: 0.15, u_out: 0.1, u_fit: 2, u_scale: 1, u_rotation: 0, u_originX: 0.5, u_offsetX: 0, u_offsetY: 0, u_originalColors: true, u_inverted: false };
-            const presets = {
-                dots: { ...band, u_colorBack: [0.949, 0.945, 0.910, 1], u_colorFront: [0.169, 0.169, 0.169, 1], u_size: 0.5, u_radius: 1.25, u_contrast: 0.4,
-                    u_grainMixer: 0.2, u_grainOverlay: 0.2, u_grainSize: 0.5, u_grid: 1, u_type: 1 },
-                holes: { ...band, u_colorBack: [0.078, 0.078, 0.078, 1], u_colorFront: [1, 0.5, 0, 1], u_size: 0.8, u_radius: 1, u_contrast: 1,
-                    u_grainMixer: 0.05, u_grainOverlay: 0.3, u_grainSize: 0.5, u_grid: 0, u_type: 2 },
-            };
-            const [frag, uniforms] = presets[fx] ? [dots, presets[fx]] : [shader, base];
 
             const inline = [];
             let raf = 0;
@@ -3599,7 +3567,7 @@ void main() {
                 let mount;
                 /* The shader crops like the photo: object-position's vertical share becomes its origin. */
                 const originY = (parseFloat(getComputedStyle(img).objectPosition.split(' ')[1]) || 50) / 100;
-                try { mount = new ShaderMount(box, frag, { u_image: img, ...uniforms, u_originY: originY }, undefined, 0); }
+                try { mount = new ShaderMount(box, shader, { u_image: img, ...base, u_originY: originY }, undefined, 0); }
                 catch { box.querySelector('canvas')?.remove(); return; /* no WebGL2: the plain photo stays */ }
                 inline.push({ box, mount, hot: true });
                 box.classList.add('is-live');
