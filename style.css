@@ -346,6 +346,7 @@ body {
   color: var(--text-primary);
   margin-top: 3rem;
   text-align: end;
+  text-transform: lowercase;
 }
 
 /* Separator: a line drawn and animated by the script as it crosses the screen. Hidden for now; the whitespace alone parts the sections. */
@@ -890,6 +891,11 @@ a.media-card-title svg {
 .cards:not(.cards--wide) .software-summary {
   font-size: 0.72rem;
   line-height: 1.35;
+}
+
+/* Desktop: one line each, cut with an ellipsis. */
+@media (min-width: 900px) {
+  .cards:not(.cards--wide) .software-summary { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 
 /* Web apps: the square icon spans the title and the links; the summary runs full width below. */
