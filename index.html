@@ -3484,7 +3484,7 @@
     <script type="module">
         /* Inline photos dither in and out with scroll: paper.design's image dithering, patched so its strength
            follows each pixel's place on screen. Near the bottom edge (coming in) or the top edge (going out)
-           the photo fades while sparse, ragged dither cells with fewer colour steps break out of it and drop to the page. */
+           the photo breaks into ragged, coloured dither cells with fewer colour steps, then the cells drop out to the page. */
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
             const { ShaderMount, imageDitheringFragmentShader: src } = await import('https://esm.sh/@paper-design/shaders@0.0.84');
             const shader = src
@@ -3515,9 +3515,8 @@ const int bayer2x2`)
                     'float colorSteps = max(floor(mix(u_colorSteps, 3., smoothstep(.2, .7, g_edge))), 1.);')
                 .replace('  fragColor = vec4(color, opacity);\n}', `  float cell = mix(getBayerValue(pxSizeUV, 8), hash21(floor(pxSizeUV)), .8);
   color = clamp(mix(vec3(dot(color, vec3(.2126, .7152, .0722))), color, 1.4), 0., 1.); // a touch more colour, less white
-  fragColor = cell < .55 * smoothstep(0., .6, g_edge) ? vec4(color, opacity) : photo;
+  fragColor = cell < smoothstep(0., .5, g_edge) ? vec4(color, opacity) : photo;
   if (cell < smoothstep(.6, 1., g_edge)) fragColor = vec4(0.);
-  fragColor *= 1. - smoothstep(.2, 1., g_edge); // and the whole band fades, so it eases in and out
 }`);
             const base = {
                 u_colorFront: [0, 0, 0, 1], u_colorBack: [0, 0, 0, 0], u_colorHighlight: [1, 1, 1, 1],
