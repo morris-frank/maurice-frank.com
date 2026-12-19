@@ -140,10 +140,11 @@ a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text
   }
   /* The method notes sit at the sidebar's foot. */
   .site-sidebar { display: flex; flex-direction: column; align-items: flex-start; }
-  /* Sources at the top, run facts pushed down onto the notices and method at the foot. */
+  /* Sources centred in the room left, as the other pages' menus; run facts at the bottom of the first screen. */
   /* Clear of the header; the facts end one top padding above the sidebar's bottom edge (fold() sizes it to that edge). */
   #provenance { flex-grow: 1; display: flex; flex-direction: column; margin-top: var(--space-xl); padding-bottom: var(--space-xl); }
-  #provenance > .facts { margin-top: auto; padding-top: var(--space-md); }
+  #provenance > .sources { margin-block: auto; }
+  #provenance > .facts { padding-top: var(--space-md); }
   .method { padding-top: var(--space-lg); }
   .sidebar-header { display: block; }
   .sidebar-portrait { width: 10rem; height: 10rem; margin-bottom: var(--space-md); }

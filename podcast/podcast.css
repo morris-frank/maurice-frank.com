@@ -83,7 +83,7 @@ a:hover {
   font-size: 1.3rem;
   font-weight: 400;
   line-height: 1.6;
-  color: var(--text-primary);
+  color: var(--text-secondary);
   padding-left: 0.15em; /* Rock Salt's A reaches left of its box; the scrolling sidebar would clip it */
 }
 
