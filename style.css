@@ -222,7 +222,7 @@ body {
   padding-top: var(--space-lg);
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
+  gap: 0;
 }
 
 .social-link {
