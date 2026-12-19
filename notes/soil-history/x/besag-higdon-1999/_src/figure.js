@@ -65,7 +65,7 @@ const FIG = (() => {
   // ---- companion: the rank chart, flat, same roles (lime = selected variety's estimate, gold = its plain mean).
   const RW = 420, RH = 150, L = 52, R = RW - 4, T0 = 10, B0 = 112, LO = -1.3, HI = 1.45, SLOT = (R - L) / NV;
   const yv = e => B0 - ((Math.max(LO, Math.min(HI, e)) - LO) / (HI - LO)) * (B0 - T0);
-  const MONO = `font-family="IBM Plex Mono, ui-monospace, Menlo, monospace"`;
+  const MONO = `font-family="Atkinson Hyperlegible Next, system-ui, sans-serif"`;
   const label = (x, y, s, { anchor = 'start', fill = '#6D7471', weight = 400 } = {}) => `<text x="${fx(x)}" y="${fx(y)}" ${MONO} font-size="10.5" text-anchor="${anchor}" fill="${fill}" font-weight="${weight}">${s}</text>`;
   // r: { slot[v] (eased position 0..49), est[v] or null, ci[v] or null, sel, ranked }
   function rankSvg(r) {

@@ -77,7 +77,7 @@ const css = `<style>
 .iso-page{width:min(1000px,100% - 24px);margin:14px auto 16px;color:var(--anatomy-text)}
 .mono{font-family:var(--anatomy-mono);font-variant-numeric:tabular-nums}
 .hd .eyebrow{margin:0;font:500 11px var(--anatomy-mono);letter-spacing:.08em;text-transform:uppercase;color:#646A67}
-.hd h1{margin:2px 0 2px;font:600 22px/1.25 Inter,system-ui,sans-serif;color:#29332E}
+.hd h1{margin:2px 0 2px;font:600 22px/1.25 "Atkinson Hyperlegible Next",system-ui,sans-serif;color:#29332E}
 .hd .lede{margin:0 0 12px;font-size:13px;color:#646A67}
 .story{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
 .iso-plate{padding:38px 14px;cursor:pointer}
@@ -89,7 +89,7 @@ const css = `<style>
 .sw.soil{width:30px;background:linear-gradient(90deg,#EEE8DF,#9A7853);box-shadow:inset 0 0 0 1px #B8956A}
 .controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:8px;font-size:12.5px;color:#646A67}
 .controls label{display:flex;align-items:center;gap:6px}
-button{font:500 12.5px Inter,system-ui,sans-serif;border:0;border-radius:6px;background:#29332E;color:#fff;padding:6px 12px;cursor:pointer}
+button{font:500 12.5px "Atkinson Hyperlegible Next",system-ui,sans-serif;border:0;border-radius:6px;background:#29332E;color:#fff;padding:6px 12px;cursor:pointer}
 button.ghost{background:#fff;color:#29332E;box-shadow:inset 0 0 0 1px #CED0CF}
 button:hover{filter:brightness(1.15)}button.ghost:hover{background:#F5F6F6;filter:none}
 button:focus-visible,input:focus-visible{outline:2px solid #29332E;outline-offset:2px}
@@ -101,15 +101,15 @@ input[type=range]{accent-color:#111111;width:100px}
 .step{border-radius:2px;padding-bottom:6px}
 .step.on{background:#fff;box-shadow:0 0 0 1px #CFCFCF}
 .step .n{font-size:11px;color:#646A67}
-.step .t{font:600 13.5px Inter,system-ui,sans-serif;color:#29332E}
+.step .t{font:600 13.5px "Atkinson Hyperlegible Next",system-ui,sans-serif;color:#29332E}
 .step .t em{font-style:normal;font-weight:400;color:#646A67;margin-left:6px}
 .step .cap{display:none;margin:2px 10px 0 31px;font-size:12px;line-height:1.45;color:#646A67}
 .step .cap q{color:#29332E}
 .step.on .cap{display:block}
 table{width:100%;border-collapse:collapse;margin-top:12px;font:11.5px var(--anatomy-mono);font-variant-numeric:tabular-nums}
 th,td{text-align:right;padding:3px 4px;border-bottom:1px solid #E6E8E7}
-th:first-child,td:first-child{text-align:left;font-family:Inter,system-ui,sans-serif}
-th{font:500 11px Inter,system-ui,sans-serif;color:#646A67}
+th:first-child,td:first-child{text-align:left;font-family:"Atkinson Hyperlegible Next",system-ui,sans-serif}
+th{font:500 11px "Atkinson Hyperlegible Next",system-ui,sans-serif;color:#646A67}
 tr.on td{color:#29332E;font-weight:600;background:#fff}
 tr:not(.on) td{color:#646A67}
 .iso-figure{margin:0}

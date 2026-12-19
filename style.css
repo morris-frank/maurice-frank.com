@@ -137,9 +137,8 @@ body {
   font-size: 1em;
 }
 
-.site-subtitle-serif {
-  font-family: var(--font-serif);
-  font-size: 1.4em;
+.site-subtitle-sans {
+  font-size: 1.2em;
 }
 
 .sidebar-bio {

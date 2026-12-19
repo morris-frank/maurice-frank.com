@@ -1,15 +1,7 @@
-/* Long-form notes (/notes/): the reading column set in ETbb, on top of /page.css. The sidebar stays sans. */
+/* Long-form notes (/notes/): the reading column on top of /page.css, in the site's one face. */
 
-/* ETbb runs small for its size: one step up, oldstyle figures in prose, lining tabular figures in tables. */
-.site-main { font-family: var(--font-serif); font-size: 1.1rem; line-height: 1.55; font-variant-numeric: oldstyle-nums proportional-nums; }
-.site-main h1, .site-main h2, .site-main h3 { font-weight: 400; letter-spacing: 0; }
-.site-main h3 { font-size: 1.25rem; } /* above the body size, never below it */
-.site-main .intro > p { font-size: 1.05rem; font-style: italic; } /* the inset description, ETbb a step up to match the sans size */
-.site-main table { font-size: 1rem; font-variant-numeric: lining-nums tabular-nums; }
-.site-main strong, .site-main b { font-weight: 700; }
-
-/* Summary rows (finding titles and the like) read at the column's old size. */
-.site-main summary { font-size: 1rem; }
+/* Tables keep lining tabular figures. */
+.site-main table { font-variant-numeric: lining-nums tabular-nums; }
 
 /* The registry: one row per note, title then date and blurb. */
 .notes { list-style: none; }

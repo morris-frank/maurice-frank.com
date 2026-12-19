@@ -25,7 +25,7 @@
 | `index.html`, `style.css`, `tokens.css` | the whole site |
 | `page.css` | the shell for long-form pages (notes): sidebar, sections, tables |
 | `notes/` | long-form and interactive pages and their index (`notes/index.html`, keep it listing every page) |
-| `writing.css` | the notes' ETbb reading column (`assets/fonts/etbb/`, from the CTAN `etbb` package) |
+| `writing.css` | the notes registry and table figures |
 | `drift/` | Drift, the endless downtempo generator (built output and valley plates) |
 | `tools/drift/` | Drift's source: `pnpm install && pnpm build` writes `drift/` |
 | `motion-stills/` | the motion-stills gallery page |

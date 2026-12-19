@@ -78,7 +78,7 @@ const css = `<style>
 .iso-page{width:min(1000px,100% - 24px);margin:14px auto 16px;color:var(--anatomy-text)}
 .mono{font-family:var(--anatomy-mono);font-variant-numeric:tabular-nums}
 .hd .eyebrow{margin:0;font:500 11px var(--anatomy-mono);letter-spacing:.08em;text-transform:uppercase;color:#646A67}
-.hd h1{margin:2px 0 10px;font:600 22px/1.25 Inter,system-ui,sans-serif;color:#29332E}
+.hd h1{margin:2px 0 10px;font:600 22px/1.25 "Atkinson Hyperlegible Next",system-ui,sans-serif;color:#29332E}
 .iso-plate{padding:34px 12px 28px;outline:none}
 .iso-plate:focus-visible{box-shadow:0 0 0 2px #29332E}
 .iso-figure{margin:0}
@@ -90,7 +90,7 @@ ${heap("h-pale", "#FAFAF8", "#E3E5E4", "#E9EBEA", "#EFF0F0", "#F5F6F6", "#D4D7D5
 ${heap("h-sul", "#6E6E6E", "#111111", "#6AAE29", "#3D3D3D", "#4A4A4A", "#4C8020")}
 ${heap("h-chl", "#CFCFCF", "#9E7034", "#9A9A9A", "#C39A5C", "#B8B8B8", "#7A7A7A")}
 ${heap("h-base", "#FFFFFF", "#C9CDCB", "#D6D9D8", "#E1E4E3", "#ECEEED", "#8A908D")}
-.lbl{font:10.5px Inter,system-ui,sans-serif;fill:#6D7471;cursor:pointer}
+.lbl{font:10.5px "Atkinson Hyperlegible Next",system-ui,sans-serif;fill:#6D7471;cursor:pointer}
 .lbl.on{fill:#29332E;font-weight:650}
 .plab{font:9.5px var(--anatomy-mono);fill:#6D7471;letter-spacing:.04em}
 .keys{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;font-size:12px;color:#646A67;min-height:1.3em}
@@ -98,7 +98,7 @@ ${heap("h-base", "#FFFFFF", "#C9CDCB", "#D6D9D8", "#E1E4E3", "#ECEEED", "#8A908D
 .keys[data-step="0"] .k1,.keys[data-step="1"] .k1,.keys[data-step="2"] .k0,.keys[data-step="3"] .k0{display:none}
 .sw{display:inline-block;width:14px;height:10px;border-radius:2px}
 .story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.05fr);gap:22px;align-items:start;margin-top:12px}
-button{font:500 12.5px Inter,system-ui,sans-serif;border:0;border-radius:6px;background:#29332E;color:#fff;padding:5px 11px;cursor:pointer}
+button{font:500 12.5px "Atkinson Hyperlegible Next",system-ui,sans-serif;border:0;border-radius:6px;background:#29332E;color:#fff;padding:5px 11px;cursor:pointer}
 button.ghost{background:#fff;color:#29332E;box-shadow:inset 0 0 0 1px #CED0CF}
 button.ghost:hover{background:#F5F6F6}
 button.ghost[aria-pressed="true"]{background:#29332E;color:#fff;box-shadow:none}
@@ -111,7 +111,7 @@ button:focus-visible{outline:2px solid #29332E;outline-offset:2px}
 .step{border-radius:2px;padding-bottom:6px}
 .step.on{background:#fff;box-shadow:0 0 0 1px #CFCFCF}
 .step .n{font-size:11px;color:#646A67}
-.step .t{font:600 13.5px Inter,system-ui,sans-serif;color:#29332E}
+.step .t{font:600 13.5px "Atkinson Hyperlegible Next",system-ui,sans-serif;color:#29332E}
 .step .t em{font-style:normal;font-weight:400;color:#646A67;margin-left:6px}
 .step .cap{display:none;margin:2px 10px 0 31px;font-size:12px;line-height:1.45;color:#646A67}
 .step .cap b{color:#29332E;font-weight:600}
@@ -121,14 +121,14 @@ button:focus-visible{outline:2px solid #29332E;outline-offset:2px}
 .seg{display:flex;gap:4px}.seg button{padding:3px 9px;font-size:11.5px}
 .ptitle{margin:0 0 4px;font-size:12px;color:#646A67}
 .phead .ptitle{margin:0}
-#chart .tick{font:10px Inter,system-ui,sans-serif;fill:#6D7471}
+#chart .tick{font:10px "Atkinson Hyperlegible Next",system-ui,sans-serif;fill:#6D7471}
 #chart .tick.strong{fill:#29332E;font-weight:600}
 #chart .vline{fill:none;stroke:#CED0CF;stroke-width:1.2;cursor:pointer}
 #chart .vline.on{stroke:#29332E;stroke-width:2.4}
 table{width:100%;border-collapse:collapse;font:11.5px var(--anatomy-mono);font-variant-numeric:tabular-nums}
 th,td{text-align:right;padding:3px 4px;border-bottom:1px solid #E6E8E7;white-space:nowrap}
-th:first-child,td:first-child{text-align:left;font-family:Inter,system-ui,sans-serif}
-th{font:500 11px Inter,system-ui,sans-serif;color:#646A67}
+th:first-child,td:first-child{text-align:left;font-family:"Atkinson Hyperlegible Next",system-ui,sans-serif}
+th{font:500 11px "Atkinson Hyperlegible Next",system-ui,sans-serif;color:#646A67}
 td.bar{width:28%}td.bar span{display:block;height:7px;background:#CED0CF;border-radius:2px;transition:width .25s cubic-bezier(.16,1,.3,1)}
 tr.on td{color:#29332E;font-weight:600;background:#fff}
 tr.on td.bar span{background:#29332E}

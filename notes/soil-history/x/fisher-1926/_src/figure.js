@@ -137,7 +137,7 @@ const FIG = (() => {
   }
 
   // ---- companions: the estimate strip and the randomization distribution, flat, same roles ----
-  const MONO = `font-family="IBM Plex Mono, ui-monospace, Menlo, monospace"`;
+  const MONO = `font-family="Atkinson Hyperlegible Next, system-ui, sans-serif"`;
   const label = (x, y, s, { anchor = 'start', strong = false, fill } = {}) => `<text x="${fx(x)}" y="${fx(y)}" ${MONO} font-size="10.5" text-anchor="${anchor}" fill="${fill || (strong ? INK : '#6D7471')}"${strong ? ' font-weight="600"' : ''}>${s}</text>`;
   function stripSvg() {
     const h = S.hist[S.d].slice(-24), lo = -8, hi = 18;

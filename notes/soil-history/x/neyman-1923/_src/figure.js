@@ -58,7 +58,7 @@ const FIG = (() => {
   const fmin = Math.min(...plots.map(p => p.fert)), fmax = Math.max(...plots.map(p => p.fert));
   const ys = plots.flatMap(p => [p.A, p.B]), ymin = Math.min(...ys), ymax = Math.max(...ys);
   const spacing = y => 2.5 - 1.25 * (y - ymin) / (ymax - ymin); // denser crop = higher potential yield
-  const MONO = 'font-family="IBM Plex Mono, ui-monospace, Menlo, monospace"';
+  const MONO = 'font-family="Atkinson Hyperlegible Next, system-ui, sans-serif"';
   const TARP = { paper: '#D9DCDA', 'shade-0': '#B9BDBB', 'shade-1': '#C5C9C7', 'shade-2': '#CED0CF', 'shade-3': '#D9DCDA', lo: '#8A908D', faint: '#B9BDBB' };
 
   const ground = sheet(SHEET, PJ, { grid: 8 });
