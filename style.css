@@ -824,8 +824,6 @@ button.pub-authors:active {
 .software-icon--mascot {
   aspect-ratio: 1;
   object-fit: contain;
-  padding: 3px;
-  background: var(--bg-subtle);
 }
 
 .software-icon--logo {
