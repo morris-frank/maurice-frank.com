@@ -3,6 +3,8 @@
 const CDN = 'https://cdn.maurice-frank.com/morris-media/podcast/';
 const params = new URLSearchParams(location.search);
 const base = (params.get('data') || CDN).replace(/\/?$/, '/');
+// Listening state synced from my podcast app; a played episode reads "listened", a started one its time left.
+const PODSYNC = 'https://podsync-973260665041.europe-west4.run.app';
 const local = (u) => (u && u.startsWith(CDN) ? base + u.slice(CDN.length) : u);
 
 function h(tag, attrs = {}, ...kids) {
@@ -145,6 +147,7 @@ function player(ep) {
   audio.addEventListener('playing', () => { retries = 0; });
   audio.addEventListener('timeupdate', sync);
   audio.addEventListener('loadedmetadata', sync);
+  if (ep.resume) audio.addEventListener('loadedmetadata', () => { if (!audio.currentTime) audio.currentTime = ep.resume; }, { once: true });
   const p = { el, btn, audio, ep };
   players.set(ep.id, p);
   return p;
@@ -639,6 +642,24 @@ function filters(eps) {
   $('tags').hidden = false;
 }
 
+// Latest synced state across an episode's audio files; the page works as before when podsync is unreachable.
+async function heard() {
+  try {
+    const m = (await (await fetch(`${PODSYNC}/public/episodes.json`)).json()).episodes;
+    for (const ep of episodes.values()) {
+      const url = [ep.audio.url, ...(ep.voicings || []).map((v) => v.url)]
+        .filter((u) => m[u]).sort((a, b) => m[b].timestamp.localeCompare(m[a].timestamp))[0];
+      const s = m[url], meta = rows.get(ep.id)?.querySelector('.ep-meta');
+      if (!s || !meta) continue;
+      const left = (s.total || ep.duration) - s.position;
+      const text = s.played ? 'listened' : s.action === 'play' && s.position > 0 && left > 0 ? `${Math.max(1, Math.round(left / 60))} min left` : null;
+      if (!text) continue;
+      if (!s.played && url === ep.audio.url) ep.resume = s.position;
+      meta.append(' · ', text);
+    }
+  } catch { /* no sync state */ }
+}
+
 async function main() {
   const status = $('status');
   try {
@@ -652,6 +673,7 @@ async function main() {
     search(listed);
     filters(listed);
     status.hidden = true;
+    heard();
     route(false);
     addEventListener('popstate', () => route(true));
     $('detail').addEventListener('click', (ev) => { if (ev.target.closest('[data-close]')) close(); });
