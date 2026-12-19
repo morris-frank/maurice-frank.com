@@ -707,6 +707,13 @@ a.row:focus-visible,
   color: var(--text-primary);
 }
 
+/* The earlier or lesser role in a two-step title. */
+.cv-minor {
+  font-size: 0.875em;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
 .cv-title a,
 .cv-detail a {
   color: inherit;
