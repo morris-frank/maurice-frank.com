@@ -2995,6 +2995,13 @@
                     return row;
                 });
                 items.forEach((item, i) => rows[i % rowCount].appendChild(item));
+                /* Swap each row's first and middle thirds, then start it scrolled to its centre, so the lead photos show first with room to scroll both ways. */
+                rows.forEach((row) => {
+                    const kids = Array.from(row.children);
+                    const third = Math.ceil(kids.length / 3);
+                    [...kids.slice(third, 2 * third), ...kids.slice(0, third), ...kids.slice(2 * third)].forEach((kid) => row.appendChild(kid));
+                });
+                requestAnimationFrame(() => rows.forEach((row) => { row.scrollLeft = (row.scrollWidth - row.clientWidth) / 2; }));
                 photoScroller.dataset.rows = String(rowCount);
             }
             packPhotoMosaic();
