@@ -3485,15 +3485,26 @@ uniform float u_boxH;   // the photo's height, in screen heights
 uniform float u_in;     // depth of the incoming band at the bottom
 uniform float u_out;    // depth of the outgoing band at the top
 float g_edge;`)
+                .replace('const int bayer2x2', `float cellNoise(vec2 p) { // value noise over dither cells: a ragged front instead of a straight band
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3. - 2. * f);
+  return mix(mix(hash21(i), hash21(i + vec2(1., 0.)), f.x), mix(hash21(i + vec2(0., 1.)), hash21(i + 1.), f.x), f.y);
+}
+
+const int bayer2x2`)
                 .replace('  vec2 normalizedUV = canvasPixelizedUV / u_resolution;\n', `  vec2 normalizedUV = canvasPixelizedUV / u_resolution;
   float pos = u_boxTop + (.5 - normalizedUV.y) * u_boxH;
   g_edge = max(clamp((pos - (1. - u_in)) / u_in, 0., 1.), clamp((u_out - pos) / u_out, 0., 1.));
   vec4 photo = sampleImage(getImageUV((gl_FragCoord.xy - .5 * u_resolution) / u_resolution));
   if (g_edge <= 0.) { fragColor = photo; return; }
+  g_edge = clamp(g_edge + (cellNoise(floor(pxSizeUV) * .09) - .5) * .5 * smoothstep(0., .2, g_edge), 0., 1.);
 `)
+                /* Cells at the photo's edge sample its border instead of going black, so nothing outlines the photo. */
+                .replace('vec4 image = sampleImage(imageUV);\n  float frame = getUvFrame(imageUV, pxSize / u_resolution);',
+                    'vec4 image = sampleImage(clamp(imageUV, 0., 1.));\n  float frame = 1.;')
                 .replace('float colorSteps = max(floor(u_colorSteps), 1.);',
                     'float colorSteps = max(floor(mix(u_colorSteps, 1., smoothstep(.2, .7, g_edge))), 1.);')
-                .replace('  fragColor = vec4(color, opacity);\n}', `  float cell = getBayerValue(pxSizeUV, 8);
+                .replace('  fragColor = vec4(color, opacity);\n}', `  float cell = mix(getBayerValue(pxSizeUV, 8), hash21(floor(pxSizeUV)), .5);
   fragColor = cell < smoothstep(0., .4, g_edge) ? vec4(color, opacity) : photo;
   if (cell < smoothstep(.5, 1., g_edge)) fragColor = vec4(0.);
 }`);
