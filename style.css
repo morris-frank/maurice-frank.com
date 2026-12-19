@@ -327,7 +327,7 @@ body {
 
   /* Front page: the intro and the first photo fill the window, with equal space above, between and below. */
   #focus {
-    min-height: 100svh;
+    height: 100svh;
     display: flex;
     flex-direction: column;
     justify-content: space-evenly;
@@ -342,6 +342,22 @@ body {
 
   #focus .lead p:last-child {
     margin-bottom: 0;
+  }
+
+  /* On a short window the photo gives up height (cropped) before the spaces shrink below their minimum. */
+  #focus > .focus-figure {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #focus > .focus-figure > .focus-dither {
+    min-height: 0;
+  }
+
+  #focus .focus-photo {
+    min-height: 0;
+    height: 100%;
   }
 }
 
