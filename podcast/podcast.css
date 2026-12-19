@@ -95,9 +95,6 @@ a:hover {
   color: var(--faint);
 }
 
-/* The totals sit under the topic list, centred. */
-.sidebar-totals { margin-top: var(--space-lg); align-self: stretch; text-align: center; color: var(--text-muted); }
-
 /* The list's head, as on motion stills; the title (the page's, or the chosen topic) in the sidebar's Rock Salt, large. */
 
 .sidebar-meta:empty { display: none; }
@@ -164,7 +161,7 @@ button.social-link { width: 100%; }
   .sidebar-header { display: block; }
   .sidebar-portrait { width: 9rem; height: 9rem; margin-bottom: var(--space-md); }
   .site-title { font-size: 1.65rem; margin-bottom: var(--space-xs); }
-  .sidebar-totals { margin-top: var(--space-lg); }
+  .tag-filters { margin-block: auto; } /* centred between the header and the foot links, as on the homepage */
   .social-link { align-self: stretch; padding: 2px 6px; margin: var(--space-md) -6px 0; border-radius: var(--btn-radius); }
   .tag-filter { margin-top: 0; }
   button.social-link { width: auto; }

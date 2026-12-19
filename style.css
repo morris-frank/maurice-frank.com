@@ -557,7 +557,7 @@ body {
 
 .rows--ventures { --row-lead: 5rem; }
 .rows--cv { --row-lead: 6.25rem; --row-gap: var(--space-sm); --row-align: baseline; font-size: 0.875rem; }
-.rows--pubs { --row-end: 9.5rem; }
+.rows--pubs { --row-lead: 2.5rem; --row-end: 9.5rem; } /* years only: a narrow lead */
 .rows--software { --row-lead: 32px; --row-gap: var(--space-sm); }
 
 /* Cards (tools, web apps, audio): one auto-fill grid, bled like the rows. */
@@ -689,16 +689,9 @@ a.row:focus-visible,
 }
 
 /* Minimal CV Table */
-/* Only rule in the list: between career and education. */
+/* Career and education set apart by space alone. */
 .row.cv-edu-start {
-  margin-top: 1px;
-}
-
-.row.cv-edu-start::before {
-  content: '';
-  position: absolute;
-  inset: -1px 0 auto;
-  border-top: 1px solid var(--border-hairline);
+  margin-top: var(--space-lg);
 }
 
 .cv-date {
@@ -769,9 +762,9 @@ button.pub-authors:active {
 
 .pub-authors strong {
   color: var(--text-secondary);
-  font-family: var(--font-serif);
+  font-family: var(--font-hand);
   font-weight: 400;
-  font-size: 1.15em;
+  font-size: 0.85em;
 }
 
 /* Software: icon in the lead column. */
@@ -815,7 +808,7 @@ button.pub-authors:active {
   font-size: 0.68rem;
   line-height: 1.4;
   border: 1px solid transparent;
-  background: var(--btn-bg);
+  background: none; /* text button: the fill only on hover and press */
   padding: 1px 7px;
   border-radius: var(--btn-radius);
   color: var(--btn-text);

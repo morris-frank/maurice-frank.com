@@ -19,7 +19,6 @@ const clock = (s) => {
   const mm = String(Math.floor(s / 60) % 60), ss = String(s % 60).padStart(2, '0');
   return s >= 3600 ? `${Math.floor(s / 3600)}:${mm.padStart(2, '0')}:${ss}` : `${mm}:${ss}`;
 };
-const hours = (s) => `${Math.floor(s / 3600)} h ${Math.floor(s / 60) % 60} min`;
 const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
@@ -647,7 +646,6 @@ async function main() {
     if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
     const data = await r.json();
     $('note').textContent = `${data.disclaimer} Summaries and transcripts are machine-made.`;
-    $('totals').textContent = `${plural(data.count, 'episode')} · ${hours(data.duration)}`;
     data.episodes.forEach((ep) => episodes.set(ep.id, ep));
     const listed = data.episodes.filter((ep) => !ep.unlisted);
     $('episodes').append(...listed.map(episode));
