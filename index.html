@@ -3480,192 +3480,146 @@
         });
     </script>
     <script type="module">
-        /* Inline photos develop from misregistered CMYK plates into the full photograph as they reach the
-           reading area; leaving through the top leaves them resolved. Photo lanes look through vertical
-           fluted glass at their ends. Both effects follow scroll position directly, never a clock. */
+        /* One scroll effect for inline photos and the gallery: paper.design's lens distortion, patched so its
+           strength follows each pixel's place in its frame. Inline photos read the screen top to bottom:
+           whatever nears the bottom edge (coming in) or the top edge (going out) crackles apart and fades.
+           Gallery photos read their lane left to right the same way, the right end coming in.
+           LANE_EFFECT 'glass' keeps the CSS glass blur on the lane ends instead. */
+        const LANE_EFFECT = 'glass';
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            const {
-                ShaderMount, halftoneCmykFragmentShader, flutedGlassFragmentShader,
-                getShaderColorFromString: color, getShaderNoiseTexture,
-            } = await import('https://esm.sh/@paper-design/shaders@0.0.84');
-            const noise = getShaderNoiseTexture();
-            if (!noise.complete) await new Promise((ok) => {
-                noise.addEventListener('load', ok, { once: true });
-                noise.addEventListener('error', ok, { once: true });
-            });
-
-            const common = {
-                u_fit: 2, u_scale: 1, u_rotation: 0, u_originX: 0.5, u_originY: 0.5,
-                u_offsetX: 0, u_offsetY: 0, u_worldWidth: 0, u_worldHeight: 0,
+            const { ShaderMount, lensDistortionFragmentShader: src } = await import('https://esm.sh/@paper-design/shaders@0.0.84');
+            const shader = src
+                .replace('uniform float u_imageY;', `uniform float u_imageY;
+uniform vec2 u_resolution; // same precision as the vertex shader, or the program fails to link
+uniform float u_boxTop;  // the photo's start along its frame, in fractions of the frame
+uniform float u_boxH;    // the photo's length along its frame
+uniform float u_across;  // 1: the frame runs left to right (a lane); 0: top to bottom (the screen)
+uniform float u_in;      // depth of the incoming end (bottom, or right)
+uniform float u_out;     // depth of the outgoing end (top, or left)
+uniform float u_frameScale; // the frame's length in photo heights (lane) or the screen in photo heights (page)
+float g_amt;
+float g_edge;
+vec2 g_world; // this pixel in frame space, so the crackle stays put while photos slide through it`)
+                .replace('outStrength = strength;', 'strength *= g_amt;\n  outStrength = strength;')
+                .replace('vec2 uv = v_imageUV;', `vec2 uv = v_imageUV;
+  float along = mix(1. - gl_FragCoord.y / u_resolution.y, gl_FragCoord.x / u_resolution.x, u_across);
+  float pos = u_boxTop + along * u_boxH;
+  float edge = max(clamp((pos - (1. - u_in)) / u_in, 0., 1.), clamp((u_out - pos) / u_out, 0., 1.));
+  g_edge = edge;
+  g_amt = pow(edge, 4.);
+  vec2 local = vec2((uv.x - .5) * u_imageAspectRatio, uv.y - .5);
+  g_world = mix(vec2(local.x, pos * u_frameScale), vec2(pos * u_frameScale, local.y), u_across);`)
+                /* Noise in frame space, not each photo's own: one field across the lane, no seams between photos. */
+                .replace('valueNoise(fromCenter * u_noiseFrequency * 18. + u_noiseOffset * 30.)', 'valueNoise(g_world * u_noiseFrequency * 18. + u_noiseOffset * 30.)')
+                /* In lanes the grain rises with the edge too, so a photo looks the same just before and after its mount. */
+                .replace('min(1., .35 * grainStrength)', 'min(1., .35 * grainStrength * mix(1., min(1., g_edge * 4.), u_across))')
+                /* Fade capped at half strength: a full fade read as a white gap before the screen edge. */
+                .replace('fragColor = vec4(premult, alpha) * bulgeFade;', 'fragColor = vec4(premult, alpha) * bulgeFade * (1. - .5 * smoothstep(.5, 1., g_amt));');
+            const base = {
+                u_spread: 1, u_bias: 0, u_angle: 0, u_perspective: 0, u_count: 40, u_dispersion: 1,
+                u_dispersionShift: 0, u_dispersionColor: 0.6, u_focusCenter: 0, u_focusEdges: 0, u_swirl: 0,
+                u_noise: 0.7, u_noiseFrequency: 0.7, u_noiseOffset: 0, u_lensBulge: 0, u_lensCircle: 0,
+                u_grainMixer: 0.6, u_grainOverlay: 0.1, u_imageX: 0, u_imageY: 0, u_boxTop: 2, u_boxH: 1,
+                u_across: 0, u_in: 0.25, u_out: 0.15, u_frameScale: 1,
+                u_fit: 2, u_scale: 1, u_rotation: 0, u_originX: 0.5, u_originY: 0.5, u_offsetX: 0, u_offsetY: 0,
+                u_worldWidth: 0, u_worldHeight: 0,
             };
-            const ready = (img) => img.complete && img.naturalWidth > 0;
-            const clamp = (x) => Math.min(1, Math.max(0, x));
-            const smooth = (a, b, x) => {
-                const p = clamp((x - a) / (b - a));
-                return p * p * (3 - 2 * p);
-            };
-            const mountOn = (box, img, shader, uniforms) => {
-                try { return new ShaderMount(box, shader, { u_image: img, ...common, ...uniforms }, undefined, 0); }
+            const mountOn = (box, img, uniforms) => {
+                try { return new ShaderMount(box, shader, { u_image: img, ...base, ...uniforms }, undefined, 0); }
                 catch { box.querySelector('canvas')?.remove(); return null; /* no WebGL2: the plain photo stays */ }
             };
+            const ready = (img) => img.complete && img.naturalWidth > 0;
 
-            /* Each ink plate has its own registration error. Once registered, skip the halftone work and
-               draw the original texture; between those states, resolve the dots into the photograph. */
-            const printShader = halftoneCmykFragmentShader
-                .replace('uniform sampler2D u_noiseTexture;', `uniform sampler2D u_noiseTexture;
-uniform float u_misregister;
-uniform float u_resolve;`)
-                .replace('void main() {\n  vec2 uv = v_imageUV;', `void main() {
-  if (u_resolve > .999) {
-    vec4 photo = texture(u_image, v_imageUV);
-    photo.rgb /= max(photo.a, .0001);
-    fragColor = photo;
-    return;
-  }
-  vec2 uv = v_imageUV;`)
-                .replace('vec2 uvC = mat2(cosC, sinC, -sinC, cosC) * uvGrid + shiftC;',
-                    'vec2 uvC = mat2(cosC, sinC, -sinC, cosC) * uvGrid + shiftC + vec2(-.032, .018) * u_misregister / pad;')
-                .replace('vec2 uvM = mat2(cosM, sinM, -sinM, cosM) * uvGrid + shiftM;',
-                    'vec2 uvM = mat2(cosM, sinM, -sinM, cosM) * uvGrid + shiftM + vec2(.026, -.014) * u_misregister / pad;')
-                .replace('vec2 uvY = mat2(cosY, sinY, -sinY, cosY) * uvGrid + shiftY;',
-                    'vec2 uvY = mat2(cosY, sinY, -sinY, cosY) * uvGrid + shiftY + vec2(.014, .028) * u_misregister / pad;')
-                .replace('vec2 uvK = mat2(cosK, sinK, -sinK, cosK) * uvGrid + shiftK;',
-                    'vec2 uvK = mat2(cosK, sinK, -sinK, cosK) * uvGrid + shiftK + vec2(-.012, -.022) * u_misregister / pad;')
-                .replace('  fragColor = vec4(color, opacity);\n}', `  vec4 printed = vec4(color, opacity);
-  vec4 photo = texture(u_image, v_imageUV);
-  photo.rgb /= max(photo.a, .0001);
-  fragColor = mix(printed, photo, u_resolve);
-}`);
-
-            /* Blend clear photo and fluted glass in the lane's coordinate system, so the ribs stay put
-               while photographs move through them and neighbouring photos share one continuous edge. */
-            const glassShader = flutedGlassFragmentShader
-                .replace('uniform float u_grainOverlay;', `uniform float u_grainOverlay;
-uniform float u_itemLeft;
-uniform float u_itemWidth;
-uniform float u_frameWidth;
-uniform float u_edgeLeft;
-uniform float u_edgeRight;`)
-                .replace('  fragColor = vec4(color, opacity);\n}', `  float frameX = gl_FragCoord.x / u_resolution.x * u_itemWidth + u_itemLeft;
-  float effect = max(1. - smoothstep(0., u_edgeLeft, frameX),
-                     1. - smoothstep(0., u_edgeRight, u_frameWidth - frameX));
-  vec4 photo = texture(u_image, v_imageUV);
-  photo.rgb /= max(photo.a, .0001);
-  fragColor = mix(photo, vec4(color, opacity), effect);
-}`);
-
-            const dark = matchMedia('(prefers-color-scheme: dark)');
-            const paper = () => color(dark.matches ? '#181818' : '#ffffff');
-            const printBase = {
-                u_colorBack: paper(), u_colorC: color('#00b3ff'), u_colorM: color('#fc4f9d'),
-                u_colorY: color('#ffd900'), u_colorK: color('#231f20'), u_noiseTexture: noise,
-                u_size: 0.34, u_contrast: 1.05, u_grainSize: 0.5, u_grainMixer: 0, u_grainOverlay: 0,
-                u_gridNoise: 0.28, u_softness: 0.25, u_floodC: 0, u_floodM: 0, u_floodY: 0, u_floodK: 0,
-                u_gainC: 0, u_gainM: 0, u_gainY: 0, u_gainK: 0, u_type: 0,
-                u_misregister: 1, u_resolve: 0,
-            };
-            const glassBase = {
-                u_colorBack: color('#00000000'), u_colorShadow: color('#111111'), u_colorHighlight: color('#ffffff'),
-                u_size: 0.78, u_shadows: 0.2, u_angle: 0, u_stretch: 0.06, u_shape: 1,
-                u_distortion: 0.48, u_highlights: 0.16, u_distortionShape: 1, u_shift: 0,
-                u_blur: 0.07, u_edges: 0.28, u_marginLeft: 0, u_marginRight: 0,
-                u_marginTop: 0, u_marginBottom: 0, u_grainMixer: 0, u_grainOverlay: 0,
-                u_itemLeft: 0, u_itemWidth: 1, u_frameWidth: 1, u_edgeLeft: 1, u_edgeRight: 1,
-            };
-
+            /* Inline photos: one mount each, for good. */
             const inline = [];
-            /* Three inline mounts plus at most ten lane mounts stay below browsers' WebGL context limit.
-               Lane mounts exist only at an edge; anything beyond the limit keeps its plain photo. */
+            /* Gallery photos: mounted only while in or near a lane end, at most MAX_LANE at once
+               (browsers keep about 16 WebGL contexts alive), the longest-idle one handed back first. */
             const MAX_LANE = 10;
             const lane = [];
             const wrap = document.querySelector('.photo-scroller-wrap');
-            wrap?.querySelectorAll('.photo-item:not([hidden])').forEach((item) => {
-                const img = item.querySelector('img');
-                lane.push({ item, img, mount: null, failed: false });
-                if (!ready(img)) img.addEventListener('load', queue, { once: true });
-            });
-
-            let raf = 0;
-            function queue() {
-                if (!raf) raf = requestAnimationFrame(tick);
+            if (LANE_EFFECT === 'lens' && wrap && matchMedia('(min-width: 900px)').matches) { /* small screens keep the CSS glass ends */
+                wrap.dataset.laneEffect = 'lens';
+                wrap.querySelectorAll('.photo-item:not([hidden])').forEach((item) => {
+                    const img = item.querySelector('img');
+                    lane.push({ item, img, mount: null, hot: false, used: 0 });
+                    if (!ready(img)) img.addEventListener('load', () => queue(), { once: true });
+                });
             }
-            function tick() {
+
+            /* The crackle advances only while something scrolls and stills 700ms after it stops. */
+            let raf = 0, lastScroll = -1e9, prev = 0, t = 0;
+            const tick = (time) => {
                 raf = 0;
+                const e = Math.min(1, Math.max(0, 1 - (time - lastScroll) / 700));
+                t += prev ? (time - prev) * e : 0;
+                prev = time;
+                const motion = { u_noiseOffset: t * 0.00012, u_spread: 0.97 + 0.03 * Math.sin(t * 0.004) };
+                let busy = false;
                 const h = innerHeight;
                 for (const l of inline) {
                     const r = l.box.getBoundingClientRect();
                     if (r.bottom < 0 || r.top > h) continue;
-                    const center = (r.top + r.height / 2) / h;
-                    const register = 1 - smooth(0.5, 0.95, center);
-                    l.mount.setUniforms({
-                        u_colorBack: paper(), u_misregister: 1 - register,
-                        u_resolve: smooth(0.72, 1, register), u_size: 0.34 - 0.22 * register,
-                        u_gridNoise: 0.28 * (1 - register), u_softness: 0.25 + 0.35 * register,
-                    });
+                    const top = r.top / h, height = r.height / h;
+                    const hot = top + height > 0.75 || top < 0.15;
+                    if (!hot && !l.hot) continue;
+                    l.hot = hot;
+                    busy = busy || (hot && e > 0);
+                    l.mount.setUniforms({ u_boxTop: top, u_boxH: height, u_frameScale: h / r.height, ...motion });
                 }
-
                 const rows = new Map();
                 for (const l of lane) {
                     const row = l.item.closest('.photo-row');
                     if (!row) continue;
                     if (!rows.has(row)) {
                         const fr = row.getBoundingClientRect();
-                        const visible = fr.width > 0 && fr.bottom > 0 && fr.top < h;
-                        rows.set(row, visible ? {
-                            fr, edge: Math.max(72, Math.min(220, fr.width * 0.24)),
-                            shift: (row.scrollLeft / 240) % 1,
-                        } : null);
+                        const w = fr.width || 1;
+                        const style = getComputedStyle(wrap);
+                        const inPx = Math.max(parseFloat(style.getPropertyValue('--bleed')) || 0, 32);
+                        const outPx = Math.max(parseFloat(style.getPropertyValue('--bleed-left')) || 0, 24);
+                        rows.set(row, fr.bottom < 0 || fr.top > h ? null : { fr, w, uIn: Math.min(inPx / w, 0.3), uOut: Math.min(outPx / w, 0.2) });
                     }
                     const f = rows.get(row);
+                    if (!f) { l.hot = false; continue; }
                     const r = l.item.getBoundingClientRect();
-                    const hot = f && r.right > f.fr.left && r.left < f.fr.right
-                        && (r.left < f.fr.left + f.edge || r.right > f.fr.right - f.edge);
-                    if (!hot) {
-                        if (l.mount) {
-                            l.mount.dispose();
-                            l.mount = null;
-                            l.item.classList.remove('is-live');
+                    const start = (r.left - f.fr.left) / f.w, len = r.width / f.w;
+                    const hot = start + len > 1 - f.uIn && start < 1 && start + len > 0 || start < f.uOut && start + len > 0;
+                    if (hot && !l.mount && ready(l.img)) {
+                        const live = lane.filter((x) => x.mount);
+                        if (live.length >= MAX_LANE) {
+                            const idle = live.filter((x) => !x.hot).sort((a, b) => a.used - b.used)[0];
+                            if (idle) { idle.mount.dispose(); idle.mount = null; idle.item.classList.remove('is-live'); }
                         }
-                        continue;
+                        if (lane.filter((x) => x.mount).length < MAX_LANE) {
+                            l.mount = mountOn(l.item, l.img, { u_across: 1 });
+                            if (l.mount) l.item.classList.add('is-live');
+                        }
                     }
-                    if (!l.mount && !l.failed && ready(l.img) && lane.filter((x) => x.mount).length < MAX_LANE) {
-                        l.mount = mountOn(l.item, l.img, glassShader, glassBase);
-                        if (l.mount) {
-                            l.item.classList.add('is-live');
-                            wrap.dataset.laneEffect = 'fluted';
-                        } else l.failed = true;
-                    }
-                    if (!l.mount) continue;
-                    l.mount.setUniforms({
-                        u_itemLeft: r.left - f.fr.left, u_itemWidth: r.width, u_frameWidth: f.fr.width,
-                        u_edgeLeft: f.edge, u_edgeRight: f.edge, u_shift: f.shift,
-                    });
+                    if (!l.mount || (!hot && !l.hot)) { l.hot = hot; continue; }
+                    l.hot = hot;
+                    l.used = time;
+                    busy = busy || (hot && e > 0);
+                    l.mount.setUniforms({ u_boxTop: start, u_boxH: len, u_in: f.uIn, u_out: f.uOut, u_frameScale: f.w / r.height, ...motion });
                 }
-            }
-
+                if (busy) raf = requestAnimationFrame(tick);
+                else prev = 0;
+            };
+            const queue = () => raf || (raf = requestAnimationFrame(tick));
+            /* Captured, so a lane scrolling sideways counts as well as the page. */
+            document.addEventListener('scroll', () => { lastScroll = performance.now(); queue(); }, { passive: true, capture: true });
+            addEventListener('resize', queue);
             document.querySelectorAll('.focus-photo').forEach(async (img) => {
-                if (!ready(noise)) return;
-                if (!img.complete) await new Promise((ok) => {
-                    img.addEventListener('load', ok, { once: true });
-                    img.addEventListener('error', ok, { once: true });
-                });
-                if (!ready(img)) return;
                 const box = document.createElement('div');
-                box.className = 'focus-shader';
+                box.className = 'focus-lens';
                 img.before(box);
                 box.append(img);
-                const mount = mountOn(box, img, printShader, printBase);
+                if (!img.complete) await new Promise((ok) => img.addEventListener('load', ok, { once: true }));
+                if (!img.naturalWidth) return;
+                const mount = mountOn(box, img, {});
                 if (!mount) return;
-                inline.push({ box, mount });
+                inline.push({ box, mount, hot: true });
                 box.classList.add('is-live');
                 queue();
             });
-
-            /* Captured, so a lane scrolling sideways counts as well as the page. */
-            document.addEventListener('scroll', queue, { passive: true, capture: true });
-            addEventListener('resize', queue);
-            dark.addEventListener('change', queue);
-            document.fonts.ready.then(queue);
             queue();
         }
     </script>
