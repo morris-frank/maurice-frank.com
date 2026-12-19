@@ -1323,10 +1323,10 @@ a.media-card-title svg {
   gap: var(--photo-gap);
 }
 
-/* Five desktop lanes fill the same 118rem block four 25rem lanes did. */
+/* Desktop: five lanes. */
 .photo-scroller[data-rows="5"] {
-  --photo-h: 17rem;
-  --photo-gap: 4rem;
+  --photo-h: 14rem;
+  --photo-gap: 2rem;
 }
 
 /* Mobile: many short lanes, since vertical scrolling is the gesture people find there. */
