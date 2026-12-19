@@ -384,9 +384,9 @@ body {
 }
 
 .section-title {
-  font-family: var(--font-serif);
-  font-size: 2rem;
-  font-weight: 600;
+  font-family: var(--font-sans);
+  font-size: 2.5rem;
+  font-weight: 200; /* Atkinson Hyperlegible Next's lightest */
   letter-spacing: -0.02em;
   color: var(--text-primary);
   margin-top: 3rem;
