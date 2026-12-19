@@ -3494,6 +3494,7 @@ uniform float u_boxTop; // the photo's top on screen, in screen heights
 uniform float u_boxH;   // the photo's height, in screen heights
 uniform float u_in;     // depth of the incoming band at the bottom
 uniform float u_out;    // depth of the outgoing band at the top
+uniform float u_across; // 1: a photo lane, read left to right (box values in lane widths, in from the right)
 float g_edge;`)
                 .replace('const int bayer2x2', `float cellNoise(vec2 p) { // value noise over dither cells: a ragged front instead of a straight band
   vec2 i = floor(p), f = fract(p);
@@ -3503,7 +3504,7 @@ float g_edge;`)
 
 const int bayer2x2`)
                 .replace('  vec2 normalizedUV = canvasPixelizedUV / u_resolution;\n', `  vec2 normalizedUV = canvasPixelizedUV / u_resolution;
-  float pos = u_boxTop + (.5 - normalizedUV.y) * u_boxH;
+  float pos = u_boxTop + mix(.5 - normalizedUV.y, normalizedUV.x + .5, u_across) * u_boxH;
   g_edge = max(clamp((pos - (1. - u_in)) / u_in, 0., 1.), clamp((u_out - pos) / u_out, 0., 1.));
   vec4 photo = sampleImage(getImageUV((gl_FragCoord.xy - .5 * u_resolution) / u_resolution));
   if (g_edge <= 0.) { fragColor = photo; return; }
@@ -3521,11 +3522,24 @@ const int bayer2x2`)
             const base = {
                 u_colorFront: [0, 0, 0, 1], u_colorBack: [0, 0, 0, 0], u_colorHighlight: [1, 1, 1, 1],
                 u_type: 4, u_pxSize: 2, u_originalColors: true, u_inverted: false, u_colorSteps: 4,
-                u_boxTop: 2, u_boxH: 1, u_in: 0.15, u_out: 0.1,
+                u_boxTop: 2, u_boxH: 1, u_in: 0.15, u_out: 0.1, u_across: 0,
                 u_fit: 2, u_scale: 1, u_rotation: 0, u_originX: 0.5, u_originY: 0.5, u_offsetX: 0, u_offsetY: 0,
             };
 
             const inline = [];
+            /* Trial, opened with ?lanes=dither on desktop: photo lanes dither at their ends instead of the glass blur.
+               A lane photo holds a WebGL context only while it overlaps an end, at most MAX_LANE at once. */
+            const MAX_LANE = 10;
+            const lane = [];
+            const wrap = document.querySelector('.photo-scroller-wrap');
+            if (new URLSearchParams(location.search).get('lanes') === 'dither' && wrap && matchMedia('(min-width: 900px)').matches) {
+                wrap.dataset.laneEffect = 'dither';
+                wrap.querySelectorAll('.photo-item:not([hidden])').forEach((item) => {
+                    const img = item.querySelector('img');
+                    lane.push({ item, img, mount: null });
+                    if (!img.complete) img.addEventListener('load', () => queue(), { once: true });
+                });
+            }
             let raf = 0;
             const tick = () => {
                 raf = 0;
@@ -3543,9 +3557,34 @@ const int bayer2x2`)
                     l.hot = hot;
                     l.mount.setUniforms({ u_boxTop: top, u_boxH: height, u_in: uIn });
                 }
+                const style = wrap && getComputedStyle(wrap);
+                for (const l of lane) {
+                    const row = l.item.closest('.photo-row');
+                    const fr = row?.getBoundingClientRect();
+                    const r = l.item.getBoundingClientRect();
+                    const w = fr?.width || 1;
+                    const inPx = Math.max(parseFloat(style.getPropertyValue('--bleed')) || 0, 32);
+                    const outPx = Math.max(parseFloat(style.getPropertyValue('--bleed-left')) || 0, 24);
+                    const uIn = Math.min(inPx / w, 0.3), uOut = Math.min(outPx / w, 0.2);
+                    const start = fr ? (r.left - fr.left) / w : 2, len = r.width / w;
+                    const hot = fr && fr.bottom > 0 && fr.top < h && start < 1 && start + len > 0
+                        && (start + len > 1 - uIn || start < uOut);
+                    if (!hot) {
+                        if (l.mount) { l.mount.dispose(); l.mount = null; l.item.classList.remove('is-live'); }
+                        continue;
+                    }
+                    if (!l.mount) {
+                        if (!l.img.complete || !l.img.naturalWidth || lane.filter((x) => x.mount).length >= MAX_LANE) continue;
+                        try { l.mount = new ShaderMount(l.item, shader, { u_image: l.img, ...base, u_across: 1 }, undefined, 0); }
+                        catch { l.item.querySelector('canvas')?.remove(); continue; }
+                        l.item.classList.add('is-live');
+                    }
+                    l.mount.setUniforms({ u_boxTop: start, u_boxH: len, u_in: uIn, u_out: uOut });
+                }
             };
             const queue = () => raf || (raf = requestAnimationFrame(tick));
-            addEventListener('scroll', queue, { passive: true });
+            /* Captured, so a lane scrolling sideways counts as well as the page. */
+            document.addEventListener('scroll', queue, { passive: true, capture: true });
             addEventListener('resize', queue);
             document.querySelectorAll('.focus-photo').forEach(async (img) => {
                 const box = document.createElement('div');
