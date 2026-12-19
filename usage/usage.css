@@ -148,7 +148,7 @@ a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text
   .method { padding-top: var(--space-lg); }
   .sidebar-header { display: block; }
   .sidebar-portrait { width: 10rem; height: 10rem; margin-bottom: var(--space-md); }
-  .site-title { font-size: 1.65rem; margin-bottom: var(--space-xs); }
+  .site-title { font-size: 1.65rem; margin-bottom: 0; }
   .sidebar-meta { margin-top: var(--space-sm); }
   .site-main { padding: var(--space-xl) 0 var(--space-lg); }
 }
