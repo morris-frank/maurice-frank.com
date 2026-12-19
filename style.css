@@ -443,14 +443,14 @@ body {
   aspect-ratio: 2048 / 853;
   object-fit: cover;
   background: var(--bg-subtle);
-  border-radius: 20px;
+  border-radius: 5rem;
   /* The gap between sections (their 9rem; the next title's margin collapses into it), above and below. */
   margin-top: 9rem;
 }
 
 .focus-dither {
   margin-top: 9rem;
-  border-radius: 20px;
+  border-radius: 5rem;
   overflow: hidden;
 }
 
@@ -462,7 +462,7 @@ body {
 .focus-figure {
   position: relative;
   margin: 9rem 0 0;
-  border-radius: 20px;
+  border-radius: 5rem;
   overflow: hidden;
 }
 
