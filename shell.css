@@ -39,3 +39,7 @@
 .site-main:has(> .site-footer) { padding-bottom: var(--space-md); }
 /* After a page's own colophon, one hairline is enough. */
 .page-footer + .site-footer { border-top: 0; margin-top: var(--space-lg); padding-top: 0; }
+
+/* Headings balanced, running text without a lone last word. Longhand, so nowrap elsewhere still holds. */
+:where(h1, h2, h3, h4, h5, h6, .site-subtitle) { text-wrap-style: balance; }
+:where(p, li, dd, blockquote, figcaption) { text-wrap-style: pretty; }
