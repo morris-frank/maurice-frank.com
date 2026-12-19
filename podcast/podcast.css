@@ -161,7 +161,6 @@ button.social-link { width: 100%; }
   .sidebar-header { display: block; }
   .sidebar-portrait { width: 10rem; height: 10rem; margin-bottom: var(--space-md); }
   .site-title { font-size: 1.65rem; margin-bottom: 0; }
-  .tag-filters { margin-block: auto; } /* centred between the header and the foot links, as on the homepage */
   .social-link { align-self: stretch; padding: 2px 6px; margin: var(--space-md) -6px 0; border-radius: var(--btn-radius); }
   .tag-filter { margin-top: 0; }
   button.social-link { width: auto; }

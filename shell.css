@@ -11,8 +11,8 @@
 .intro > p { font-size: 0.92rem; line-height: 1.3; color: var(--text-secondary); max-width: 62ch; padding-left: 2em; }
 .intro > p + p { margin-top: var(--space-xs); }
 
-/* Desktop sidebar slots, every page: the header (portrait, name, subtitle, description), a menu centred in the
-   room left, and the foot. One gap, --slot, under the portrait, before the description, at least around the
+/* Desktop sidebar slots, every page: the header (portrait, name, subtitle, description), a menu right under
+   it, and the foot at the bottom. One gap, --slot, under the portrait, before the description, at least around the
    menu, and under the foot; only the top padding is larger. Pages keep their own widths and side margins. */
 @media (min-width: 900px) {
   .site-sidebar { --slot: var(--space-md); padding-top: var(--space-xl); padding-bottom: var(--slot); }
@@ -21,10 +21,10 @@
   .site-sidebar .site-subtitle { margin-bottom: 0; }
   .site-sidebar .sidebar-header > .sidebar-bio,
   :is(.site-sidebar, .sidebar-top) > .sidebar-header ~ * { margin-top: var(--slot); margin-bottom: 0; }
-  .site-sidebar :is(.sidebar-nav, .tag-filters, .page-nav, .year-nav) { margin-block: auto; padding-block: var(--slot); }
+  .site-sidebar :is(.sidebar-nav, .tag-filters, .page-nav, .year-nav) { margin: var(--slot) 0 0; padding-bottom: var(--slot); }
   .site-sidebar > .sidebar-foot { margin-top: auto; padding-top: var(--slot); }
   /* After a menu, its own bottom gap is the foot's. */
-  .site-sidebar > :is(.sidebar-top, .sidebar-nav, .tag-filters, .page-nav, .year-nav) ~ .sidebar-foot { margin-top: 0; padding-top: 0; }
+  .site-sidebar > :is(.sidebar-top, .sidebar-nav, .tag-filters, .page-nav, .year-nav) ~ .sidebar-foot { padding-top: 0; }
 }
 
 /* Imprint: one line at the page bottom, a way back up at its right. */

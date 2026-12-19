@@ -211,10 +211,9 @@ body {
   }
 }
 
-/* Desktop: the nav sits centred in the room between the header and the links at the foot. */
+/* Desktop: the nav sits under the header, the links at the foot. */
 @media (min-width: 900px) {
   .sidebar-top { flex: 1 0 auto; display: flex; flex-direction: column; }
-  .sidebar-nav { margin-block: auto; }
 }
 
 /* Sidebar Links */
