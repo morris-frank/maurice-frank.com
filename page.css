@@ -32,7 +32,7 @@ img, svg { max-width: 100%; height: auto; }
   display: block; width: 3.5rem; height: 3.5rem; object-fit: cover;
   image-rendering: pixelated; image-rendering: crisp-edges; background: var(--bg-subtle);
 }
-.site-title { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; }
+.site-title { font-size: 1.25rem; font-weight: 500; letter-spacing: -0.03em; line-height: 1.15; }
 .site-title a { text-decoration: none; }
 .site-title a:hover { text-decoration: underline; }
 .site-subtitle {

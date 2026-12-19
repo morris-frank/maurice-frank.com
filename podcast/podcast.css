@@ -69,7 +69,7 @@ a:hover {
 
 .site-title {
   font-size: 1.25rem;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: -0.03em;
   line-height: 1.15;
 }
@@ -455,7 +455,7 @@ button.social-link { width: 100%; }
 
 .ep h2 {
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: -0.01em;
   line-height: 1.3;
 }

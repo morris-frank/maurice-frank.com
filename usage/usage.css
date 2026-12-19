@@ -80,7 +80,7 @@ a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text
 
 .site-title {
   font-size: 1.25rem;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: -0.03em;
   line-height: 1.15;
 }
@@ -141,8 +141,8 @@ a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text
   /* The method notes sit at the sidebar's foot. */
   .site-sidebar { display: flex; flex-direction: column; align-items: flex-start; }
   /* Sources centred in the room left, as the other pages' menus; run facts at the bottom of the first screen. */
-  /* Clear of the header; the facts end one top padding above the sidebar's bottom edge (fold() sizes it to that edge). */
-  #provenance { flex-grow: 1; display: flex; flex-direction: column; margin-top: var(--space-xl); padding-bottom: var(--space-xl); }
+  /* Clear of the header; the facts end one --slot above the sidebar's bottom edge, as the homepage's foot links do (fold() sizes it to that edge). */
+  #provenance { flex-grow: 1; display: flex; flex-direction: column; margin-top: var(--space-xl); padding-bottom: var(--slot); }
   #provenance > .sources { margin-block: auto; }
   #provenance > .facts { padding-top: var(--space-md); }
   .method { padding-top: var(--space-lg); }

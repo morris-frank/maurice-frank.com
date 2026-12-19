@@ -65,7 +65,7 @@ a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text
 
 .site-title {
   font-size: 1.25rem;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: -0.03em;
   line-height: 1.15;
 }
