@@ -3506,7 +3506,8 @@ const int bayer2x2`)
   g_edge = max(clamp((pos - (1. - u_in)) / u_in, 0., 1.), clamp((u_out - pos) / u_out, 0., 1.));
   vec4 photo = sampleImage(getImageUV((gl_FragCoord.xy - .5 * u_resolution) / u_resolution));
   if (g_edge <= 0.) { fragColor = photo; return; }
-  g_edge = clamp(g_edge + (cellNoise(floor(pxSizeUV) * .05) - .5) * .9 * smoothstep(0., .2, g_edge), 0., 1.);
+  // The ragged front narrows to nothing at the edge, so only the screen edge itself is fully gone (no solid patches of page).
+  g_edge = clamp(g_edge + (cellNoise(floor(pxSizeUV) * .05) - .5) * .9 * smoothstep(0., .2, g_edge) * (1. - g_edge), 0., 1.);
 `)
                 /* Cells at the photo's edge sample its border instead of going black, so nothing outlines the photo. */
                 .replace('vec4 image = sampleImage(imageUV);\n  float frame = getUvFrame(imageUV, pxSize / u_resolution);',
@@ -3522,7 +3523,7 @@ const int bayer2x2`)
     vec3 grain = sampleImage(clamp(imageUV + (vec2(hash21(c + 7.), hash21(c + 13.)) - .5) * .08, 0., 1.)).rgb;
     float salt = hash21(c + 29.);
     if (salt < .12) grain = vec3(step(.06, salt));
-    float a = (1. - gone) * hash21(c + 41.);
+    float a = sqrt(1. - gone) * mix(.4, 1., hash21(c + 41.));
     fragColor = vec4(grain * a, a);
   }
 }`);
