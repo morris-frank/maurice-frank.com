@@ -327,7 +327,8 @@ body {
 
   /* Front page: the intro and the first photo fill the window, with equal space above, between and below. */
   #focus {
-    height: 100svh;
+    min-height: 100svh;
+    container-type: inline-size;
     display: flex;
     flex-direction: column;
     justify-content: space-evenly;
@@ -344,9 +345,12 @@ body {
     margin-bottom: 0;
   }
 
-  /* On a short window the photo gives up height (cropped) before the spaces shrink below their minimum. */
+  /* On a short window the photo gives up height (cropped from the top) down to 20rem, then the page
+     simply runs past the window. Its full height is the photo's crop, 2048 / 986, at the column's width. */
   #focus > .focus-figure {
-    min-height: 0;
+    flex: 1 1 0;
+    min-height: 20rem;
+    max-height: calc(100cqw * 986 / 2048);
     display: flex;
     flex-direction: column;
   }
