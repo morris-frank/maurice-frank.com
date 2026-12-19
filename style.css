@@ -403,13 +403,13 @@ body {
   margin-top: 9rem;
 }
 
-.focus-lens {
+.focus-shader {
   margin-top: 9rem;
   border-radius: 13px;
   overflow: hidden;
 }
 
-.focus-lens > .focus-photo {
+.focus-shader > .focus-photo {
   margin-top: 0;
 }
 
@@ -422,7 +422,7 @@ body {
 }
 
 .focus-figure > .focus-photo,
-.focus-figure > .focus-lens {
+.focus-figure > .focus-shader {
   margin-top: 0;
 }
 
@@ -480,7 +480,7 @@ body {
   display: none;
 }
 
-/* The lens shader draws a gallery photo while it is mounted; its preview and image step aside. */
+/* The shader draws a gallery photo while it is mounted; its preview and image step aside. */
 .photo-item.is-live::before,
 .photo-item.is-live img {
   visibility: hidden;
@@ -491,12 +491,12 @@ body {
   opacity: 0.9;
 }
 
-/* Lanes using the lens drop the glass ends. */
-.media-scroller-wrap[data-lane-effect="lens"] > .edge-blur {
+/* Fluted lanes replace the CSS glass ends once WebGL is running. */
+.media-scroller-wrap[data-lane-effect="fluted"] > .edge-blur {
   display: none;
 }
 
-.focus-lens.is-live > .focus-photo {
+.focus-shader.is-live > .focus-photo {
   visibility: hidden;
 }
 
