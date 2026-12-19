@@ -299,7 +299,7 @@
                          src="https://cdn.maurice-frank.com/morris-media/photography/250810-8911-Edit-wide.webp"
                          width="2048"
                          height="1335"
-                         style="aspect-ratio: 2048 / 1335"
+                         style="aspect-ratio: 2048 / 1135; object-position: 50% 100%"
                          alt="Looking down the rock section of the Weisshorn north-ridge to a climber on top of a gendarme. Photo by Tim Egner."
                          loading="lazy"
                          decoding="async"
@@ -3541,7 +3541,9 @@ const int bayer2x2`)
                 if (!img.complete) await new Promise((ok) => img.addEventListener('load', ok, { once: true }));
                 if (!img.naturalWidth) return;
                 let mount;
-                try { mount = new ShaderMount(box, shader, { u_image: img, ...base }, undefined, 0); }
+                /* The shader crops like the photo: object-position's vertical share becomes its origin. */
+                const originY = (parseFloat(getComputedStyle(img).objectPosition.split(' ')[1]) || 50) / 100;
+                try { mount = new ShaderMount(box, shader, { u_image: img, ...base, u_originY: originY }, undefined, 0); }
                 catch { box.querySelector('canvas')?.remove(); return; /* no WebGL2: the plain photo stays */ }
                 inline.push({ box, mount, hot: true });
                 box.classList.add('is-live');
