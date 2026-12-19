@@ -322,8 +322,26 @@ body {
 @media (min-width: 900px) {
   .site-main {
     min-width: 0;
-    /* Front page: the first line of Focus sits on the name's baseline in the sidebar. */
-    padding: 12.7rem 0 var(--space-lg);
+    padding: 0 0 var(--space-lg);
+  }
+
+  /* Front page: the intro and the first photo fill the window, with equal space above, between and below. */
+  #focus {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: var(--space-lg);
+    padding-block: var(--space-lg);
+    box-sizing: border-box;
+  }
+
+  #focus > * {
+    margin-block: 0;
+  }
+
+  #focus .lead p:last-child {
+    margin-bottom: 0;
   }
 }
 
