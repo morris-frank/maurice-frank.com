@@ -75,7 +75,7 @@ img, svg { max-width: 100%; height: auto; }
     display: flex; flex-direction: column; align-items: flex-start;
   }
   .sidebar-header { display: block; }
-  .sidebar-portrait { width: 9rem; height: 9rem; margin-bottom: var(--space-md); }
+  .sidebar-portrait { width: 10rem; height: 10rem; margin-bottom: var(--space-md); }
   .site-title { font-size: 1.65rem; margin-bottom: var(--space-xs); }
   .page-nav { display: block; }
   .site-main { padding: var(--space-xl) 0 var(--space-3xl); }

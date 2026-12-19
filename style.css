@@ -107,8 +107,8 @@ body {
 
 .sidebar-portrait {
   display: block;
-  width: 9rem;
-  height: 9rem;
+  width: 10rem;
+  height: 10rem;
   object-fit: cover;
   image-rendering: pixelated;
   image-rendering: crisp-edges;

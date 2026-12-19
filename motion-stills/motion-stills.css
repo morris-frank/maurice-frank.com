@@ -167,7 +167,7 @@ a {
     align-items: flex-start;
   }
   .sidebar-header { display: block; }
-  .sidebar-portrait { width: 9rem; height: 9rem; margin-bottom: var(--space-md); }
+  .sidebar-portrait { width: 10rem; height: 10rem; margin-bottom: var(--space-md); }
   .site-title { font-size: 1.65rem; margin-bottom: var(--space-xs); }
   .site-main { padding: var(--space-xl) 0 var(--space-lg); }
 }
