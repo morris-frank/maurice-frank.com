@@ -486,22 +486,14 @@
       if (usd) c.foot.append(tokenNote);
     }
 
-    // The posterior daily rate, drawn as 36 bars tracing its bell, and the year
-    // projected from it: the year's known days plus every other day at the rate.
+    // The posterior daily rate, drawn as its bell, and next year projected at that rate.
     {
       const frames = model.values.map((_, day) => estimateFrame(model, day));
       const mean = frames.map((f) => f.mean);
       const sd = frames.map((f) => f.sd);
       const first = Math.min(6, last);
-      const year = days[last].slice(0, 4);
-      const yearStart = `${year}-01-01`;
-      const inYear = daysBetween(yearStart, `${year}-12-31`) + 1;
-      let known = 0;
-      let knownDays = 0;
-      const yearMean = mean.map((rate, day) => {
-        if (days[day] >= yearStart) { known += model.values[day]; knownDays += 1; }
-        return known + (inYear - knownDays) * rate;
-      });
+      const year = String(Number(days[last].slice(0, 4)) + 1);
+      const inYear = daysBetween(`${year}-01-01`, `${year}-12-31`) + 1;
       let lo = Infinity;
       let hi = 0;
       for (let day = first; day <= last; day += 1) {
@@ -511,16 +503,16 @@
       const span = Math.max(hi - lo, Math.abs(hi) / 20, 1e-9);
       lo = Math.max(lo - span * 0.04, 0);
       hi += span * 0.06;
-      const BARS = 36;
-      const ticks = Array.from({ length: BARS }, (_, i) => lo + ((i + 0.5) / BARS) * (hi - lo));
+      const SAMPLES = 160;
+      const ticks = Array.from({ length: SAMPLES }, (_, i) => lo + (i / (SAMPLES - 1)) * (hi - lo));
       const floor = (hi - lo) / 400;
       const f = frames[last];
-      const c = card(model.unit === 'usd' ? 'Daily spend' : 'Daily tokens', `Posterior daily rate ≈ ${compactValue(model.unit, f.mean)} ± ${compactValue(model.unit, 1.96 * f.sd)}; ${f.nEff.toFixed(1)} effective days; flat ${WINDOW_DAYS}-day mean ${compactValue(model.unit, f.flat)}. Days weighted by age (half-life ${HALF_LIFE_DAYS} days). ${year} projected: the year's days in the window plus every other day at that rate. Modelled, not billed.`);
+      const c = card(model.unit === 'usd' ? 'Daily spend' : 'Daily tokens', `Posterior daily rate ≈ ${compactValue(model.unit, f.mean)} ± ${compactValue(model.unit, 1.96 * f.sd)}; ${f.nEff.toFixed(1)} effective days; flat ${WINDOW_DAYS}-day mean ${compactValue(model.unit, f.flat)}. Days weighted by age (half-life ${HALF_LIFE_DAYS} days). ${year} projected: every day at that rate. Modelled, not billed.`);
       firsts.push(first);
-      // Bars ease toward each new day's bell (time constant TAU), so the shape glides
+      // The bell eases toward each new day's (time constant TAU), so the shape glides
       // instead of jumping; the numbers update at once. Reduced motion snaps.
-      c.svg.innerHTML = ticks.map((_, i) => `<rect x="${(((i + 0.5) / BARS) * 1000 - 8.3).toFixed(1)}" width="16.6" y="100" height="0" style="fill:var(--text-primary)"/>`).join('');
-      const rects = [...c.svg.children];
+      c.svg.innerHTML = '<path style="fill:var(--text-primary)"/>';
+      const bell = c.svg.firstChild;
       const TAU = 0.12;
       const still = matchMedia('(prefers-reduced-motion: reduce)');
       let shown = null;
@@ -536,7 +528,7 @@
           if (Math.abs(target[i] - n) > 0.05) { moving = true; return n; }
           return target[i];
         });
-        rects.forEach((r, i) => { r.setAttribute('height', shown[i].toFixed(2)); r.setAttribute('y', (100 - shown[i]).toFixed(2)); });
+        bell.setAttribute('d', `M0,100${shown.map((h, i) => `L${((i / (SAMPLES - 1)) * 1000).toFixed(1)},${(100 - h).toFixed(2)}`).join('')}L1000,100Z`);
         raf = moving ? requestAnimationFrame(step) : (then = 0);
       };
       painters.push((time) => {
@@ -546,7 +538,7 @@
         if (!shown || still.matches) { cancelAnimationFrame(raf); shown = target.slice(); then = 0; step(0); }
         else if (!raf) raf = requestAnimationFrame(step);
         c.value.textContent = `≈ ${compactValue(model.unit, mean[at])}`;
-        c.foot.textContent = model.unit === 'usd' ? `${year} ≈ ${compactValue('usd', yearMean[at])}` : '';
+        c.foot.textContent = model.unit === 'usd' ? `${year} ≈ ${compactValue('usd', mean[at] * inYear)}` : '';
       });
     }
 
