@@ -140,7 +140,8 @@
     if (value < 1000) return String(Math.round(value));
     const thousands = Math.round(value / 1e3);
     if (thousands < 1000) return `${thousands}K`;
-    return `${Math.round(value / 1e6).toLocaleString('en-US')}M`;
+    if (value < 1e9) return `${Math.round(value / 1e6).toLocaleString('en-US')}M`;
+    return `${(value / 1e9).toFixed(value >= 1e10 ? 0 : 1)}B`;
   }
 
   const compactValue = (unit, value) => (unit === 'usd'
@@ -600,6 +601,19 @@
         c.value.textContent = `${compactValue('usd', path.value)} / M`;
       });
 
+      {
+        // Total tokens: the cumulative token count, as the first box draws cost.
+        let running = 0;
+        const tok = days.map((day) => (running += byDay.get(day)?.totalTokens ?? 0));
+        const t = card('Total tokens', `Cumulative tokens, ${meta.range.since} to ${days[last]}, the last complete day.`);
+        firsts.push(0);
+        painters.push((at) => {
+          const path = cumulativePath(tok, at);
+          t.svg.innerHTML = line(path.line, 'var(--text-primary)');
+          t.value.textContent = compactTokens(path.value);
+        });
+      }
+
       if (hasPaid) {
         // Plan leverage: what the usage would have cost at API rates over what was paid.
         let api = 0;
@@ -813,9 +827,11 @@
       parts.push(`<line x1="${box.left}" y1="${at}" x2="${box.right}" y2="${at}"/><text x="${box.left - 8}" y="${(Number(at) + 3.5).toFixed(1)}" text-anchor="end">${esc(format(v))}</text>`);
     }
     parts.push('</g>');
-    // A bar taller than the room is cut short: dots across the gap, a crossbar at the ceiling, its value beside it.
+    // A bar taller than the room is interrupted: a gap of dots under an angled ink stroke, a stub up to the ceiling, its value beside it.
     const ceiling = -room;
-    const cut = ceiling + 16;
+    const gapTop = ceiling + Math.max(8, (box.top - ceiling) * 0.45);
+    const cut = gapTop + 14;
+    const labelled = [];
     rows.forEach((row, i) => {
       const x = (centre(i) - barWidth / 2).toFixed(2);
       const total = series.reduce((sum, s) => sum + Math.max(0, s[field][i]), 0);
@@ -833,8 +849,15 @@
       }
       if (broken) {
         const c = centre(i);
-        const right = c + barWidth / 2 + 4 + 40 <= box.right;
-        segs.push(`<g class="break">${[5, 9, 13].map((d) => `<circle cx="${c.toFixed(2)}" cy="${ceiling + d}" r="1"/>`).join('')}<rect x="${(c - barWidth / 2 - 2).toFixed(2)}" y="${ceiling}" width="${(barWidth + 4).toFixed(2)}" height="1.5" style="${paint(top)}"/><text x="${(right ? c + barWidth / 2 + 4 : c - barWidth / 2 - 4).toFixed(2)}" y="${ceiling + 7}" text-anchor="${right ? 'start' : 'end'}">${esc(format(total))}</text></g>`);
+        const half = barWidth / 2;
+        // Labels sit right of their bar (left at the plot's edge), each in the first row clear of the others.
+        const text = format(total);
+        const w = text.length * 6;
+        const x0 = c + half + 3 + w <= box.right ? c + half + 3 : c - half - 3 - w;
+        let row = 0;
+        while (labelled.some((l) => l.row === row && x0 < l.x1 + 4 && l.x0 < x0 + w + 4)) row += 1;
+        labelled.push({ x0, x1: x0 + w, row });
+        segs.push(`<g class="break"><rect x="${x}" y="${ceiling}" width="${barWidth.toFixed(2)}" height="${(gapTop - ceiling).toFixed(2)}" style="${paint(top)}"/>${[3, 6, 9].map((d) => `<circle cx="${c.toFixed(2)}" cy="${(gapTop + d).toFixed(2)}" r="0.9"/>`).join('')}<line x1="${(c - half - 2).toFixed(2)}" y1="${(cut + 1.5).toFixed(2)}" x2="${(c + half + 2).toFixed(2)}" y2="${(cut - 2.5).toFixed(2)}"/><text x="${x0.toFixed(2)}" y="${(ceiling + 7 + row * 11).toFixed(2)}">${esc(text)}</text></g>`);
       }
       const tip = format(base);
       parts.push(`<g><title>${esc(`${row.period}: ${tip}`)}</title><rect x="${(centre(i) - slot / 2).toFixed(2)}" y="${box.top}" width="${slot.toFixed(2)}" height="${box.bottom - box.top}" fill="transparent"/>${segs.join('')}</g>`);

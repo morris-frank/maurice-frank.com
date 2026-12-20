@@ -348,6 +348,7 @@ tfoot td {
 .chart .asof .head { fill: var(--text-primary); }
 .chart .break { pointer-events: none; }
 .chart .break circle { fill: var(--text-muted); }
+.chart .break line { stroke: var(--text-primary); stroke-width: 1.5; }
 .chart text { fill: var(--text-muted); font-size: 10.5px; font-family: var(--font-sans); }
 
 /* The four largest series in one row, right-aligned under the chart: mark, name, amount. */
