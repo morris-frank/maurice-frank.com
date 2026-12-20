@@ -1045,6 +1045,19 @@ ${withCost ? (withPaid ? costCell(paidRows[rows.indexOf(row)], paidParts(rows.in
     const add = (group, label, usd, count) => parts.push({ group, label, usd, count });
     for (const p of meta.providers) {
       const usd = p.totalCost == null || p.costSource === 'unavailable' ? null : p.totalCost;
+      if (p.id === 'openrouter' && usd != null && report.daily) {
+        // Speech models as sub-items, told apart by their OpenRouter id; the rest is text.
+        const audio = { Transcription: 0, Voice: 0 };
+        report.daily.forEach((day) => day.modelBreakdowns?.forEach((m) => m.agentBreakdowns?.forEach((a) => {
+          if (a.providers?.length !== 1 || a.providers[0] !== 'openrouter') return;
+          const id = a.models?.[0] ?? '';
+          const kind = /transcri|scribe|whisper/.test(id) ? 'Transcription' : /tts|voice|speech|fish-audio|elevenlabs|aura|kokoro|orpheus|csm-1b|seed-audio/.test(id) ? 'Voice' : null;
+          if (kind) audio[kind] += a.cost ?? 0;
+        })));
+        add('OpenRouter', 'Text', usd - audio.Transcription - audio.Voice, `${p.recordCount.toLocaleString('en-US')} rows`);
+        for (const [label, cost] of Object.entries(audio)) if (cost >= 0.5) add('OpenRouter', label, cost, '');
+        continue;
+      }
       if (vendorOf(p.id) !== 'local' || !report.daily) { add(groupOf(vendorOf(p.id), p.label), p.label, usd, `${p.recordCount.toLocaleString('en-US')} rows`); continue; }
       const byAgent = new Map();
       report.daily.forEach((day) => day.agentBreakdowns?.forEach((a) => {
