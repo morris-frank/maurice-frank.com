@@ -796,7 +796,9 @@
     const barWidth = slot < 3 ? slot : Math.max(2, Math.min(22, slot * 0.62));
     const centre = (i) => box.left + slot * (i + 0.5);
     const parts = [];
-    const max = axisMax(Math.max(0, ...rows.map((_, i) => series.reduce((sum, s) => sum + s[field][i], 0))));
+    // The axis tops at the 98th percentile of the bars; an outlier above it overflows the plot, drawn but not hit-tested.
+    const totals = rows.map((_, i) => series.reduce((sum, s) => sum + Math.max(0, s[field][i]), 0)).filter((v) => v > 0).sort((a, b) => a - b);
+    const max = axisMax(totals[Math.min(totals.length - 1, Math.floor(totals.length * 0.98))] ?? 0);
     const format = field === 'tokens' ? compactTokens : wholeUsd;
     const y = (v) => box.bottom - (v / (max || 1)) * (box.bottom - box.top);
     const step = niceStep(max);
@@ -816,7 +818,7 @@
       for (const s of series) {
         const v = Math.max(0, s[field][i]);
         if (v <= 0) continue;
-        segs.push(`<rect x="${x}" y="${y(base + v).toFixed(2)}" width="${barWidth.toFixed(2)}" height="${Math.max(0.6, y(base) - y(base + v)).toFixed(2)}" style="${paint(s.colour)}"/>`);
+        segs.push(`<rect x="${x}" y="${y(base + v).toFixed(2)}" width="${barWidth.toFixed(2)}" height="${Math.max(0.6, y(base) - y(base + v)).toFixed(2)}" style="${paint(s.colour)};pointer-events:none"/>`);
         base += v;
       }
       const tip = format(base);
