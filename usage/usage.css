@@ -496,3 +496,6 @@ tfoot td {
 .tm-label { z-index: 1; }
 .grain-src > :not([fill="none"]) { opacity: 0; }
 .estimate svg.grain-plot { position: relative; z-index: 2; }
+/* Total cost's foot: paid left, the token total right. */
+.estimate-cell .foot:has(.tok) { display: flex; gap: 8px; }
+.estimate-cell .foot .tok { margin-left: auto; color: color-mix(in oklch, var(--text-muted) 70%, var(--bg-app)); }

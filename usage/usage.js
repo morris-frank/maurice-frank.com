@@ -434,6 +434,7 @@
       cards.push(cell);
       return { value: cell.querySelector('.value'), sub: cell.querySelector('.sub'), svg: cell.querySelector('svg'), foot: cell.querySelector('.foot') };
     };
+    const TOKEN_INK = 'color-mix(in oklch, var(--text-muted) 45%, var(--bg-app))';
     const line = (d, ink) => `<path d="${d}" fill="none" style="stroke:${ink}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
     const painters = [];
     const firsts = [];
@@ -449,17 +450,20 @@
       const tokenCum = days.map((day) => (tokenRunning += byDay.get(day)?.totalTokens ?? 0));
       const usd = model.unit === 'usd';
       const c = card(usd ? 'Total cost' : 'Tokens', usd
-        ? `Cumulative ${report.totals.costSource} cost at API rates${paidCum ? ' (dark) and actually paid (grey), each as a share of its own total' : ''}, ${meta.range.since} to ${days[last]}, the last complete day.`
+        ? `Cumulative ${report.totals.costSource} cost at API rates (dark)${paidCum ? ', actually paid (grey)' : ''} and tokens (light), each as a share of its own total, ${meta.range.since} to ${days[last]}, the last complete day.`
         : `Cumulative tokens, ${meta.range.since} to ${days[last]}, the last complete day.`);
       firsts.push(0);
       painters.push((at) => {
         const path = cumulativePath(cum, at);
-        c.svg.innerHTML = (paidCum ? line(cumulativePath(paidCum, at).line, 'var(--text-muted)') : '') + line(path.line, 'var(--text-primary)');
+        c.svg.innerHTML = (usd ? line(cumulativePath(tokenCum, at).line, TOKEN_INK) : '') + (paidCum ? line(cumulativePath(paidCum, at).line, 'var(--text-muted)') : '') + line(path.line, 'var(--text-primary)');
         c.value.textContent = usd ? compactValue('usd', path.value) : compactTokens(path.value);
         if (!usd) return;
-        if (!paidCum) { c.sub.textContent = `${compactTokens(tokenCum[at] ?? 0)} tokens`; return; }
-        paidButton.textContent = `paid ≈ ${compactValue('usd', paidCum[at] ?? 0)}`;
+        tokenNote.textContent = `tok ≈ ${compactTokens(tokenCum[at] ?? 0)}`;
+        if (paidCum) paidButton.textContent = `paid ≈ ${compactValue('usd', paidCum[at] ?? 0)}`;
       });
+      // Cost's foot: "paid ≈" left, the token total right, in the token line's shade.
+      const tokenNote = document.createElement('span');
+      tokenNote.className = 'tok num';
       // "paid ≈" opens the per-plan split: on mouse hover, or pinned by a click, tap or Enter.
       let paidButton;
       if (usd && paidCum) {
@@ -479,6 +483,7 @@
         paid.addEventListener('keydown', (event) => { if (event.key === 'Escape') { clearTimeout(wait); pinned = false; near = false; sync(); paidButton.focus(); } });
         document.addEventListener('pointerdown', (event) => { if (!paid.contains(event.target)) { pinned = false; sync(); } });
       }
+      if (usd) c.foot.append(tokenNote);
     }
 
     // The posterior daily rate, drawn as 36 bars tracing its bell, and the year
@@ -603,19 +608,6 @@
         c.svg.innerHTML = bands.map((b) => `<path d="${bandPath(b.lower, b.upper, first, at)}" style="${paint(b.colour).replace(/;stroke.*$/, '')}"><title>${esc(b.name)}: share of tokens</title></path>`).join('') + line(path.line, 'var(--text-primary)');
         c.value.textContent = `${compactValue('usd', path.value)} / M`;
       });
-
-      {
-        // Total tokens: the cumulative token count, as the first box draws cost.
-        let running = 0;
-        const tok = days.map((day) => (running += byDay.get(day)?.totalTokens ?? 0));
-        const t = card('Total tokens', `Cumulative tokens, ${meta.range.since} to ${days[last]}, the last complete day.`);
-        firsts.push(0);
-        painters.push((at) => {
-          const path = cumulativePath(tok, at);
-          t.svg.innerHTML = line(path.line, 'var(--text-primary)');
-          t.value.textContent = compactTokens(path.value);
-        });
-      }
 
       if (hasPaid) {
         // Plan leverage: what the usage would have cost at API rates over what was paid.
