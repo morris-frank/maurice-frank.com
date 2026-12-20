@@ -519,9 +519,7 @@
       firsts.push(first);
       // Bars ease toward each new day's bell (time constant TAU), so the shape glides
       // instead of jumping; the numbers update at once. Reduced motion snaps.
-      // Columns flush against each other: one continuous bell once grained.
-      c.svg.classList.add('grain-plot');
-      c.svg.innerHTML = ticks.map((_, i) => `<rect x="${((i / BARS) * 1000).toFixed(1)}" width="${(1000 / BARS + 0.5).toFixed(1)}" y="100" height="0" style="fill:var(--text-primary)"/>`).join('');
+      c.svg.innerHTML = ticks.map((_, i) => `<rect x="${(((i + 0.5) / BARS) * 1000 - 8.3).toFixed(1)}" width="16.6" y="100" height="0" style="fill:var(--text-primary)"/>`).join('');
       const rects = [...c.svg.children];
       const TAU = 0.12;
       const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -601,7 +599,6 @@
         return { lower, upper, colour: vendorColour(vendor), name: canonicalName(names.get(vendor) ?? vendor) };
       });
       const c = card('Price per M tokens', `API-rate cost per million tokens (input, output and cache writes; cache reads excluded, their cost included), decayed with a ${HALF_LIFE_DAYS}-day half-life over ${WINDOW_DAYS} days. Shaded: each agent's share of those tokens, decayed the same way. Derived, not billed.`);
-      c.svg.classList.add('grain-plot');
       firsts.push(first);
       painters.push((at) => {
         const path = levelPath(series, first, top, at);
@@ -1020,177 +1017,6 @@ ${withCost ? (withPaid ? costCell(paidRows[rows.indexOf(row)], paidParts(rows.in
     return (day) => { asOf = day; apply(); };
   }
 
-  // ---- Grain ---------------------------------------------------------------------
-
-  /**
-   * The surfaces (the daily-rate bell, the price bands, the table's treemaps) come out as
-   * dithered 2px cells, like the front page's photos: each svg's filled shapes are rasterised
-   * into a canvas a little larger than the plot, thresholded against Bayer order plus noise,
-   * with cells scattered past the edges, some salt and pepper and jittered colour. Movement
-   * (shapes changing, the as-of day moving, the page scrolling) stirs the grain and widens
-   * the scatter; at rest it settles into a still texture. The svgs stay, transparent, for their titles.
-   */
-  const CELL = 2;
-  const SPILL = 6; // cells of room around a plot for the scatter
-  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
-  const hash = (x, y, s) => {
-    let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1442695041);
-    h = Math.imul(h ^ (h >>> 13), 1274126177);
-    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-  };
-  const surfaces = [];
-  const inks = new Map();
-  const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  let stir = 0;
-  let loop = 0;
-  let then = 0;
-  let seeds = 0;
-
-  function wake(s) {
-    if (s) s.dirty = true;
-    if (!loop) loop = requestAnimationFrame(grainFrame);
-  }
-
-  function stirUp(amount) {
-    stir = Math.min(1, stir + amount);
-    wake();
-  }
-
-  function grain(host, frame, svgs) {
-    const canvas = document.createElement('canvas');
-    canvas.className = 'grain';
-    canvas.setAttribute('aria-hidden', 'true');
-    host.prepend(canvas);
-    for (const svg of svgs) svg.classList.add('grain-src');
-    const src = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-    const s = { host, frame, svgs, canvas, ctx: canvas.getContext('2d'), src, prev: null, energy: 0, dirty: true, moving: false, w: 0, h: 0, at: '' };
-    surfaces.push(s);
-    const watch = new MutationObserver(() => wake(s));
-    for (const svg of svgs) watch.observe(svg, { childList: true, subtree: true, attributes: true, attributeFilter: ['d', 'x', 'y', 'width', 'height', 'style'] });
-    new ResizeObserver(() => wake(s)).observe(frame);
-  }
-
-  function ink(el) {
-    const key = el.getAttribute('style') ?? '';
-    if (!inks.has(key)) inks.set(key, getComputedStyle(el).fill);
-    return inks.get(key);
-  }
-
-  function grainDraw(s, F, seed) {
-    const w = Math.ceil(F.width / CELL) + 2 * SPILL;
-    const h = Math.ceil(F.height / CELL) + 2 * SPILL;
-    if (w !== s.w || h !== s.h) {
-      s.w = s.canvas.width = s.src.canvas.width = w;
-      s.h = s.canvas.height = s.src.canvas.height = h;
-      s.canvas.style.width = `${w * CELL}px`;
-      s.canvas.style.height = `${h * CELL}px`;
-      s.prev = null;
-    }
-    const H = s.host.getBoundingClientRect();
-    const at = `${F.left - H.left - s.host.clientLeft - SPILL * CELL}px ${F.top - H.top - s.host.clientTop - SPILL * CELL}px`;
-    if (at !== s.at) { [s.canvas.style.left, s.canvas.style.top] = (s.at = at).split(' '); }
-    const g = s.src;
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.clearRect(0, 0, w, h);
-    for (const svg of s.svgs) {
-      const R = svg.getBoundingClientRect();
-      const vb = svg.viewBox.baseVal;
-      if (!R.width || !R.height || !vb?.width) continue;
-      const ox = (R.left - F.left) / CELL + SPILL;
-      const oy = (R.top - F.top) / CELL + SPILL;
-      const sx = R.width / CELL / vb.width;
-      const sy = R.height / CELL / vb.height;
-      g.save();
-      g.beginPath();
-      g.rect(ox, oy, R.width / CELL, R.height / CELL);
-      g.clip();
-      g.setTransform(sx, 0, 0, sy, ox - vb.x * sx, oy - vb.y * sy);
-      for (const el of svg.children) {
-        let path;
-        if (el.tagName === 'rect') {
-          path = new Path2D();
-          path.rect(el.x.baseVal.value, el.y.baseVal.value, el.width.baseVal.value, el.height.baseVal.value);
-        } else if (el.tagName === 'path' && el.getAttribute('fill') !== 'none') path = new Path2D(el.getAttribute('d') ?? '');
-        else continue;
-        g.fillStyle = ink(el);
-        g.fill(path);
-      }
-      g.restore();
-    }
-    const src = g.getImageData(0, 0, w, h).data;
-    // Movement: the share of coverage that changed since the last frame.
-    if (s.prev) {
-      let d = 0;
-      for (let i = 3; i < src.length; i += 4) d += Math.abs(src[i] - s.prev[i]);
-      s.energy = Math.max(s.energy, Math.min(1, (d / 255 / (w * h)) * 14));
-    }
-    s.prev = src;
-    const e = calm.matches ? 0 : Math.min(1, s.energy + stir);
-    const jump = 0.06 + 0.4 * e;
-    const reach = 1 + Math.round(4 * e);
-    const drop = 0.02 + 0.1 * e;
-    const salt = 0.012 + 0.03 * e;
-    const tone = 0.2 + 0.35 * e;
-    const out = s.ctx.createImageData(w, h);
-    const o = out.data;
-    const k0 = seed * 8;
-    for (let y = 0; y < h; y += 1) {
-      for (let x = 0; x < w; x += 1) {
-        let px = x;
-        let py = y;
-        if (hash(x, y, k0) < jump) {
-          px = Math.min(w - 1, Math.max(0, x + Math.round((hash(x, y, k0 + 1) * 2 - 1) * reach)));
-          py = Math.min(h - 1, Math.max(0, y + Math.round((hash(x, y, k0 + 2) * 2 - 1) * reach)));
-        }
-        const j = (py * w + px) * 4;
-        const a = src[j + 3] / 255;
-        if (a === 0) continue;
-        const n = hash(x, y, k0 + 3);
-        if (a < BAYER[((y & 3) << 2) | (x & 3)] * 0.4 + n * 0.6 || hash(x, y, k0 + 4) < drop) continue;
-        const i = (y * w + x) * 4;
-        const pepper = hash(x, y, k0 + 5);
-        if (pepper < salt) {
-          o[i] = o[i + 1] = o[i + 2] = pepper < salt / 2 ? 0 : 255;
-        } else {
-          // Brightness and a little hue wander per cell.
-          const lum = 1 + (n - 0.5) * tone;
-          for (let c = 0; c < 3; c += 1) o[i + c] = src[j + c] * (lum + (hash(x, y, k0 + 6 + c) - 0.5) * tone * 0.5);
-        }
-        o[i + 3] = 255;
-      }
-    }
-    s.ctx.putImageData(out, 0, 0);
-  }
-
-  function grainFrame(now) {
-    loop = 0;
-    const dt = then ? Math.min(0.1, (now - then) / 1000) : 1 / 60;
-    then = now;
-    const fade = Math.exp(-dt / 0.35);
-    stir *= fade;
-    let busy = stir > 0.01;
-    for (const s of surfaces) {
-      s.energy *= fade;
-      const F = s.frame.getBoundingClientRect();
-      if (!F.width || !F.height || F.bottom < -40 || F.top > innerHeight + 40) continue;
-      const live = !calm.matches && s.energy + stir > 0.01;
-      if (!s.dirty && !live && !s.moving) continue;
-      s.dirty = false;
-      grainDraw(s, F, live ? (seeds += 1) : 0);
-      s.moving = live;
-      busy ||= live || s.energy > 0.01;
-    }
-    if (busy) loop = requestAnimationFrame(grainFrame); else then = 0;
-  }
-
-  addEventListener('scroll', (event) => {
-    const y = event.target === document ? scrollY : 0;
-    stirUp(Math.max(0.08, Math.abs(y - (stirUp.y ?? y)) / 300));
-    stirUp.y = y;
-  }, { passive: true, capture: true });
-  addEventListener('resize', () => surfaces.forEach(wake));
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { inks.clear(); surfaces.forEach(wake); });
-
   // ---- Sources, notices and method -----------------------------------------------
 
   /** Port of figure.ts captionLines: what keeps the numbers from being over-read. */
@@ -1325,15 +1151,10 @@ ${withCost ? (withPaid ? costCell(paidRows[rows.indexOf(row)], paidParts(rows.in
     const markChart = setupChart(report, rows, series, billed, billerSeries(report, series));
     const followTable = renderTable(report, rows, series);
     renderProvenance(report, rows, series, noun, url);
-    document.querySelectorAll('.tm-groups').forEach((groups) => grain(groups.parentElement, groups, [...groups.children]));
     const model = estimateModel(report);
     if (!model) { $('estimates').hidden = true; return; }
     const estimates = buildEstimates(report, model);
-    document.querySelectorAll('.estimate svg.grain-plot').forEach((svg) => grain(svg.parentElement, svg, [svg]));
-    let painted = false;
     scrub([$('estimates'), $('chart'), $('table-scrub')], estimates.first, estimates.last, (at) => {
-      if (painted) stirUp(0.25);
-      painted = true;
       estimates.paint(at);
       const day = at < estimates.last ? estimates.days[at] : undefined;
       markChart(day);

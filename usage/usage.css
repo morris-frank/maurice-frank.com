@@ -487,15 +487,6 @@ tfoot td {
 
 /* the phone layout's display:flex on rows would otherwise unhide them */
 .periods tr[hidden] { display: none; }
-
-/* Grain (usage.js): the surfaces redrawn as dithered cells on a canvas that reaches past the plot;
-   the svg shapes underneath stay transparent for their titles, lines stay crisp. */
-.grain { position: absolute; pointer-events: none; image-rendering: pixelated; }
-.estimate { position: relative; }
-.estimate > .grain { z-index: 1; }
-.tm-label { z-index: 1; }
-.grain-src > :not([fill="none"]) { opacity: 0; }
-.estimate svg.grain-plot { position: relative; z-index: 2; }
 /* Total cost's foot: paid left, the token total right. */
 .estimate-cell .foot:has(.tok) { display: flex; gap: 8px; }
 .estimate-cell .foot .tok { margin-left: auto; color: color-mix(in oklch, var(--text-muted) 70%, var(--bg-app)); }
