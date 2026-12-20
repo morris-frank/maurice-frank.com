@@ -766,7 +766,8 @@
     const draw = () => {
       for (const button of tabs.querySelectorAll('button')) button.setAttribute('aria-pressed', String(button.dataset.view === view[0]));
       const width = Math.max(260, Math.floor(figure.clientWidth));
-      figure.innerHTML = chartSvg(rows, view, width);
+      // Bars may overflow the plot up to the section's top edge, leaving the gap to the boxes clear.
+      figure.innerHTML = chartSvg(rows, view, width, figure.getBoundingClientRect().top - figure.parentElement.getBoundingClientRect().top);
       shownRows = rows;
       place();
       legend();
@@ -788,7 +789,7 @@
   }
 
   /** One stacked bar per period with usage (an ordinal axis, as aiusage's figure draws it). */
-  function chartSvg(rows, [view, title, , series, field], width) {
+  function chartSvg(rows, [view, title, , series, field], width, room = 0) {
     const height = DASHBOARD.matches ? 160 : 230;
     // The plot box spans the figure, flush with the boxes above; the value labels hang in the gutter to its left.
     const box = { left: 0.5, right: width - 0.5, top: 8, bottom: height - 24 };
@@ -811,15 +812,28 @@
       parts.push(`<line x1="${box.left}" y1="${at}" x2="${box.right}" y2="${at}"/><text x="${box.left - 8}" y="${(Number(at) + 3.5).toFixed(1)}" text-anchor="end">${esc(format(v))}</text>`);
     }
     parts.push('</g>');
+    // A bar taller than the room is cut short: dots across the gap, a crossbar at the ceiling, its value beside it.
+    const ceiling = -room;
+    const cut = ceiling + 16;
     rows.forEach((row, i) => {
       const x = (centre(i) - barWidth / 2).toFixed(2);
+      const total = series.reduce((sum, s) => sum + Math.max(0, s[field][i]), 0);
+      const broken = y(total) < ceiling;
+      const yc = (v) => (broken ? Math.max(cut, y(v)) : y(v));
       const segs = [];
       let base = 0;
+      let top = null;
       for (const s of series) {
         const v = Math.max(0, s[field][i]);
         if (v <= 0) continue;
-        segs.push(`<rect x="${x}" y="${y(base + v).toFixed(2)}" width="${barWidth.toFixed(2)}" height="${Math.max(0.6, y(base) - y(base + v)).toFixed(2)}" style="${paint(s.colour)};pointer-events:none"/>`);
+        if (yc(base) > yc(base + v) || !broken) segs.push(`<rect x="${x}" y="${yc(base + v).toFixed(2)}" width="${barWidth.toFixed(2)}" height="${Math.max(0.6, yc(base) - yc(base + v)).toFixed(2)}" style="${paint(s.colour)};pointer-events:none"/>`);
         base += v;
+        top = s.colour;
+      }
+      if (broken) {
+        const c = centre(i);
+        const right = c + barWidth / 2 + 4 + 40 <= box.right;
+        segs.push(`<g class="break">${[5, 9, 13].map((d) => `<circle cx="${c.toFixed(2)}" cy="${ceiling + d}" r="1"/>`).join('')}<rect x="${(c - barWidth / 2 - 2).toFixed(2)}" y="${ceiling}" width="${(barWidth + 4).toFixed(2)}" height="1.5" style="${paint(top)}"/><text x="${(right ? c + barWidth / 2 + 4 : c - barWidth / 2 - 4).toFixed(2)}" y="${ceiling + 7}" text-anchor="${right ? 'start' : 'end'}">${esc(format(total))}</text></g>`);
       }
       const tip = format(base);
       parts.push(`<g><title>${esc(`${row.period}: ${tip}`)}</title><rect x="${(centre(i) - slot / 2).toFixed(2)}" y="${box.top}" width="${slot.toFixed(2)}" height="${box.bottom - box.top}" fill="transparent"/>${segs.join('')}</g>`);
