@@ -766,8 +766,9 @@
     const draw = () => {
       for (const button of tabs.querySelectorAll('button')) button.setAttribute('aria-pressed', String(button.dataset.view === view[0]));
       const width = Math.max(260, Math.floor(figure.clientWidth));
-      // Bars may overflow the plot up to the section's top edge, leaving the gap to the boxes clear.
-      figure.innerHTML = chartSvg(rows, view, width, figure.getBoundingClientRect().top - figure.parentElement.getBoundingClientRect().top);
+      // Bars may overflow the plot up to the boxes above, through the section's top margin.
+      const section = figure.parentElement;
+      figure.innerHTML = chartSvg(rows, view, width, figure.getBoundingClientRect().top - section.getBoundingClientRect().top + parseFloat(getComputedStyle(section).marginTop));
       shownRows = rows;
       place();
       legend();
