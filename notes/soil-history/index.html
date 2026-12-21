@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="/shell.css">
   <link rel="stylesheet" href="/writing.css">
   <script src="/sidebar.js" defer></script>
+  <script src="/notes/soil-history/rag.js" defer></script>
   <style>
     .intro { border-bottom: 0; }
     /* Page-specific rules on top of /page.css. */
@@ -61,6 +62,11 @@
     .sources { font-size: 0.85rem; color: var(--text-secondary); overflow-wrap: anywhere; }
     .more { padding-left: 1.1rem; }
     .more li { margin-bottom: 0.5rem; }
+    /* Lines set by rag.js. On screen only: print wraps on its own. */
+    @media screen {
+      .is-ragged { white-space: nowrap; }
+      .rag-end::after { content: "\A"; white-space: pre; }
+    }
     @media (max-width: 480px) { .questions small { display: none; } }
     @media (min-width: 900px) { .questions { display: none; } } /* the sidebar lists the chapters */
     @media (prefers-reduced-motion: reduce) { .explorable iframe, details.period::details-content { transition: none; } }
