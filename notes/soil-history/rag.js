@@ -1,10 +1,11 @@
 /* Calm right edges for running text, after the method of goodrag.design: choose all of a paragraph's line
    breaks together, then close what is left with letter and word spacing too small to see. The words stay as
    they are in the DOM, so copy, find and links work; without this script the page falls back to
-   text-wrap: pretty. A paragraph is set again whenever its width changes. */
+   text-wrap: pretty. A paragraph is set again whenever its width changes.
+   In the console: rag(false) off, rag() on, rag({ limit: 20, edge: 0.97 }) to tune until reload. */
 {
-const LIMIT = 10;   // most spacing per line, ±: 1/1000 em between letters, % of a space between words
-const EDGE = 0.985; // the edge every paragraph aims for, as a share of the column
+let LIMIT = 10;   // most spacing per line, ±: 1/1000 em between letters, % of a space between words
+let EDGE = 0.985; // the edge every paragraph aims for, as a share of the column
 const NEVER = /^(a|an|the|this|these|those|every|each|no|dr\.|mr\.|mrs\.|st\.|pp?\.|fig\.|[$£€]?\d[\d.,]*)$/i;
 const RARE = /^(of|to|in|on|at|by|for|with|from|into|onto|about|over|under|than|via|per|like|my|your|his|her|its|our|their)$/i;
 const AVOID = /^(and|or|but|nor|as|if|so|such|i|we|you|he|she|it|they|is|are|was|were|be|been|not|very|more|most)$/i;
@@ -105,7 +106,14 @@ const watch = new ResizeObserver((entries) => {
     set(target, width);
   }
 });
-document.fonts.ready.then(() => {
-  document.querySelectorAll('.site-main :is(p:not(.dates, .when, .sources), .legend li, .more li)').forEach((el) => watch.observe(el));
-});
+const all = document.querySelectorAll('.site-main :is(p:not(.dates, .when, .sources), .legend li, .more li)');
+window.rag = (options = {}) => {
+  watch.disconnect();
+  all.forEach((el) => { reset(el); widths.delete(el); });
+  if (options === false) return 'off';
+  ({ limit: LIMIT = LIMIT, edge: EDGE = EDGE } = options);
+  all.forEach((el) => watch.observe(el));
+  return { limit: LIMIT, edge: EDGE };
+};
+document.fonts.ready.then(() => window.rag());
 }
