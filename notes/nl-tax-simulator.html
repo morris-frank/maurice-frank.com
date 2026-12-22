@@ -432,7 +432,13 @@ const cost_=document.getElementById('cost'), ret_=document.getElementById('ret')
       notional_=document.getElementById('notional'), buyin_=document.getElementById('buyin'),
       fee_=document.getElementById('fee');
 const [nopt_,pref_,stake_,dil_,strike_,vstart_,cliff_,vper_,leave_,bad_]=['nopt','pref','stake','dil','strike','vstart','cliff','vper','leave','bad'].map(i=>document.getElementById(i));
-document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',render));
+// Inputs persist in this browser only (localStorage), so your own numbers survive a reload.
+const KEY='nl-tax-simulator', saved=JSON.parse(localStorage.getItem(KEY)||'{}');
+document.querySelectorAll('input,select').forEach(el=>{
+  if(el.id in saved) el.type==='checkbox'?el.checked=saved[el.id]:el.value=saved[el.id];
+  el.addEventListener('input',()=>{saved[el.id]=el.type==='checkbox'?el.checked:el.value;
+    localStorage.setItem(KEY,JSON.stringify(saved)); render();});
+});
 render();
 </script>
 </body>
