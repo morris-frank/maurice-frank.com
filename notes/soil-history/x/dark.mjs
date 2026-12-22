@@ -7,4 +7,4 @@ const uiVars = (css) => css.replace(/([{;]\s*)([a-z][a-z-]*\s*:)([^;}]*)/g, (_, 
 export const darkMode = (html) => html
   .replace(/<style>((?:(?!<style>)[\s\S])*?)<\/style><\/head>/, (_, css) => `<style>${uiVars(css)}</style></head>`)
   .replace('<body class="iso sx" data-theme="light">', (m) => m + darkScript)
-  .replace("</head>", '<link rel="stylesheet" href="/notes/soil-history/x/site.css?v=2"></head>'); // the site's look, last
+  .replace("</head>", '<link rel="stylesheet" href="/notes/soil-history/x/site.css?v=2"><script src="/rag.js" defer></script></head>'); // the site's look, last

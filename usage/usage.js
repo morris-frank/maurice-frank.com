@@ -435,7 +435,7 @@
       return { value: cell.querySelector('.value'), sub: cell.querySelector('.sub'), svg: cell.querySelector('svg'), foot: cell.querySelector('.foot') };
     };
     const TOKEN_INK = 'color-mix(in oklch, var(--text-muted) 45%, var(--bg-app))';
-    const line = (d, ink) => `<path d="${d}" fill="none" style="stroke:${ink}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+    const line = (d, ink, width = 2) => `<path d="${d}" fill="none" style="stroke:${ink}" stroke-width="${width}" vector-effect="non-scaling-stroke"/>`;
     const painters = [];
     const firsts = [];
 
@@ -511,7 +511,7 @@
       firsts.push(first);
       // The bell eases toward each new day's (time constant TAU), so the shape glides
       // instead of jumping; the numbers update at once. Reduced motion snaps.
-      c.svg.innerHTML = line('', 'var(--text-primary)');
+      c.svg.innerHTML = line('', 'var(--text-primary)', 1.5);
       const bell = c.svg.firstChild;
       const plot = document.createElement('div');
       plot.className = 'bell';
