@@ -131,16 +131,32 @@ tr.tot td { font-weight: 600; border-top: 1px solid var(--border-medium); border
 
   <div class="grp">
     <div class="ttl">Equity exit</div>
-    <label class="lab" for="exit">Gross payout at exit (€)</label>
-    <input type="range" id="exit" min="250000" max="5000000" step="50000" value="1000000">
-    <div class="rowv"><span></span><b id="exitOut">€1,000,000</b></div>
+    <label class="lab" for="exit">Company exit value (€)</label>
+    <input type="range" id="exit" min="1000000" max="200000000" step="1000000" value="30000000">
+    <div class="rowv"><span></span><b id="exitOut">€30,000,000</b></div>
+    <label class="lab" for="pref">Preferences paid ahead of common (€)</label>
+    <input type="number" id="pref" value="0" step="1000000">
+    <label class="lab" for="stake">Your stake at grant (%)</label>
+    <input type="number" id="stake" value="2" step="0.05">
+    <label class="lab" for="dil">Dilution before exit (%)</label>
+    <input type="number" id="dil" value="30" step="5">
+    <label class="lab" for="strike">Total strike, netted from proceeds (€)</label>
+    <input type="number" id="strike" value="748" step="100">
+    <label class="lab" for="vstart">Vesting start</label>
+    <input type="month" id="vstart" value="2026-12">
+    <label class="lab" for="cliff">Cliff / vesting period (months)</label>
+    <input type="number" id="cliff" value="12" step="1"> <input type="number" id="vper" value="48" step="1">
+    <label class="lab" for="leave">Leave date (empty = stay to exit)</label>
+    <input type="month" id="leave" value="2027-01">
+    <div class="chk"><input type="checkbox" id="bad"><label for="bad">Bad leaver (forfeits vested too)</label></div>
+    <div class="rowv"><span id="vestL">vested at exit</span><b id="payOut"></b></div>
     <label class="lab" for="yrs">Years to exit</label>
     <input type="range" id="yrs" min="1" max="10" step="1" value="5">
     <div class="rowv"><span></span><b id="yrsOut">5</b></div>
     <label class="lab" for="notional">Current notional value (€)</label>
-    <input type="number" id="notional" value="100000" step="25000">
+    <input type="number" id="notional" value="220000" step="25000">
     <label class="lab" for="buyin">Price paid for ordinary shares (€)</label>
-    <input type="number" id="buyin" value="50000" step="25000">
+    <input type="number" id="buyin" value="0" step="25000">
     <div class="rowv"><span>comes out of box 3, recovered at exit</span><b id="buyinOut"></b></div>
   </div>
 </div>
@@ -169,7 +185,7 @@ tr.tot td { font-weight: 600; border-top: 1px solid var(--border-medium); border
 
   <section class="page-section">
     <h2>The equity — where the money actually is</h2>
-    <p class="note">Four possible characterisations of the same payout. This spread is larger than every annual decision above, combined, over the whole holding period.</p>
+    <p class="note">Your payout is the company exit value minus preferences, times your diluted stake, times the share vested on leaving or at exit, minus the strike. Unvested options lapse at an acquisition. Then six possible characterisations of that payout. This spread is larger than every annual decision above, combined, over the whole holding period.</p>
     <div class="bars" id="exitBars"></div>
     <div class="tablewrap"><table id="exitTable"></table></div>
     <div class="callout" id="exitNote"></div>
@@ -186,7 +202,7 @@ tr.tot td { font-weight: 600; border-top: 1px solid var(--border-medium); border
 <br><br>
 <b>Deliberate simplifications.</b> Employer premies are a single slider, not itemised Awf/Aof/Whk. Pension accrual, holiday allowance, WW/WIA value and sick pay are not monetised on the employment side — they are real and favour employment beyond what is shown. A controlling DGA is assumed not insured for employee insurances, so only the Zvw employer levy applies. Full distribution from the BV is assumed unless the retain toggle is set. The lucratief-belang-via-holding rows assume the doorstootregeling conditions (≥95% distributed in the same calendar year) are met.
 <br><br>
-<b>Not modelled, and possibly decisive.</b> <b>The risk of total loss on the share purchase</b> — the single largest unmodelled factor on this page. The 30%/27% expat ruling (not applicable here). The Dutch start-up/scale-up option regime (65% inclusion, ~32% effective, taxed at sale, bill sent to the Tweede Kamer 15 Sep 2026, targeted 1 Jan 2027 subject to EU state-aid approval, group companies excluded; covers options on real shares — no source indicates plain virtual shares qualify). The box 2 multiplier on doorstoot lucratief belang, deferred to 1 Jan 2028, which would push the holding route toward 36%. Foreign withholding and treaty apportionment by workdays when the company sits abroad. Any of these can move the answer by six figures.
+<b>Not modelled, and possibly decisive.</b> <b>The risk of total loss on the share purchase</b> — the single largest unmodelled factor on this page. The 30%/27% expat ruling (not applicable here). Eligibility for the start-up/scale-up option regime (shown as a row, but bill sent to the Tweede Kamer 15 Sep 2026, targeted 1 Jan 2027 subject to EU state-aid approval, group companies excluded; covers options on real shares — no source indicates plain virtual shares qualify, and options on a foreign company held through a partnership are untested). Liquidation preferences are a single amount off the top; participation, conversion and stacking are not modelled. The box 2 multiplier on doorstoot lucratief belang, deferred to 1 Jan 2028, which would push the holding route toward 36%. Foreign withholding and treaty apportionment by workdays when the company sits abroad. Any of these can move the answer by six figures.
 <br><br>
 Built 25 Aug 2026 from public sources, updated 24 Sep 2026 for Prinsjesdag. Not tax advice.
 </footer>
@@ -256,8 +272,11 @@ function box3Tax(assets,partner,wwr,ret){
 }
 
 const EQ=[
-  {k:'loon',s:'Loon / ROW',n:'Loon / ROW — box 1',d:'Plain virtual shares, SAR, phantom. The default.',
+  {k:'loon',s:'Loon / ROW',n:'Loon / ROW — box 1',d:'Plain virtual shares, SAR, phantom, and work options on real shares taxed at exercise or cash settlement. The default.',
    f:v=>v*.495, tag:'bad'},
+  {k:'sur',s:'Start-up option regime',n:'Start-up/scale-up option regime (2027+, pending)',
+   d:'65% of the benefit in box 1 at sale. Only if the bill passes and the company and grant qualify.',
+   f:v=>v*.65*.495},
   {k:'lbd',s:'Lucratief belang, direct',n:'Lucratief belang, held directly',d:'Art. 3.92b. Same rate as loon.',
    f:v=>v*.495, tag:'bad'},
   {k:'lbh',s:'Lucratief belang via holding',n:'Lucratief belang via holding + &ge;95% doorstoot',
@@ -276,13 +295,22 @@ function render(){
         ret=+ret_.value/100, assets=+assets_.value, partner=partner_.checked,
         wwr=wwr_.checked, bazOn=baz_.checked, buying=buy_.checked,
         price=+price_.value, mort=+mort_.value, mrate=+mrate_.value/100,
-        exitV=+exit_.value, years=+yrs_.value, notional=+notional_.value, buyin=+buyin_.value;
+        coV=+exit_.value, years=+yrs_.value, notional=+notional_.value, buyin=+buyin_.value;
 
   premOut.textContent=(premR*100).toFixed(1)+'%';
   dgaOut.textContent=eur(salv);
   retOut.textContent=(ret*100).toFixed(1)+'%';
   mrateOut.textContent=(mrate*100).toFixed(1)+'%';
-  exitOut.textContent=eur(exitV);
+  exitOut.textContent=eur(coV);
+  const now=new Date(), mo=v=>{const[y,m]=v.split('-');return +y*12+(+m-1);};
+  const exitM=now.getFullYear()*12+now.getMonth()+years*12;
+  const endM=leave_.value?Math.min(mo(leave_.value),exitM):exitM;
+  const served=endM-mo(vstart_.value), vper=Math.max(1,+vper_.value);
+  const vested=bad_.checked||served<+cliff_.value?0:Math.min(1,Math.max(0,served)/vper);
+  const exitV=Math.max(0,(+stake_.value/100)*(1-(+dil_.value/100))*Math.max(0,coV-(+pref_.value))*vested-(+strike_.value)*vested);
+  vestL.textContent=`${Math.max(0,served)} months served, ${pc(vested)} vested → payout`;
+  payOut.textContent=eur(exitV);
+  const exitD=Math.max(exitV,1);
   yrsOut.textContent=years;
 
   const rows=[zzp(cost,bazOn), zzp(cost-(+fee_.value),bazOn), employee(cost,premR), bv(cost,salv,run,retain_.checked)];
@@ -347,19 +375,19 @@ function render(){
 
   // exit
   buyinOut.textContent=eur(buyin)+' of '+eur(assets);
-  const carry = notional*P.b3f*P.b3r*years;
+  const carry = notional*vested*P.b3f*P.b3r*years;
   const b3Saved = box3Tax(assets,partner,wwr,ret)-box3Tax(Math.max(0,assets-buyin),partner,wwr,ret);
   const oppCost = (buyin*ret - b3Saved)*years;
   const exitRows=EQ.map(t=>{const tax=t.f(exitV);
     const extra = t.k==='shr'?(carry+oppCost):0;
     return {...t,tax,extra,net:exitV-tax-extra};});
   const bestE=Math.max(...exitRows.map(r=>r.net));
-  bars(exitBars, exitRows.map(r=>({label:r.s, cls:r.net===bestE?'':(r.tag==='bad'?'alt':'dim'), pct:r.net/exitV*100, amt:eur(r.net)})));
+  bars(exitBars, exitRows.map(r=>({label:r.s, cls:r.net===bestE?'':(r.tag==='bad'?'alt':'dim'), pct:r.net/exitD*100, amt:eur(r.net)})));
   exitTable.innerHTML=`<tr><th>Characterisation</th><th>Tax at exit</th><th>Carry + forgone return (${years}y)</th><th>Net</th><th>Effective</th></tr>`+
     exitRows.map(r=>`<tr class="${r.net===bestE?'win':''}"><td>${r.n}${r.net===bestE?'<span class="tag">best</span>':''}${r.tag==='bad'?'<span class="tag bad">worst case</span>':''}<br>
       <span style="color:var(--text-muted);font-size:.8rem">${r.d}</span></td>
       <td>${eur(r.tax)}</td><td>${r.extra?eur(r.extra):'—'}</td><td><b>${eur(r.net)}</b></td>
-      <td>${pc((r.tax+r.extra)/exitV)}</td></tr>`).join('');
+      <td>${exitV?pc((r.tax+r.extra)/exitV):'—'}</td></tr>`).join('');
   const spread=bestE-Math.min(...exitRows.map(r=>r.net));
   const structSpread=Math.max(1,(best-Math.min(...rows.map(r=>r.net+(r.retained||0))))*years);
   exitNote.innerHTML=`<b>The spread is ${eur(spread)}.</b> That is ${Math.round(spread/structSpread)}× what the whole
@@ -401,6 +429,7 @@ const cost_=document.getElementById('cost'), ret_=document.getElementById('ret')
       retain_=document.getElementById('retain'), buy_=document.getElementById('buy'),
       notional_=document.getElementById('notional'), buyin_=document.getElementById('buyin'),
       fee_=document.getElementById('fee');
+const [pref_,stake_,dil_,strike_,vstart_,cliff_,vper_,leave_,bad_]=['pref','stake','dil','strike','vstart','cliff','vper','leave','bad'].map(i=>document.getElementById(i));
 document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',render));
 render();
 </script>
