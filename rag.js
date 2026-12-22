@@ -3,13 +3,20 @@
    they are in the DOM, so copy, find and links work; without this script the page falls back to
    text-wrap: pretty. A paragraph is set again whenever its width changes.
    Loaded by every page with prose; it finds the running text itself and leaves anything laid out otherwise alone.
-   In the console: rag(false) off, rag() on, rag({ limit: 20, edge: 0.97 }) to tune until reload. */
+   In the console: rag(false) off, rag() on, rag({ limit: [10, 30], edge: 0.97 }) or rag({ limit: 20 }) to tune until reload. */
 {
-let LIMIT = 10;   // most spacing per line, ±: 1/1000 em between letters, % of a space between words
+// Most spacing per line, ±: 1/1000 em between letters, % of a space between words. A narrow column has fewer
+// words a line to even out, so it may use more: from the first in columns of 40em and up to the second at 20em.
+let LIMIT = [10, 25];
 let EDGE = 0.985; // the edge every paragraph aims for, as a share of the column
 const NEVER = /^(a|an|the|this|these|those|every|each|no|dr\.|mr\.|mrs\.|st\.|pp?\.|fig\.|[$£€]?\d[\d.,]*)$/i;
 const RARE = /^(of|to|in|on|at|by|for|with|from|into|onto|about|over|under|than|via|per|like|my|your|his|her|its|our|their)$/i;
 const AVOID = /^(and|or|but|nor|as|if|so|such|i|we|you|he|she|it|they|is|are|was|were|be|been|not|very|more|most)$/i;
+
+const limitFor = (width, em) => {
+  const [wide, narrow] = [LIMIT].flat(), t = Math.min(1, Math.max(0, (40 - width / em) / 20));
+  return wide + ((narrow ?? wide) - wide) * t;
+};
 
 // What it costs to end a line on this word.
 const bond = (word, next) => {
@@ -22,7 +29,7 @@ const bond = (word, next) => {
 };
 
 // words: { text, at, chars, start, end }: characters up to the word's end, and its place in px on one endless line. Returns lines { a, b, u }, u in -1…1.
-const plan = (words, width, em, space) => {
+const plan = (words, width, em, space, limit) => {
   const n = words.length, edge = width * EDGE;
   const ends = Array.from({ length: n + 1 }, () => []);
   ends[0].push({ cost: 0, u: null });
@@ -30,7 +37,7 @@ const plan = (words, width, em, space) => {
     for (let b = a + 1; b <= n && ends[a].length; b++) {
       const last = b === n, gaps = b - a - 1;
       const length = words[b - 1].end - words[a].start;
-      const give = (gaps * space * LIMIT) / 100 + ((words[b - 1].chars - words[a].chars + words[a].text.length) * em * LIMIT) / 1000;
+      const give = (gaps * space * limit) / 100 + ((words[b - 1].chars - words[a].chars + words[a].text.length) * em * limit) / 1000;
       const u = last && length <= edge ? 0 : Math.min(1, (edge - length) / give);
       if (u < -1) break;
       const short = last ? 0 : (Math.max(0, edge - length - u * give) / width) * 100;
@@ -94,7 +101,7 @@ const measure = ({ el, style }) => {
   return { nodes, words, length: text.length, space: gaps[gaps.length >> 1], em: parseFloat(style.fontSize), tracking: parseFloat(style.letterSpacing) || 0, spacing: parseFloat(style.wordSpacing) || 0 };
 };
 
-const wrap = ({ nodes, words, length, space, em, tracking, spacing }, lines) => {
+const wrap = ({ nodes, words, length, space, em, tracking, spacing }, lines, limit) => {
   let i = 0, from = 0;
   for (let node of nodes) {
     const stop = from + node.length;
@@ -103,8 +110,8 @@ const wrap = ({ nodes, words, length, space, em, tracking, spacing }, lines) => 
       const rest = end < stop ? node.splitText(end - from) : null;
       const span = document.createElement('span');
       span.className = 'rag';
-      span.style.letterSpacing = `${(tracking + (u * LIMIT * em) / 1000).toFixed(3)}px`;
-      span.style.wordSpacing = `${(spacing + (u * LIMIT * space) / 100).toFixed(3)}px`;
+      span.style.letterSpacing = `${(tracking + (u * limit * em) / 1000).toFixed(3)}px`;
+      span.style.wordSpacing = `${(spacing + (u * limit * space) / 100).toFixed(3)}px`;
       node.replaceWith(span);
       span.append(node);
       from = Math.min(end, stop);
@@ -127,8 +134,9 @@ const set = (els) => {
   jobs.forEach(({ el }) => el.classList.add('is-ragged')); // nowrap: everything on one line, to measure
   jobs.forEach((job) => { job.text = measure(job); });
   for (const { el, width, text } of jobs) {
-    const lines = text ? plan(text.words, width, text.em, text.space) : [];
-    if (lines.length) wrap(text, lines);
+    const limit = text && limitFor(width, text.em);
+    const lines = text ? plan(text.words, width, text.em, text.space, limit) : [];
+    if (lines.length) wrap(text, lines, limit);
     else el.classList.remove('is-ragged'); // a word wider than the column
   }
   // A box sized by its own text would shrink to the set lines: leave those to the browser.
