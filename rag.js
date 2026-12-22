@@ -7,7 +7,7 @@
 {
 // Most spacing per line, ±: 1/1000 em between letters, % of a space between words. A narrow column has fewer
 // words a line to even out, so it may use more: from the first in columns of 40em and up to the second at 20em.
-let LIMIT = [10, 25];
+let LIMIT = [10, 20];
 let EDGE = 0.985; // the edge every paragraph aims for, as a share of the column
 const NEVER = /^(a|an|the|this|these|those|every|each|no|dr\.|mr\.|mrs\.|st\.|pp?\.|fig\.|[$£€]?\d[\d.,]*)$/i;
 const RARE = /^(of|to|in|on|at|by|for|with|from|into|onto|about|over|under|than|via|per|like|my|your|his|her|its|our|their)$/i;
