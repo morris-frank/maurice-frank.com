@@ -486,7 +486,7 @@
       if (usd) c.foot.append(tokenNote);
     }
 
-    // The posterior daily rate, drawn as its bell, and next year projected at that rate.
+    // The posterior daily rate, its bell a line over inked grid dots, and next year projected at that rate.
     {
       const frames = model.values.map((_, day) => estimateFrame(model, day));
       const mean = frames.map((f) => f.mean);
@@ -511,8 +511,14 @@
       firsts.push(first);
       // The bell eases toward each new day's (time constant TAU), so the shape glides
       // instead of jumping; the numbers update at once. Reduced motion snaps.
-      c.svg.innerHTML = '<path style="fill:var(--text-primary)"/>';
+      c.svg.innerHTML = line('', 'var(--text-primary)');
       const bell = c.svg.firstChild;
+      const plot = document.createElement('div');
+      plot.className = 'bell';
+      plot.innerHTML = '<div class="bell-dots"></div>';
+      c.svg.replaceWith(plot);
+      plot.append(c.svg);
+      const dots = plot.firstChild;
       const TAU = 0.12;
       const still = matchMedia('(prefers-reduced-motion: reduce)');
       let shown = null;
@@ -528,7 +534,9 @@
           if (Math.abs(target[i] - n) > 0.05) { moving = true; return n; }
           return target[i];
         });
-        bell.setAttribute('d', `M0,100${shown.map((h, i) => `L${((i / (SAMPLES - 1)) * 1000).toFixed(1)},${(100 - h).toFixed(2)}`).join('')}L1000,100Z`);
+        const points = shown.map((h, i) => [(i / (SAMPLES - 1)) * 100, sparkY(h, 100)]);
+        bell.setAttribute('d', `M${points.map(([x, y]) => `${(x * 10).toFixed(1)},${y.toFixed(2)}`).join('L')}`);
+        dots.style.clipPath = `polygon(0% 100%,${points.map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`).join()},100% 100%)`;
         raf = moving ? requestAnimationFrame(step) : (then = 0);
       };
       painters.push((time) => {
