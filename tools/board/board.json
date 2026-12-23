@@ -1,0 +1,12 @@
+{
+  "source": "private/soilytix/Bigger picture/Bigger picture.md",
+  "slug": "bigger-picture",
+  "dropImages": ["/biorender/"],
+  "frames": [
+    { "id": "2ub45YTb", "name": "Grain, soil and the trial" },
+    { "id": "7vHQIZuX", "name": "Counting, chance and abduction" },
+    { "id": "t9i3alTO", "name": "Systems" },
+    { "id": "NNfJhkrj", "name": "Seed breeding" },
+    { "id": "D1iKyb4H", "name": "Four crops" }
+  ]
+}

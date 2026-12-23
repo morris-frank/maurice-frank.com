@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The bigger picture · Maurice Frank</title>
+  <meta name="description" content="A whiteboard on how grain, statistics and seed breeding shaped each other, from the first farmers to genome models. Pan and zoom to read.">
+  <link rel="icon" type="image/png" href="/icon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script defer src="https://analytics.maurice-frank.com/script.js" data-website-id="da520d47-746b-405f-a4f7-6a01936b1219" data-domains="maurice-frank.com"></script>
+  <link rel="stylesheet" href="https://esm.sh/@excalidraw/excalidraw@0.18.0/dist/prod/index.css">
+  <style>
+    html, body, #board { height: 100%; margin: 0; }
+    .back { position: fixed; z-index: 10; right: 1rem; top: 1rem; font: 0.9rem/1 "Atkinson Hyperlegible Next", system-ui, sans-serif; color: #555; background: #fff; padding: 0.5rem 0.7rem; border-radius: 6px; text-decoration: none; box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
+    .back:hover { color: #111; }
+  </style>
+  <script>window.EXCALIDRAW_ASSET_PATH = "https://esm.sh/@excalidraw/excalidraw@0.18.0/dist/prod/";</script>
+  <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@19.1.0",
+        "react/jsx-runtime": "https://esm.sh/react@19.1.0/jsx-runtime",
+        "react-dom": "https://esm.sh/react-dom@19.1.0",
+        "react-dom/client": "https://esm.sh/react-dom@19.1.0/client",
+        "@excalidraw/excalidraw": "https://esm.sh/@excalidraw/excalidraw@0.18.0?external=react,react-dom"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="board"></div>
+  <a class="back" href="/notes/">← Notes</a>
+  <script type="module">
+    import React from "react";
+    import { createRoot } from "react-dom/client";
+    import { Excalidraw } from "@excalidraw/excalidraw";
+
+    const scene = await (await fetch("scene.json")).json();
+    // Excalidraw wants images as data URLs; fetch them once here.
+    const files = await Promise.all(scene.files.map(async (f) => {
+      const blob = await (await fetch(f.src)).blob();
+      const dataURL = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
+      return { id: f.id, mimeType: f.mimeType, dataURL, created: 0 };
+    }));
+
+    createRoot(document.getElementById("board")).render(React.createElement(Excalidraw, {
+      initialData: { elements: scene.elements, files, appState: { viewBackgroundColor: "#ffffff" }, scrollToContent: true },
+      excalidrawAPI: (api) => setTimeout(() => api.scrollToContent(undefined, { fitToViewport: true, viewportZoomFactor: 0.9 }), 0),
+      viewModeEnabled: true,
+      UIOptions: { canvasActions: { loadScene: false, saveToActiveFile: false, export: false, saveAsImage: false, clearCanvas: false, changeViewBackgroundColor: false, toggleTheme: true } },
+    }));
+  </script>
+</body>
+</html>
