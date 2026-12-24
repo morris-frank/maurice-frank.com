@@ -473,6 +473,20 @@ body {
   margin-top: 0;
 }
 
+@media (max-width: 599px) {
+  .focus-photo,
+  .focus-dither,
+  .focus-figure {
+    border-radius: 1.5rem;
+    margin-top: 4.5rem;
+  }
+  .focus-dither > .focus-photo,
+  .focus-figure > .focus-photo,
+  .focus-figure > .focus-dither {
+    margin-top: 0;
+  }
+}
+
 /* The photographer's logo over the photo, linking to the story it comes from; only the logo is a link. */
 .photo-credit {
   position: absolute;
